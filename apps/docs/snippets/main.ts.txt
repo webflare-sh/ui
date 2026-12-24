@@ -1,0 +1,2 @@
+import '@webflare/ui/style.css'
+import './assets/global.css'

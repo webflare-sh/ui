@@ -37,3 +37,12 @@ jobs:
       # Contrast findings are warnings only.
       - name: Color checks
         run: bun run check:colors
+
+      - name: Typecheck documentation
+        run: bun run typecheck:docs
+
+      - name: Generate static documentation
+        run: bun run generate:docs
+
+      - name: Verify static documentation
+        run: bun apps/docs/scripts/checkOutput.ts

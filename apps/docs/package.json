@@ -1,0 +1,26 @@
+{
+  "name": "@webflare/ui-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "nuxt prepare && panda codegen --clean && bun scripts/generateTokens.ts",
+    "dev": "bun run setup && nuxt dev",
+    "generate": "bun run setup && nuxt generate",
+    "preview": "bun scripts/preview.ts",
+    "typecheck": "bun run setup && nuxt typecheck"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.0",
+    "nuxt": "^4.6.3",
+    "reka-ui": "^2.11.0",
+    "vue": "^3.5.44"
+  },
+  "devDependencies": {
+    "@pandacss/dev": "^2.8.0",
+    "shiki": "^4.0.0",
+    "sirv": "^3.0.2",
+    "typescript": "~6.0.3",
+    "vite": "^8.2.1",
+    "vue-tsc": "^3.3.13"
+  }
+}

@@ -30,12 +30,14 @@ export const CHECKED_SOURCES = [
   'packages/components/src/**/*.{js,ts,vue}',
   'packages/nuxt/playground/app.vue',
   'packages/nuxt/playground/{components,pages}/**/*.{js,ts,vue}',
+  'apps/docs/app/**/*.{js,ts,vue}',
 ]
 
 /** Generated and third-party folders that must never be extracted. */
 export const EXCLUDED_SOURCES = [
   'packages/components/src/vue/**',
   'packages/nuxt/playground/{.nuxt,.output,node_modules,styled-system}/**',
+  'apps/docs/{.nuxt,.output,.generated,node_modules,styled-system}/**',
 ]
 
 export interface GenerateOptions {

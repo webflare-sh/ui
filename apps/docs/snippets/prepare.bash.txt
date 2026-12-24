@@ -1,0 +1,2 @@
+bunx nuxt prepare
+bunx panda codegen --clean
