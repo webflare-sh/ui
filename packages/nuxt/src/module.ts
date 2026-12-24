@@ -1,14 +1,14 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { addComponent, addImports, defineNuxtModule, useLogger } from '@nuxt/kit'
 
-const require = createRequire(import.meta.url)
 const logger = useLogger('@webflare/ui')
 
 function resolveFromPackage(specifier: string): string | undefined {
   try {
-    return require.resolve(specifier)
+    const path = fileURLToPath(import.meta.resolve(specifier))
+    return existsSync(path) ? path : undefined
   }
   catch {
     return undefined
@@ -21,7 +21,8 @@ function resolveIconCss(): string | undefined {
 
 function readModuleVersion(): string {
   try {
-    const pkgPath = require.resolve('@webflare/ui/package.json')
+    const pkgPath = resolveFromPackage('@webflare/ui/package.json')
+    if (!pkgPath) return '0.0.0'
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { version?: string }
     return pkg.version ?? '0.0.0'
   }

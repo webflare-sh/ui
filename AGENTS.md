@@ -7,7 +7,7 @@ Workspace packages (private, not published):
 - `@webflare/ui-components` - Vue 3 UI components (`@webflare/ui` / `@webflare/ui/components`)
 - `@webflare/ui-nuxt` - Nuxt module (`@webflare/ui/nuxt`)
 
-Uses Bun as package manager and build tool, full TypeScript support.
+Development requires Bun >= 1.4.0. Use the version pinned in `package.json` for installs, scripts and consumer package checks. The published package is ESM-only and consumers can use other ESM runtimes.
 
 First-party agent skills live in `.agents/skills/<name>/SKILL.md`. A consumer app that is still on Panda CSS 1.x, still lists `panda.buildinfo.json` in `include`, or still adds the preset by hand instead of setting `designSystem: '@webflare/ui'` should follow [`.agents/skills/panda-v2-migration/SKILL.md`](.agents/skills/panda-v2-migration/SKILL.md). A Vue app that still calls `app.use(WfUI)` (removed: the library registers nothing globally) should follow [`.agents/skills/wfui-plugin-removal/SKILL.md`](.agents/skills/wfui-plugin-removal/SKILL.md). For the transition to UI SDK in 0.3.0, follow [`.agents/skills/ui-sdk-migration/SKILL.md`](.agents/skills/ui-sdk-migration/SKILL.md). Every breaking change to the public API needs a matching section in a migration skill.
 
@@ -212,7 +212,7 @@ Agents never tag, create a GitHub Release, or publish. Each of those needs the m
 
 **Changelog.** The `0.1.0` entry in `CHANGELOG.md` is written by hand. For every later release, bump the version in all four `package.json` files, then run `bun run changelog` (or `bun run changelog --dry` to preview). It generates the entry with `changelogen` from the previous `X.Y.Z` release tag to `HEAD`. It refuses to run for 0.1.0, before `0.1.0` exists, or from a tag that does not contain the imported history, so the imported commits never show up. A tag named `v0.1.0` does not count. Run it from a full clone: in a shallow clone it stops with git's error and asks for `git fetch --unshallow --tags`.
 
-**Package check.** `npm pack --dry-run` lists only `dist/`, `LICENSE`, `README.md`, and `package.json`. The contract test packs the package and checks this.
+**Package check.** `bun pm pack --dry-run` lists only `dist/`, `LICENSE`, `README.md`, and `package.json`. The contract test packs the package and checks this.
 
 **First release (0.1.0), after approval:**
 

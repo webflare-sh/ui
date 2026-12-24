@@ -173,7 +173,7 @@ Run these in the **consumer** repo. Do not skip the before-snapshot; it is how y
 1. Confirm the project uses `@webflare/ui` and/or a copy of `packages/preset` from [webflare-sh/ui](https://github.com/webflare-sh/ui).
 2. Confirm **Node 22+** (and a Bun/npm/pnpm that can install optional native `@pandacss/compiler` bindings).
 3. Confirm `"type": "module"` (or `.mjs` config) so `panda.config.ts` loads as ESM. Convert `require('@pandacss/dev')` to `import`.
-4. `postcss.config.cjs` may stay CommonJS. Keep `@pandacss/dev/postcss` in PostCSS (Nuxt: `postcss.plugins['@pandacss/dev/postcss']`). Keep `@layer reset, base, tokens, recipes, utilities` in the app CSS.
+4. Use `postcss.config.mjs` with `export default`. Keep `@pandacss/dev/postcss` in PostCSS (Nuxt: `postcss.plugins['@pandacss/dev/postcss']`). Keep `@layer reset, base, tokens, recipes, utilities` in the app CSS.
 
 ## 1. Snapshot generated output (before)
 
@@ -285,7 +285,7 @@ Update **package.json scripts**, CI, and docs.
 | `panda spec` | `panda codegen --spec` (optional path `--spec=./design-system.json`) |
 | `panda emit-pkg` | removed |
 | `panda studio` / `--build` / `--preview` | hosted Studio; remove `@pandacss/studio` |
-| `panda mcp` / `panda init-mcp` | `npx -y @pandacss/mcp` |
+| `panda mcp` / `panda init-mcp` | `bunx @pandacss/mcp` |
 | `panda info` | folded into `panda doctor` |
 | `panda codegen --silent` | `panda codegen --log-level silent` |
 | `--cpu-prof` | `--profile` |

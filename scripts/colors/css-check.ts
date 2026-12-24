@@ -82,7 +82,7 @@ export default defineConfig({
 })
 `)
 
-  execFileSync('npx', ['panda', 'cssgen', '--config', configFile, '--outfile', outfile, '--log-level', 'error'], {
+  execFileSync(join(rootDir, 'node_modules/.bin/panda'), ['cssgen', '--config', configFile, '--outfile', outfile, '--log-level', 'error'], {
     cwd: rootDir,
     stdio: ['ignore', 'pipe', 'pipe'],
   })

@@ -1,6 +1,6 @@
 # @webflare/ui
 
-Webflare design system. One npm package with subpath exports:
+Webflare design system. This package ships ES modules only. Use ESM imports for the following entry points.
 
 | Import | What you get |
 | --- | --- |
@@ -225,10 +225,12 @@ Until the face is loaded, `fonts.sans` falls through to the system sans.
 
 ## Development
 
-This repo is a Bun workspace. Internal package names (`@webflare/design-preset`, `@webflare/ui-components`, `@webflare/ui-nuxt`) stay private and are not published.
+Development requires Bun >= 1.4.0. Use the version pinned in `package.json` for the workspace and CI. Keep Node available for CLI tools with Node shebangs and the consumer runtime checks. Applications consuming the package do not need Bun.
+
+Internal package names (`@webflare/design-preset`, `@webflare/ui-components`, `@webflare/ui-nuxt`) stay private and are not published.
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run build
 bun run typecheck
 bun run test

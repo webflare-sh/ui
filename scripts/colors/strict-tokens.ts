@@ -28,10 +28,11 @@ function run(command: string, args: string[], cwd: string) {
 
 export function runStrictTokens(): StrictTokensFinding[] {
   const componentsDir = join(rootDir, 'packages/components')
-  const codegen = run('npx', ['panda', 'codegen', '--config', 'panda.strict-tokens.config.ts', '--clean', '--log-level', 'error'], componentsDir)
+  const codegen = run(join(rootDir, 'node_modules/.bin/panda'), ['codegen', '--config', 'panda.strict-tokens.config.ts', '--clean', '--log-level', 'error'], componentsDir)
   if (codegen.status !== 0) throw new Error(`strictTokens codegen failed:\n${codegen.stderr}`)
-  run('bun', ['write-vue-entry-modules.ts'], componentsDir)
-  const tsc = run('npx', ['vue-tsc', '-p', 'tsconfig.strict-tokens.json', '--noEmit'], componentsDir)
+  const entries = run('bun', ['write-vue-entry-modules.ts'], componentsDir)
+  if (entries.status !== 0) throw new Error(`Vue entry generation failed:\n${entries.stderr}`)
+  const tsc = run(join(rootDir, 'node_modules/.bin/vue-tsc'), ['-p', 'tsconfig.strict-tokens.json', '--noEmit'], componentsDir)
 
   const findings: StrictTokensFinding[] = []
   const sources = new Map<string, string[]>()
