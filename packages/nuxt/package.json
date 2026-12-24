@@ -59,7 +59,7 @@
     "peerDependencies": {
         "nuxt": "^4.6.3",
         "vue": "^3.5.44",
-        "@pandacss/dev": "^2.4.0",
+        "@pandacss/dev": "^2.8.0",
         "reka-ui": "^2.11.0"
     }
 }
