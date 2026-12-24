@@ -9,6 +9,13 @@
         disabled
       />
     </WfCardRoot>
+    <WfFieldSelect
+      id="topic"
+      label="Topic"
+      name="topic"
+      model-value="help"
+      :options="[{ label: 'Support', value: 'help' }]"
+    />
   </div>
 </template>
 

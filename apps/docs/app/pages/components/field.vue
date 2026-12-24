@@ -30,19 +30,21 @@ const sections = {
       </DocDemo>
     </template>
     <template #inputs>
-      <p>Use native input attributes such as min or maxlength on FieldInput. A number input still emits a string.</p>
+      <p>Pass native attributes such as min on FieldInput or maxlength on FieldInput and FieldTextarea. A number input still emits a string.</p>
       <DocDemo :code="inputsCode">
         <FieldInputs />
       </DocDemo>
     </template>
     <template #choices>
-      <p>Select and RadioGroup use FieldOption objects. Checkbox and Switch bind booleans.</p>
+      <p>Select and RadioGroup take <code>FieldOption</code> objects. Pass a label to name the select trigger or radio group before hydration. Set the Select model to <code>null</code> or an empty string to show the placeholder. Use nonempty option values.</p>
+      <p>The Select list opens below the start of the trigger with a 4px gap when space allows. It locks page scrolling while open. Arrow keys stop at either end and Escape cancels the choice.</p>
+      <p>Checkbox and Switch bind booleans. A checked control with a name submits <code>on</code>. Space toggles the control and Enter submits the form without toggling.</p>
       <DocDemo :code="choicesCode">
         <FieldChoices />
       </DocDemo>
     </template>
     <template #url>
-      <p>Toggle the protocol or paste a full address. The model includes the scheme.</p>
+      <p>Toggle the protocol or paste a full address. The model and the single submitted value include the scheme. Disabling the field also disables its hidden input.</p>
       <DocDemo :code="urlCode">
         <FieldUrl />
       </DocDemo>

@@ -80,6 +80,7 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
     >
       <FieldLabel label="Name" />
       <FieldRequired />
+      <input id="ssr-field">
       <FieldMessage />
       <FieldError />
     </FieldBase>
@@ -101,20 +102,27 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
       label="Bio"
     />
     <FieldSelect
+      id="ssr-topic"
       name="topic"
+      message="Choose a topic"
+      error="Try again"
+      model-value="a"
       label="Topic"
       :options="[{ label: 'A', value: 'a' }]"
     />
     <FieldCheckbox
+      disabled
       name="terms"
       label="Accept"
     />
     <FieldRadioGroup
+      id="ssr-choice"
       name="choice"
       label="Choice"
       :options="[{ label: 'A', value: 'a' }]"
     />
     <FieldSwitch
+      disabled
       name="alerts"
       label="Alerts"
     />

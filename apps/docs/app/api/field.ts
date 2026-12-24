@@ -3,7 +3,7 @@ import type { Prop, Reference } from './types'
 
 const classes: Prop = ['unknown', '—', 'Additional Vue classes.']
 const size: Prop = ['\'sm\' | \'md\' | \'lg\'', 'md', 'Visual scale.']
-const disabled: Prop = ['boolean', 'false', 'Prevent interaction.']
+const disabled: Prop = ['boolean', 'false', 'Prevent interaction and omit the value from form submission.']
 const required: Prop = ['boolean', 'false', 'Mark the field as required.']
 const id: Prop = ['string', 'generated', 'Base ID for the control and its associated text.']
 const placeholder: Prop = ['string | null', '—', 'Hint shown while empty.']
@@ -41,28 +41,28 @@ export const field: Reference = [
     events: stringEvents,
   },
   {
-    name: 'FieldTextarea', description: 'Multiline text.',
+    name: 'FieldTextarea', description: 'Multiline text with native textarea attributes and manual resizing.',
     props: { modelValue: text, placeholder, rows: ['number', '5', 'Visible lines.'] }, events: stringEvents,
   },
   {
-    name: 'FieldSelect', description: 'Choose one option from a portaled menu.',
+    name: 'FieldSelect', description: 'Choose one option from a listbox. Null and the empty string show the placeholder.',
     props: { modelValue: text, placeholder, options }, events: stringEvents,
   },
   {
-    name: 'FieldCheckbox', description: 'Independent choice with an inline label.',
+    name: 'FieldCheckbox', description: 'Independent choice with an inline label. A named checkbox submits "on" when checked.',
     props: { modelValue: toggle }, events: toggleEvents,
   },
   {
-    name: 'FieldRadioGroup', description: 'Choose one of several visible options.',
+    name: 'FieldRadioGroup', description: 'Choose one string value. Arrow keys move the selection past disabled options.',
     props: { modelValue: text, options }, events: stringEvents,
   },
   {
-    name: 'FieldSwitch', description: 'Toggle a setting with helper text or validation.',
+    name: 'FieldSwitch', description: 'Space toggles the setting. Enter submits the form without toggling.',
     props: { modelValue: toggle, css: ['SwitchCss', '—', 'Override switch parts.'] },
     events: toggleEvents, css: ['root', 'track', 'thumb', 'label'],
   },
   {
-    name: 'FieldUrl', description: 'Edit the host and path. The model includes the selected protocol.',
+    name: 'FieldUrl', description: 'Edit the host and path. The model and submitted value include the selected protocol.',
     props: {
       modelValue: text, placeholder,
       autocomplete: ['string | null', 'url', 'Browser autofill hint.'],

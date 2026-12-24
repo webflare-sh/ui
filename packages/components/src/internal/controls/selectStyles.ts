@@ -2,21 +2,19 @@ import { sva } from 'styled-system/css'
 
 /** Select menu. The trigger uses `controlStyles` with `element: 'select'`. */
 export const selectStyles = sva({
-  slots: ['content', 'viewport', 'item', 'itemIndicator'],
+  slots: ['content', 'item', 'itemIndicator'],
   base: {
     content: {
       zIndex: '50',
-      overflow: 'hidden',
+      overflowY: 'auto',
       backgroundColor: 'surface',
       borderWidth: '1px',
       borderStyle: 'solid',
       borderColor: 'border',
       borderRadius: 'lg',
       boxShadow: 'lg',
-      minWidth: 'var(--reka-select-trigger-width)',
-      maxHeight: '18rem',
-    },
-    viewport: {
+      minWidth: 'var(--anchor-width)',
+      maxHeight: 'min(18rem, var(--available-height))',
       p: 'xs',
     },
     item: {

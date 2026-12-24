@@ -35,7 +35,7 @@ export const switchStyles = sva({
       '_hover': {
         borderColor: { base: 'grey.400', _dark: 'grey.400', _osDark: 'grey.400' },
       },
-      '&[data-state="checked"]': {
+      '&[data-checked]': {
         bgColor: { base: 'primary', _dark: 'primary', _osDark: 'primary' },
       },
       '&[data-disabled]': {
@@ -74,7 +74,7 @@ export const switchStyles = sva({
         },
         thumb: {
           'width': '12px',
-          '[data-state="checked"] &': {
+          '&[data-checked]': {
             translateX: '14px',
           },
         },
@@ -88,7 +88,7 @@ export const switchStyles = sva({
         },
         thumb: {
           'width': '16px',
-          '[data-state="checked"] &': {
+          '&[data-checked]': {
             translateX: '18px',
           },
         },
@@ -102,7 +102,7 @@ export const switchStyles = sva({
         },
         thumb: {
           'width': '20px',
-          '[data-state="checked"] &': {
+          '&[data-checked]': {
             translateX: '22px',
           },
         },

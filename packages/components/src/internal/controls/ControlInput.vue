@@ -3,6 +3,7 @@
  * @component ControlInput
  * @description Text input. Reads id, ARIA links, and validity from Field.Base.
  */
+import { Input } from '@ui-sdk/vue/input'
 import { controlStyles } from './controlStyles'
 import { useFieldControl } from './useFieldControl'
 import type { ControlInputType, ControlSize, ControlValid } from './types'
@@ -27,14 +28,10 @@ const props = withDefaults(defineProps<{
 const model = defineModel<string | null>()
 
 const { id, describedBy, valid, invalid } = useFieldControl(props)
-
-const handleInput = (event: Event) => {
-  model.value = (event.target as HTMLInputElement).value
-}
 </script>
 
 <template>
-  <input
+  <Input
     :id="id"
     :name="name || undefined"
     :class="[controlStyles({ size, valid }), props.class]"
@@ -46,6 +43,6 @@ const handleInput = (event: Event) => {
     :autocomplete="autocomplete || undefined"
     :aria-invalid="invalid"
     :aria-describedby="describedBy"
-    @input="handleInput"
-  >
+    @update:value="model = $event"
+  />
 </template>

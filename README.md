@@ -14,7 +14,7 @@ This library does **not** ship compiled Panda CSS. Consuming apps depend on `@pa
 
 ## Install
 
-The upcoming 0.3.0 release migrates to UI SDK. The published 0.2.0 release predates these changes. Accordion, Button and Tab use UI SDK, and other controls still use Reka UI. Keep `vue`, `reka-ui` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps.
+The upcoming 0.3.0 release migrates to UI SDK. The published 0.2.0 release predates these changes. Accordion, Button, Field controls and labels, the default FormPrompt textarea, Switch and Tab use UI SDK. Dialog, Flyout and Progress still use Reka UI. Keep `vue`, `reka-ui` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps.
 
 `@pandacss/preset-base` is a normal dependency: `panda lib` inlines it into the design-system preset, so apps that set `designSystem: '@webflare/ui'` do not install it. `nuxt` and `@nuxt/kit` are optional and only needed for `@webflare/ui/nuxt` (a Nuxt app already provides both).
 

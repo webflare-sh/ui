@@ -74,7 +74,7 @@ describe('css overrides in dark mode', () => {
       'bgColor': 'red.100',
       'borderColor': 'red.500',
       '_hover': { borderColor: 'red.600' },
-      '&[data-state="checked"]': { bgColor: 'red.500' },
+      '&[data-checked]': { bgColor: 'red.500' },
       '&[data-invalid]': { borderColor: 'red.700' },
     }).split(' ')
 

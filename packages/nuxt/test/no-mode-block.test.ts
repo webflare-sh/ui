@@ -67,7 +67,7 @@ describe('webflare/no-mode-block', () => {
       `  bg: { base: 'grey.100', _dark: 'grey.800', _osDark: 'grey.800' },`,
       `  _hover: { bg: { base: 'brand.100', _dark: 'grey.700', _osDark: 'grey.700' } },`,
       `  color: { base: 'x', _dark: { base: 'y', _hover: 'z', md: 'w' }, _osDark: { base: 'y', _hover: 'z', md: 'w' } },`,
-      `  '&[data-state="checked"]': { bgColor: { base: 'primary', _dark: 'primary', _osDark: 'primary' } },`,
+      `  '&[data-checked]': { bgColor: { base: 'primary', _dark: 'primary', _osDark: 'primary' } },`,
       `}`,
       `export const tokens = { value: { base: '{colors.white}', _dark: '{colors.grey.950}', _osDark: '{colors.grey.950}' } }`,
       `export const conditions = { dark: '.dark &, .dark&' }`,

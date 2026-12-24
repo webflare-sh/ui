@@ -22,14 +22,12 @@ const topics: FieldOption[] = [
       placeholder="Choose a topic"
       :options="topics"
     />
-    <fieldset>
-      <legend>Preferred contact</legend>
-      <WfFieldRadioGroup
-        v-model="contact"
-        name="contact"
-        :options="[{ label: 'Email', value: 'email' }, { label: 'Phone', value: 'phone' }]"
-      />
-    </fieldset>
+    <WfFieldRadioGroup
+      v-model="contact"
+      label="Preferred contact"
+      name="contact"
+      :options="[{ label: 'Email', value: 'email' }, { label: 'Phone', value: 'phone' }]"
+    />
     <WfFieldCheckbox
       v-model="terms"
       label="I accept the terms"

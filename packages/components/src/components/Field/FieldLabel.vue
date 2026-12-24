@@ -5,6 +5,7 @@
  * Points at the control through `for` or the Field.Base context.
  */
 import { inject, computed } from 'vue'
+import { Label } from '@ui-sdk/vue/label'
 import { fieldStyles } from './styles'
 import FieldRequired from './FieldRequired.vue'
 import { fieldContextKey } from '../../internal/controls/context'
@@ -28,12 +29,12 @@ const classes = computed(() => fieldStyles({ size: props.size }))
 </script>
 
 <template>
-  <label
+  <Label
     :for="htmlFor"
     :class="[classes.label, props.class]"
     :aria-disabled="props.disabled || undefined"
   >
     {{ props.label }}
     <FieldRequired v-if="props.required" />
-  </label>
+  </Label>
 </template>

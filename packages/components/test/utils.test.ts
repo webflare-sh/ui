@@ -1,6 +1,7 @@
 import { defineComponent, h, ref } from 'vue'
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { FieldCheckbox, FieldInput, FieldRadioGroup, FieldSelect, FieldSwitch, FieldTextarea, FieldUrl } from '../src/components/Field'
 import { joinUrl, parseUrlValue, sanitizeHostPathInput } from '../src/internal/controls/urlUtils'
 import { useFormData } from '../src/composables/form'
 
@@ -60,6 +61,61 @@ describe('useFormData', () => {
     expect(api().getJson()).toEqual({ email: 'changed@b.c' })
     expect(api().getFormData()?.get('email')).toBe('changed@b.c')
 
+    wrapper.unmount()
+  })
+
+  it('reads named Field values once and restores controlled choices after reset', async () => {
+    const options = [{ label: 'One', value: 'one' }, { label: 'Two', value: 'two' }]
+    const wrapper = mount({
+      render: () => h('form', [
+        h(FieldInput, { name: 'title' }),
+        h(FieldTextarea, { name: 'notes' }),
+        h(FieldUrl, { name: 'site', modelValue: 'example.com' }),
+        h(FieldCheckbox, { name: 'terms', label: 'Terms' }),
+        h(FieldSwitch, { name: 'alerts', label: 'Alerts' }),
+        h(FieldRadioGroup, { name: 'count', label: 'Count', options }),
+        h(FieldSelect, { name: 'topic', label: 'Topic', options }),
+        h(FieldCheckbox, { modelValue: true }),
+        h(FieldSwitch, { modelValue: true }),
+        h(FieldSelect, { modelValue: 'one', label: 'Extra', options }),
+      ]),
+    }, { attachTo: document.body })
+    const form = wrapper.get('form').element
+    const api = useFormData(form)
+    expect(api.getJson()).toEqual({ title: '', notes: '', site: 'https://example.com', topic: '' })
+    await wrapper.get('input[name="title"]').setValue('Draft')
+    await wrapper.get('textarea[name="notes"]').setValue('More')
+    await wrapper.get('[role="checkbox"]').trigger('click')
+    await wrapper.get('[role="switch"]').trigger('click')
+    await wrapper.get('[role="radio"]').trigger('click')
+    await wrapper.get('[role="combobox"]').trigger('keydown', { key: 't' })
+    const values = {
+      title: 'Draft', notes: 'More', site: 'https://example.com', terms: 'on', alerts: 'on', count: 'one', topic: 'two',
+    }
+    expect(api.getJson()).toEqual(values)
+    expect([...api.getFormData()!]).toHaveLength(Object.keys(values).length)
+    form.reset()
+    // The textarea resets to its native default text. The SDK resyncs the hidden choices afterward.
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(api.getJson()).toEqual({ ...values, notes: '' })
+    wrapper.unmount()
+  })
+
+  it('disables the submitted controls as well as the visible choices', () => {
+    const options = [{ label: 'One', value: 'one' }]
+    const wrapper = mount({
+      render: () => h('form', [
+        h(FieldCheckbox, { name: 'terms', modelValue: true, disabled: true }),
+        h(FieldSwitch, { name: 'alerts', modelValue: true, disabled: true }),
+        h(FieldRadioGroup, { name: 'count', modelValue: 'one', options, disabled: true }),
+        h(FieldSelect, { name: 'topic', modelValue: 'one', options, disabled: true }),
+      ]),
+    })
+    expect(wrapper.findAll('button:disabled')).toHaveLength(4)
+    expect(wrapper.findAll('input:disabled, textarea:disabled')).toHaveLength(4)
+    const data = useFormData(wrapper.get('form').element).getFormData()!
+    // happy-dom includes disabled textareas in FormData, so check that element above.
+    for (const name of ['terms', 'alerts', 'count']) expect(data.has(name)).toBe(false)
     wrapper.unmount()
   })
 

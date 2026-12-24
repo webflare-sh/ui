@@ -3,7 +3,7 @@ import type { ComposableReference, Reference } from './types'
 export const form: Reference = [
   {
     name: 'FormPrompt',
-    description: 'Prevents native submission and passes the form to your handler.',
+    description: 'Runs native validation and passes the form to your handler without navigating.',
     props: {
       action: ['string', '—', 'Native form action.', true],
       id: ['string', '—', 'Unique form ID.', true],
@@ -19,7 +19,7 @@ export const form: Reference = [
     slots: {
       alert: 'Feedback above the form.',
       parameter: 'Inside the form before the textarea.',
-      textarea: 'Replaces the default textarea named message.',
+      textarea: 'Replaces the uncontrolled UI SDK textarea named message.',
       footer: 'Additional fields and actions inside the form.',
     },
     css: ['root', 'form', 'textarea'],

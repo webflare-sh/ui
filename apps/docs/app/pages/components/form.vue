@@ -20,13 +20,13 @@ const sections = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
-      <p>Enter a message and preview it locally. The submit handler reads the built-in textarea by name.</p>
+      <p>Enter a message and preview it locally. The built-in UI SDK textarea is uncontrolled. Enter inserts a line break. The submit handler reads the text by its name, <code>message</code>.</p>
       <DocDemo :code="usageCode">
         <FormBasic />
       </DocDemo>
     </template>
     <template #footer>
-      <p>Add a named field beside the action. <a href="#useFormData">useFormData</a> reads the current values without a network request.</p>
+      <p>Add a named field beside the action. <a href="#useFormData">useFormData</a> reads the current values without a network request. Use the field names to read selections and checked values. Disabled controls are omitted.</p>
       <DocDemo :code="footerCode">
         <FormFooter />
       </DocDemo>

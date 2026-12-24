@@ -20,7 +20,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
 <template>
   <DocArticle :sections="sections">
     <template #nuxt>
-      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. During the migration to 0.3.0, Accordion, Button and Tab require both UI SDK packages at the exact versions below. Other controls still require Reka UI.</p>
+      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. During the migration to 0.3.0, Accordion, Button, Field controls and labels, the default FormPrompt textarea, Switch and Tab use both UI SDK packages at the exact versions below. Dialog, Flyout and Progress still require Reka UI.</p>
       <DocCodeBlock :code="install" />
       <p>Enable the module for Wf auto-imports and icon CSS. The alias points to your local Panda helpers.</p>
       <DocCodeBlock

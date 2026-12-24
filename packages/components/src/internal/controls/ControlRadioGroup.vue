@@ -1,10 +1,6 @@
 <script setup lang="ts">
-/**
- * @component ControlRadioGroup
- * @description Radio group built on reka-ui RadioGroup primitives.
- */
 import { computed } from 'vue'
-import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui'
+import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/vue/radio'
 import { radioGroupStyles } from './choiceStyles'
 import { useFieldControl } from './useFieldControl'
 import type { ControlSize, FieldOption } from './types'
@@ -26,25 +22,27 @@ const model = defineModel<string | null>()
 
 const { id, describedBy, invalid } = useFieldControl(props)
 
-const classes = computed(() => radioGroupStyles({ size: props.size }))
+// The SDK generates a form name to validate required radios as a group.
+// Once an unnamed group has a selection, drop that name from submission.
+const nativeRequired = computed(() =>
+  props.required && (!!props.name || !props.options.some(option => option.value === model.value)),
+)
 
-const handleUpdate = (value: unknown) => {
-  if (value == null) return
-  model.value = String(value)
-}
+const classes = computed(() => radioGroupStyles({ size: props.size }))
 </script>
 
 <template>
-  <RadioGroupRoot
+  <RadioGroup
     :id="id"
     :name="name || undefined"
-    :required="required"
+    :required="nativeRequired"
+    :aria-required="required || undefined"
     :disabled="disabled"
-    :model-value="model || undefined"
+    :value="model ?? null"
     :aria-invalid="invalid"
     :aria-describedby="describedBy"
     :class="[classes.root, props.class]"
-    @update:model-value="handleUpdate"
+    @update:value="model = $event"
   >
     <label
       v-for="option in options"
@@ -52,15 +50,15 @@ const handleUpdate = (value: unknown) => {
       :class="classes.item"
       :data-disabled="disabled || option.disabled ? '' : undefined"
     >
-      <RadioGroupItem
+      <Radio
         :value="option.value"
         :disabled="disabled || option.disabled"
         :aria-invalid="invalid"
         :class="classes.control"
       >
-        <RadioGroupIndicator :class="classes.indicator" />
-      </RadioGroupItem>
+        <RadioIndicator :class="classes.indicator" />
+      </Radio>
       <span :class="classes.label">{{ option.label }}</span>
     </label>
-  </RadioGroupRoot>
+  </RadioGroup>
 </template>

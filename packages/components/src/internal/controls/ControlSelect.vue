@@ -1,20 +1,13 @@
 <script setup lang="ts">
-/**
- * @component ControlSelect
- * @description Select built on reka-ui Select primitives.
- */
 import {
+  Select,
   SelectContent,
-  SelectIcon,
   SelectItem,
   SelectItemIndicator,
   SelectItemText,
-  SelectPortal,
-  SelectRoot,
   SelectTrigger,
   SelectValue,
-  SelectViewport,
-} from 'reka-ui'
+} from '@ui-sdk/vue/select'
 import { controlStyles } from './controlStyles'
 import { selectStyles } from './selectStyles'
 import { useFieldControl } from './useFieldControl'
@@ -23,6 +16,7 @@ import type { ControlSize, ControlValid, FieldOption } from './types'
 const props = withDefaults(defineProps<{
   id?: string
   name?: string
+  labelledBy?: string
   options?: FieldOption[]
   placeholder?: string | null
   disabled?: boolean
@@ -41,56 +35,58 @@ const model = defineModel<string | null>()
 const { id, describedBy, valid, invalid } = useFieldControl(props)
 
 const classes = selectStyles()
-
-const handleUpdate = (value: unknown) => {
-  if (value == null) return
-  model.value = String(value)
-}
 </script>
 
 <template>
-  <SelectRoot
-    :model-value="model || undefined"
+  <Select
+    :value="model || null"
+    :items="options"
     :name="name || undefined"
     :required="required"
     :disabled="disabled"
-    @update:model-value="handleUpdate"
+    :loop="false"
+    modal
+    @update:value="model = $event"
   >
+    <!-- Without a Field label, reference the value instead of a missing SDK SelectLabel during SSR. -->
     <SelectTrigger
       :id="id"
       :class="[controlStyles({ element: 'select', size, valid }), props.class]"
+      :aria-labelledby="labelledBy || `${id}-value`"
       :aria-invalid="invalid"
       :aria-describedby="describedBy"
     >
-      <SelectValue :placeholder="placeholder || undefined" />
-      <SelectIcon as-child>
-        <span class="icon icon-caret-down-bold" />
-      </SelectIcon>
+      <SelectValue
+        :id="`${id}-value`"
+        :placeholder="placeholder || undefined"
+      />
+      <span
+        class="icon icon-caret-down-bold"
+        aria-hidden="true"
+      />
     </SelectTrigger>
 
-    <SelectPortal>
-      <SelectContent
-        position="popper"
-        :side-offset="4"
-        :class="classes.content"
+    <SelectContent
+      side="bottom"
+      align="start"
+      :side-offset="4"
+      :class="classes.content"
+    >
+      <SelectItem
+        v-for="option in options"
+        :key="option.value"
+        :value="option.value"
+        :disabled="option.disabled"
+        :class="classes.item"
       >
-        <SelectViewport :class="classes.viewport">
-          <SelectItem
-            v-for="option in options"
-            :key="option.value"
-            :value="option.value"
-            :disabled="option.disabled"
-            :class="classes.item"
-          >
-            <span :class="classes.itemIndicator">
-              <SelectItemIndicator>
-                <span class="icon icon-check-bold" />
-              </SelectItemIndicator>
-            </span>
-            <SelectItemText>{{ option.label }}</SelectItemText>
-          </SelectItem>
-        </SelectViewport>
-      </SelectContent>
-    </SelectPortal>
-  </SelectRoot>
+        <SelectItemIndicator :class="classes.itemIndicator">
+          <span
+            class="icon icon-check-bold"
+            aria-hidden="true"
+          />
+        </SelectItemIndicator>
+        <SelectItemText>{{ option.label }}</SelectItemText>
+      </SelectItem>
+    </SelectContent>
+  </Select>
 </template>

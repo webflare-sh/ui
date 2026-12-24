@@ -1,10 +1,6 @@
 <script setup lang="ts">
-/**
- * @component ControlCheckbox
- * @description Checkbox built on reka-ui Checkbox primitives.
- */
 import { computed } from 'vue'
-import { CheckboxIndicator, CheckboxRoot } from 'reka-ui'
+import { Checkbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import { checkboxStyles } from './choiceStyles'
 import { useFieldControl } from './useFieldControl'
 import type { ControlSize } from './types'
@@ -26,10 +22,6 @@ const model = defineModel<boolean | null>({ default: false })
 const { id, describedBy, invalid } = useFieldControl(props)
 
 const classes = computed(() => checkboxStyles({ size: props.size }))
-
-const handleUpdate = (value: boolean | 'indeterminate') => {
-  model.value = value === true
-}
 </script>
 
 <template>
@@ -37,21 +29,24 @@ const handleUpdate = (value: boolean | 'indeterminate') => {
     :class="[classes.root, props.class]"
     :data-disabled="disabled ? '' : undefined"
   >
-    <CheckboxRoot
+    <Checkbox
       :id="id"
       :name="name || undefined"
       :required="required"
       :disabled="disabled"
-      :model-value="Boolean(model)"
+      :checked="model === true"
       :aria-invalid="invalid"
       :aria-describedby="describedBy"
       :class="classes.control"
-      @update:model-value="handleUpdate"
+      @update:checked="model = $event === true"
     >
       <CheckboxIndicator :class="classes.indicator">
-        <span class="icon icon-check-bold" />
+        <span
+          class="icon icon-check-bold"
+          aria-hidden="true"
+        />
       </CheckboxIndicator>
-    </CheckboxRoot>
+    </Checkbox>
     <span
       v-if="label"
       :class="classes.label"

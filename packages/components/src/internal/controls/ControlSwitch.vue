@@ -1,10 +1,6 @@
 <script setup lang="ts">
-/**
- * @component ControlSwitch
- * @description Switch built on reka-ui Switch primitives.
- */
 import { computed } from 'vue'
-import { SwitchRoot, SwitchThumb } from 'reka-ui'
+import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import NativeTag from '../NativeTag'
 import { switchStyles } from './switchStyles'
 import { withCss } from '../css'
@@ -30,10 +26,6 @@ const model = defineModel<boolean | null>({ default: false })
 const { id, describedBy, invalid } = useFieldControl(props)
 
 const styles = computed(() => switchStyles.raw({ size: props.size }))
-
-const handleUpdate = (value: boolean) => {
-  model.value = value
-}
 </script>
 
 <template>
@@ -42,20 +34,20 @@ const handleUpdate = (value: boolean) => {
     :class="[withCss(styles.root, props.css?.root), props.class]"
     :data-disabled="disabled ? '' : undefined"
   >
-    <SwitchRoot
+    <Switch
       :id="id"
       :name="name || undefined"
       :required="required"
       :disabled="disabled"
-      :model-value="Boolean(model)"
+      :checked="model === true"
       :aria-invalid="invalid"
       :aria-describedby="describedBy"
       :data-invalid="invalid ? '' : undefined"
       :class="withCss(styles.track, props.css?.track)"
-      @update:model-value="handleUpdate"
+      @update:checked="model = $event"
     >
       <SwitchThumb :class="withCss(styles.thumb, props.css?.thumb)" />
-    </SwitchRoot>
+    </Switch>
     <span
       v-if="label"
       :class="withCss(styles.label, props.css?.label)"

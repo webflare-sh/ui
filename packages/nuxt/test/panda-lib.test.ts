@@ -81,6 +81,7 @@ describe('panda lib consumer fixture', () => {
     expect(appSrc).not.toMatch(/\bcss\s*\(/)
     expect(pandaConfig).toContain('designSystem: \'@webflare/ui\'')
     expect(pandaConfig).not.toContain('presets:')
+    expect(pandaConfig).not.toContain('@ui-sdk')
     expect(pandaConfig).not.toContain('@webflare/ui/preset')
     expect(pandaConfig).not.toContain('@webflare/ui/design-preset')
     expect(pandaConfig).not.toContain('panda.buildinfo')
@@ -105,6 +106,17 @@ describe('panda lib consumer fixture', () => {
     expect(css).toMatch(/\[data-open\][^{}]*\{\s*animation-name: slideDown;/)
     expect(css).toMatch(/\[data-closed\][^{}]*\{\s*animation-name: slideUp;/)
     expect(css).toMatch(/\[aria-selected=true\], \[data-selected\][^{}]*\{\s*anchor-name: --active-tab;/)
+    // Checkbox and radio share the checked border. Switch repeats its track color in dark mode.
+    expect(css).toMatch(/\[data-checked\]\s*\{\s*border-color: var\(--colors-primary\);/)
+    expect(css).toMatch(/\[data-checked\]\s*\{\s*color: var\(--colors-grey-800\);/)
+    expect(css).toMatch(/\.dark [^{}]+\[data-checked\]\s*\{\s*background-color: var\(--colors-primary\);/)
+    for (const distance of [14, 18, 22]) {
+      expect(css).toMatch(new RegExp(String.raw`\[data-checked\]\s*\{\s*--translate-x: ${distance}px;`))
+    }
+    expect(css).toMatch(/\[data-highlighted\]\s*\{\s*background-color: var\(--colors-neutral-subtle\);/)
+    expect(css).toContain('min-width: var(--anchor-width)')
+    expect(css).toContain('max-height: min(18rem, var(--available-height))')
+    expect(css).not.toContain('--reka-select-')
     expect(css).toMatch(/::after\s*\{\s*position-anchor: --active-tab;/)
   }, 120_000)
 

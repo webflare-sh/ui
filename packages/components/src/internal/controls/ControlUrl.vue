@@ -4,6 +4,8 @@
  * @description URL input group with a clickable http(s) prefix and paste sanitization.
  */
 import { computed, ref, watch } from 'vue'
+import { Button } from '@ui-sdk/vue/button'
+import { Input } from '@ui-sdk/vue/input'
 import { urlStyles } from './urlStyles'
 import { withCss } from '../css'
 import { useFieldControl } from './useFieldControl'
@@ -75,8 +77,8 @@ const toggleProtocol = () => {
   emitJoined()
 }
 
-const handleInput = (event: Event) => {
-  const sanitized = sanitizeHostPathInput((event.target as HTMLInputElement).value)
+const handleInput = (value: string) => {
+  const sanitized = sanitizeHostPathInput(value)
   if (sanitized.protocol) {
     protocol.value = sanitized.protocol
   }
@@ -92,9 +94,10 @@ const handleInput = (event: Event) => {
       type="hidden"
       :name="name"
       :value="fullUrl"
+      :disabled="disabled"
     >
 
-    <button
+    <Button
       type="button"
       :class="withCss(styles.protocol, props.css?.protocol)"
       :disabled="disabled"
@@ -107,9 +110,9 @@ const handleInput = (event: Event) => {
         aria-hidden="true"
       />
       <span>{{ protocolLabel }}</span>
-    </button>
+    </Button>
 
-    <input
+    <Input
       :id="id"
       type="text"
       inputmode="url"
@@ -121,7 +124,7 @@ const handleInput = (event: Event) => {
       :autocomplete="autocomplete || undefined"
       :aria-invalid="invalid"
       :aria-describedby="describedBy"
-      @input="handleInput"
-    >
+      @update:value="handleInput"
+    />
   </div>
 </template>
