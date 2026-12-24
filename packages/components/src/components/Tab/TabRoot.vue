@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { TabsList, TabsRoot } from 'reka-ui'
-import { ref, watch } from 'vue'
+import { Tabs, TabsList } from '@ui-sdk/vue/tabs'
+import { shallowRef, watch } from 'vue'
 import { tabStyles } from './styles'
 import { withCss } from '../../internal/css'
 import TabItem from './TabItem.vue'
@@ -24,37 +24,37 @@ const emit = defineEmits<{
   'change': [payload: TabChangePayload]
 }>()
 
-const internalValue = ref<string | undefined>(props.modelValue ?? props.defaultValue ?? undefined)
+// A controlled null keeps the SDK from selecting the first enabled tab.
+const internalValue = shallowRef(props.modelValue ?? props.defaultValue ?? null)
 
 watch(() => props.modelValue, (value) => {
-  internalValue.value = value
+  internalValue.value = value ?? null
 })
 
 const styles = tabStyles.raw()
 
-const handleUpdate = (value: string | number) => {
-  const stringValue = String(value)
+const handleUpdate = (value: string | null) => {
+  if (value === null) return
+
   const oldValue = internalValue.value
   const oldIndex = props.items.findIndex(i => i.value === oldValue)
-  const newIndex = props.items.findIndex(i => i.value === stringValue)
+  const newIndex = props.items.findIndex(i => i.value === value)
   const direction: 'prev' | 'next'
     = oldIndex !== -1 && newIndex !== -1 && newIndex < oldIndex ? 'prev' : 'next'
-  internalValue.value = stringValue
-  emit('update:modelValue', stringValue)
-  emit('change', { value: stringValue, direction })
+  internalValue.value = value
+  emit('update:modelValue', value)
+  emit('change', { value, direction })
 }
 </script>
 
 <template>
-  <TabsRoot
-    :model-value="internalValue"
+  <Tabs
+    :value="internalValue"
     :orientation="orientation"
-    @update:model-value="handleUpdate"
+    :loop="loop"
+    @update:value="handleUpdate"
   >
-    <TabsList
-      :class="withCss(styles.root, props.css?.root)"
-      :loop="loop"
-    >
+    <TabsList :class="withCss(styles.root, props.css?.root)">
       <TabItem
         v-for="item in items"
         :key="item.value"
@@ -65,5 +65,5 @@ const handleUpdate = (value: string | number) => {
       />
       <slot />
     </TabsList>
-  </TabsRoot>
+  </Tabs>
 </template>

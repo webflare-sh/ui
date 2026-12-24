@@ -102,6 +102,10 @@ describe('panda lib consumer fixture', () => {
     expect(css).toContain('w_37\\%')
     expect(css).toMatch(/\.bd-c_danger\\\.subtle/)
     expect(css).toMatch(/--colors-surface/)
+    expect(css).toMatch(/\[data-open\][^{}]*\{\s*animation-name: slideDown;/)
+    expect(css).toMatch(/\[data-closed\][^{}]*\{\s*animation-name: slideUp;/)
+    expect(css).toMatch(/\[aria-selected=true\], \[data-selected\][^{}]*\{\s*anchor-name: --active-tab;/)
+    expect(css).toMatch(/::after\s*\{\s*position-anchor: --active-tab;/)
   }, 120_000)
 
   it('re-extracts published JS when buildinfo is stale', () => {

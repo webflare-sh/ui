@@ -6,7 +6,7 @@ export const tab: Reference = [
     description: 'Manages selection and renders the list of triggers.',
     props: {
       modelValue: ['string', '—', 'Selected value bound with v-model.'],
-      defaultValue: ['string', '—', 'Initial selection when modelValue is absent.'],
+      defaultValue: ['string', '—', 'Initial selection when modelValue is absent. Omit both to start with no selection.'],
       orientation: ['\'horizontal\' | \'vertical\'', 'horizontal', 'Direction for keyboard navigation.'],
       loop: ['boolean', 'true', 'Wrap keyboard focus at the ends.'],
       items: ['TabItemData[]', '[]', 'Each item has a value and label, plus optional disabled and icon fields.'],
@@ -27,7 +27,7 @@ export const tab: Reference = [
     props: {
       value: ['string', '—', 'Unique selection key.', true],
       label: ['string', '—', 'Trusted HTML for the trigger.', true],
-      disabled: ['boolean', 'false', 'Skip this trigger during navigation.'],
+      disabled: ['boolean', 'false', 'Prevents selection. Arrow keys can still focus this trigger.'],
       icon: ['string', '—', 'Bundled icon name without the icon- prefix.'],
       css: ['TabItemCss', '—', 'Override individual parts.'],
     },

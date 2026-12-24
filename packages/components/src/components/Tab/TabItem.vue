@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { TabsTrigger } from 'reka-ui'
+import { TabsTab } from '@ui-sdk/vue/tabs'
 import { tabStyles } from './styles'
 import { withCss } from '../../internal/css'
 import type { TabItemCss, TabItemData } from './types'
@@ -12,7 +12,7 @@ const styles = tabStyles.raw()
 </script>
 
 <template>
-  <TabsTrigger
+  <TabsTab
     :value="value"
     :disabled="disabled"
     :class="withCss(styles.item, props.css?.root)"
@@ -29,5 +29,5 @@ const styles = tabStyles.raw()
         v-html="label"
       />
     </slot>
-  </TabsTrigger>
+  </TabsTab>
 </template>

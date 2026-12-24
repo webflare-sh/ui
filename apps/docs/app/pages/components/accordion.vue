@@ -26,7 +26,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #single>
-      <p>Set <code>type="single"</code> to close the previous answer when another opens.</p>
+      <p>With <code>type="single"</code>, the open answer stays visible until you open another one. Pressing the same trigger again leaves it open.</p>
       <DocDemo :code="singleCode">
         <AccordionSingle />
       </DocDemo>
@@ -44,7 +44,7 @@ const sections = {
       <DocApiSection :parts="accordion" />
     </template>
     <template #accessibility>
-      <p>Use Enter or Space to toggle a trigger. Move between triggers with Up and Down in a vertical group or Left and Right in a horizontal group. Keep links and other controls inside the panel.</p>
+      <p>Use Enter or Space to activate a trigger. Move focus with Up and Down in a vertical group or Left and Right in a horizontal group. Arrow keys wrap at the ends. Home and End focus the first and last triggers. Keep links and other controls inside the panel.</p>
     </template>
   </DocArticle>
 </template>
