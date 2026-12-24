@@ -2,8 +2,12 @@ name: Deploy documentation
 
 on:
   workflow_dispatch:
-  release:
-    types: [published]
+  workflow_call:
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
 
 concurrency:
   group: deploy-docs

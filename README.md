@@ -16,7 +16,9 @@ This library does **not** ship compiled Panda CSS. Consuming apps depend on `@pa
 
 ## Install
 
-This branch uses UI SDK for interactive components, including Carousel and Progress, and removes the Reka UI dependency. The published 0.2.0 release predates these changes. Keep `vue` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps and the [1.0 migration guide](.agents/skills/webflare-ui-1.0-migration/SKILL.md) for all changes to public contracts.
+Webflare UI 1.0.0 uses UI SDK in place of Reka UI. Keep Vue `^3.5.44` and `@pandacss/dev` `^2.8.0` installed. TypeScript is an optional peer (`^5.9.3 || ^6.0.0`). For upgrades, start with the [0.2.x to 1.0.0 migration guide](.agents/skills/ui-sdk-migration/SKILL.md).
+
+**SDK beta compatibility.** Both `@ui-sdk/vue` and `@ui-sdk/core` are required external peers. Pin both to exactly `0.1.0-beta.26`. The app and library share the SDK controller, event types and styles. We upgrade the pair only in dedicated dependency changes verified against packed Vue, Panda and Nuxt consumers, with checks for types, SSR, interactions, accessibility and generated CSS.
 
 `@pandacss/preset-base` is a normal dependency: `panda lib` inlines it into the design-system preset, so apps that set `designSystem: '@webflare/ui'` do not install it. `nuxt` and `@nuxt/kit` are optional and only needed for `@webflare/ui/nuxt` (a Nuxt app already provides both).
 
@@ -169,7 +171,7 @@ For transparency, use the opacity modifier on a color token (`black/10`, `primar
 
 The stable carousel API includes the actions and computed state from `useCarousel()` and the controller connection to the root and controls. The controller itself follows the pinned SDK for direct interoperability. Webflare exports `CarouselPageChangeDetails` and `CarouselPlayingChangeDetails` for the second argument of the corresponding events. They preserve reason, source, optional event, cancel() and canceled.
 
-Progress and Carousel depend on SDK-calculated inline styles, including during SSR. Check your app’s style attribute policy when upgrading. The [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) lists the selector, slot and composable changes.
+Progress and Carousel depend on SDK-calculated inline styles, including during SSR. Check your app’s style attribute policy when upgrading. The [migration guide](.agents/skills/ui-sdk-migration/SKILL.md) lists the selector, slot and composable changes.
 
 ## Controls and composition
 
@@ -249,7 +251,7 @@ Until the face is loaded, `fonts.sans` falls through to the system sans.
 
 ## Development
 
-Development requires Bun >= 1.4.0. Use the version pinned in `package.json` for the workspace and CI. Keep Node available for CLI tools with Node shebangs and the consumer runtime checks. Applications consuming the package do not need Bun.
+Development requires Bun >= 1.4.0. Use the `packageManager` pin (`bun@1.4.4`) for the workspace and CI. Keep Node available for CLI tools with Node shebangs and the consumer runtime checks. Applications consuming the package do not need Bun.
 
 Internal package names (`@webflare/design-preset`, `@webflare/ui-components`, `@webflare/ui-nuxt`) stay private and are not published.
 
@@ -275,28 +277,8 @@ Publish the root package only. The GitHub Action uses [npm trusted publishing](h
 
 The Action runs on a published GitHub Release or a manual start, and only from the tag `<version>` that matches `package.json`. Tags have no `v` prefix.
 
-### First publish (0.1.0)
+1. Bump the root, components, Nuxt and preset versions together. Run `bun install` to update `bun.lock`.
+2. Run `bun run changelog` from a full clone with release tags, then review the generated entry for breaking changes and migration steps.
+3. Merge the changes through a pull request. Tag the release commit on `master` with `<version>` and publish a GitHub Release for that tag.
 
-Trusted publishing can only be attached to a package that already exists, so 0.1.0 is published by hand.
-
-1. `npm login` in a browser session (interactive 2FA). Do not create a bypass-2FA granular token.
-2. Tag `0.1.0` on the release commit, then from a clean checkout of that tag:
-
-```bash
-bun install --frozen-lockfile
-bun run build
-bun run test
-npm publish --access public --ignore-scripts
-```
-
-3. The GitHub Release uses tag `0.1.0` on the published commit `8ac428b`. Publishing it runs the workflow stored on that commit, which still expects a `v` prefix and would publish again. Disable **Publish to npm** before publishing the release, then enable it again.
-4. On npmjs.com → `@webflare/ui` → Settings → Trusted Publisher → GitHub Actions:
-   - Organization or user: `webflare-sh`
-   - Repository: `ui`
-   - Workflow filename: `publish.yml` (filename only, including `.yml`)
-   - Environment name: `npm-publish`
-   - Allowed actions: `npm publish`
-
-### Later publishes
-
-Bump the version in all four `package.json` files and run `bun run changelog`. It adds the entry generated from the previous `X.Y.Z` release tag. Run it from a full clone: in a shallow clone it stops with git's error and asks for `git fetch --unshallow --tags`. After the pull request is merged, tag `<version>` on `master` and publish a GitHub Release for that tag (or start the **Publish to npm** Action from the tag). After the first OIDC publish succeeds, you can set the package to require 2FA and disallow tokens.
+After successful npm publication with provenance, the release workflow deploys documentation from the same commit. Maintainers can also run **Deploy documentation** manually.

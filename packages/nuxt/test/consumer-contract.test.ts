@@ -12,7 +12,8 @@ const pandaLibPath = fileURLToPath(new URL('../../../dist/panda/lib.json', impor
 const pandaBuildinfoPath = fileURLToPath(new URL('../../../dist/panda/buildinfo.json', import.meta.url))
 const rootDir = fileURLToPath(new URL('../../..', import.meta.url))
 const rootPackagePath = join(rootDir, 'package.json')
-const consumerFixture = fileURLToPath(new URL('./fixtures/consumer', import.meta.url))
+const fixtures = fileURLToPath(new URL('./fixtures', import.meta.url))
+const consumerFixture = join(fixtures, 'consumer')
 
 function libFallbackInTarball(file: string, packedFiles: string[]): boolean {
   const packed = new Set(packedFiles)
@@ -94,6 +95,7 @@ describe('consumer styling contract', () => {
 
 describe('published package contract', () => {
   const pkg = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as {
+    version: string
     dependencies?: Record<string, string>
     devDependencies: Record<string, string>
     peerDependencies: Record<string, string>
@@ -124,11 +126,50 @@ describe('published package contract', () => {
     expect(pkg.peerDependenciesMeta?.['@nuxt/kit']?.optional).toBe(true)
   })
 
-  it('declares required Vue peers', () => {
-    for (const peer of ['@ui-sdk/vue', '@ui-sdk/core']) {
-      expect(pkg.peerDependencies[peer]).toBe('0.1.0-beta.26')
-      expect(pkg.peerDependenciesMeta?.[peer]?.optional).toBeUndefined()
+  // Bun's text lockfile permits trailing commas.
+  const lock = ts.parseConfigFileTextToJson('bun.lock', readFileSync(join(rootDir, 'bun.lock'), 'utf8')).config as {
+    workspaces: Record<string, { version?: string, [key: string]: unknown }>
+    packages: Record<string, [string, ...unknown[]]>
+  }
+
+  it('keeps the release manifests and locked workspace versions in sync', () => {
+    for (const dir of ['packages/components', 'packages/nuxt', 'packages/preset']) {
+      const manifest = JSON.parse(readFileSync(join(rootDir, dir, 'package.json'), 'utf8'))
+      expect(manifest.version, dir).toBe(pkg.version)
+      expect(lock.workspaces[dir]?.version, dir).toBe(pkg.version)
     }
+  })
+
+  it('pins the same required SDK pair across packages, apps and fixtures', () => {
+    const version = '0.1.0-beta.26'
+    const pair = { '@ui-sdk/core': version, '@ui-sdk/vue': version }
+    for (const [dir, section] of [
+      ['', 'peerDependencies'],
+      ['', 'devDependencies'],
+      ['packages/components', 'peerDependencies'],
+      ['packages/nuxt', 'peerDependencies'],
+      ['apps/docs', 'dependencies'],
+      ['packages/nuxt/playground', 'devDependencies'],
+      ['packages/nuxt/test/fixtures/basic', 'dependencies'],
+    ] as const) {
+      const manifest = JSON.parse(readFileSync(join(rootDir, dir, 'package.json'), 'utf8'))
+      expect(manifest[section], dir).toMatchObject(pair)
+      if (section === 'peerDependencies') {
+        for (const peer of Object.keys(pair)) {
+          expect(manifest.peerDependenciesMeta?.[peer]?.optional, dir).not.toBe(true)
+          expect(manifest.dependencies?.[peer], dir).toBeUndefined()
+        }
+      }
+      // The playground and basic fixture are outside Bun's workspaces.
+      if (!dir.startsWith('packages/nuxt/')) expect(lock.workspaces[dir]?.[section], dir).toMatchObject(pair)
+    }
+    for (const peer of Object.keys(pair)) {
+      const resolutions = Object.values(lock.packages).map(([id]) => id).filter(id => id.startsWith(`${peer}@`))
+      expect(resolutions).toEqual([`${peer}@${version}`])
+    }
+  })
+
+  it('declares required Vue peers', () => {
     expect(pkg.peerDependencies.vue).toBeDefined()
     for (const dependencies of [pkg.peerDependencies, pkg.devDependencies, pkg.dependencies]) {
       expect(dependencies?.['reka-ui']).toBeUndefined()
@@ -332,6 +373,18 @@ describe('published package contract', () => {
     expect(changelog).toMatch(/^## 0\.1\.0$/m)
   })
 
+  it('deploys release docs through the validated publish job and retains manual deployment', () => {
+    const publish = readFileSync(join(rootDir, '.github/workflows/publish.yml'), 'utf8')
+    const docs = readFileSync(join(rootDir, '.github/workflows/deploy-docs.yml'), 'utf8')
+    const job = publish.split('\n  deploy-docs:')[1]
+    expect(job).toContain('needs: publish')
+    expect(job).toContain('if: github.event_name == \'release\'')
+    expect(job).toContain('uses: ./.github/workflows/deploy-docs.yml')
+    expect(docs).toContain('workflow_call:')
+    expect(docs).toContain('workflow_dispatch:')
+    expect(docs).not.toMatch(/^\s+release:/m)
+  })
+
   it('runs lint, build, and test on pull requests', () => {
     const workflow = readFileSync(
       join(rootDir, '.github/workflows/ci.yml'),
@@ -347,12 +400,11 @@ describe('published package contract', () => {
   it('reads the published package version from @webflare/ui/package.json', () => {
     const moduleSrc = readFileSync(join(rootDir, 'packages/nuxt/src/module.ts'), 'utf8')
     const builtModule = readFileSync(join(rootDir, 'dist/nuxt/module.mjs'), 'utf8')
-    const rootPkg = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as { version: string }
 
     expect(moduleSrc).toContain('@webflare/ui/package.json')
     expect(moduleSrc).not.toContain('new URL(\'../package.json\'')
     expect(builtModule).toContain('@webflare/ui/package.json')
-    expect(rootPkg.version).toMatch(/^\d+\.\d+\.\d+/)
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+/)
   })
 
   it('does not pack preset codegen folders', () => {
@@ -384,6 +436,8 @@ describe('packed install exports', () => {
     expect(packedFiles.filter(file => /\.c(?:js|ts)$/.test(file))).toEqual([])
     mkdirSync(extracted)
     execFileSync('tar', ['-xzf', tarball, '-C', extracted])
+    const packed = JSON.parse(readFileSync(join(extracted, 'package/package.json'), 'utf8'))
+    expect(packed.version).toBe(JSON.parse(readFileSync(rootPackagePath, 'utf8')).version)
     const oldName = ['f', 'y', 'r', 's', 't'].join('')
     let hits = ''
     try {
@@ -442,6 +496,12 @@ describe('packed install exports', () => {
   it.each(['bun', 'node'])('resolves installed ESM exports with %s', (runtime) => {
     execFileSync(runtime, ['exports.mjs'], { cwd: consumer })
   })
+
+  it('installs the packed module in Nuxt with its version, icons and auto-imports', () => {
+    const app = join(dir, 'nuxt')
+    installConsumer(join(fixtures, 'nuxt'), app, ['nuxt', '@nuxt/kit'])
+    execFileSync(process.execPath, ['verify.mjs'], { cwd: app, stdio: 'inherit' })
+  }, 120_000)
 
   it.each(['5.9', '6'])('typechecks the installed Vue consumer with TypeScript %s', (version) => {
     const compilerDir = join(version === '5.9' ? consumer : rootDir, 'node_modules/typescript')

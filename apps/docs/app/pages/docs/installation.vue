@@ -20,7 +20,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
 <template>
   <DocArticle :sections="sections">
     <template #nuxt>
-      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. Webflare UI uses UI SDK for interactive components, including Carousel and Progress. Pin both SDK peers to the exact versions below. Remove the previous primitive library if your app no longer uses it directly.</p>
+      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. Webflare UI 1.0.0 replaces Reka UI with UI SDK. Install both required SDK peers at the exact versions below and upgrade them together. Remove Reka UI if your app no longer uses it directly.</p>
       <DocCodeBlock :code="install" />
       <p>Enable the module for Wf auto-imports and icon CSS. The alias points to your local Panda helpers.</p>
       <DocCodeBlock
