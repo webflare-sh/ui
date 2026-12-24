@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import * as ui from '@webflare/ui'
 import * as components from '@webflare/ui/components'
 
@@ -20,7 +20,21 @@ checkExport('@webflare/ui/nuxt-entries.json', 'nuxt-entries.json')
 checkExport('@webflare/ui/resolver', 'resolver.js')
 checkExport('@webflare/ui/style.css', 'style.css')
 checkExport('@webflare/ui/panda/lib.json', 'panda/lib.json')
-checkExport('@webflare/ui/css', 'styled-system/css/index.js')
+checkExport('@webflare/ui/panda/preset.mjs', 'panda/preset.mjs')
+checkExport('@webflare/ui/helpers', 'styled-system/helpers.js')
+checkExport('@webflare/ui/tokens', 'styled-system/tokens/index.js')
+for (const name of ['css', 'patterns']) {
+  checkExport(`@webflare/ui/${name}`, `styled-system/${name}/index.js`)
+  for (const file of readdirSync(new URL(`dist/styled-system/${name}/`, packageUrl))) {
+    if (file.endsWith('.js')) {
+      checkExport(`@webflare/ui/${name}/${file.slice(0, -3)}`, `styled-system/${name}/${file}`)
+    }
+  }
+}
+
+const { preset } = await import('@webflare/ui/design-preset')
+assert.ok(preset)
+assert.equal((await import('@webflare/ui/preset')).preset, preset)
 
 const entries = JSON.parse(readFileSync(new URL(import.meta.resolve('@webflare/ui/nuxt-entries.json')), 'utf8'))
 assert.equal(entries.components.Button, 'Button')

@@ -36,15 +36,11 @@ export default defineConfig(({ command }) => ({
     minify: false,
     lib: {
       entry,
-      name: 'webflare-ui',
       cssFileName: 'style',
-      formats: ['es', 'cjs'],
-      fileName: (format, entryName) => {
-        const ext = format === 'es' ? 'js' : 'cjs'
-        return entryName === 'index' || entryName === 'resolver'
-          ? `${entryName}.${ext}`
-          : `vue/${entryName}.${ext}`
-      },
+      formats: ['es'],
+      fileName: (_format, entryName) => entryName === 'index' || entryName === 'resolver'
+        ? `${entryName}.js`
+        : `vue/${entryName}.js`,
     },
     rolldownOptions: {
       external: [
@@ -55,7 +51,6 @@ export default defineConfig(({ command }) => ({
         /^@webflare\/ui\/(?:css|helpers|tokens|patterns|types)(?:\/|$)/,
       ],
       output: {
-        exports: 'named',
         // Published code imports the runtime `panda lib` ships with the package
         // (`@webflare/ui/css`, …), not the local codegen folder.
         paths: id => id.replace(styledSystem, '@webflare/ui/$1'),

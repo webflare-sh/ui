@@ -12,6 +12,10 @@ description: >-
 
 Use these steps when upgrading from 0.2.x to 0.3.0. The published 0.2.0 package still uses Reka UI. Apply the new peer requirements with the 0.3.0 release.
 
+## ESM-only package imports
+
+Use ES module imports for all Webflare UI entry points. Convert CommonJS configuration files that load the resolver or preset to `.mjs` or use `"type": "module"`. For example, use `import WebflareResolver from '@webflare/ui/resolver'` and `export default` in the Vite config. Replace synchronous component loading with named imports such as `import { Button } from '@webflare/ui'`.
+
 ## Required peers
 
 Keep Vue `^3.5.44` and `@pandacss/dev` `^2.8.0`. Install both required UI SDK peers at the exact versions below. Webflare UI no longer depends on Reka UI. Once you have replaced any direct imports in the app, uninstall it if nothing else needs it.
@@ -193,4 +197,4 @@ Check CSP and SSR snapshots for both components. The SDK writes calculated style
 - Check custom Flyout triggers with a mouse, keyboard and touch. Verify pinning, focus return and placement near viewport edges.
 - Check the progressbar name, value text, fractional fill, complete and indeterminate states.
 - Try carousel navigation, arrows, touch, variable widths and external controls in a browser. Check autoplay with reduced motion, narrow layouts and hydration.
-- Run the app's typecheck, production build and SSR tests. Exercise any CommonJS imports on the deployment Node version because UI SDK ships ES modules.
+- Run the app's typecheck, production build and SSR tests. Verify that the deployment runtime loads the ESM entry points.

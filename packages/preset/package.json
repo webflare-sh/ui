@@ -6,8 +6,6 @@
   "license": "MIT",
   "author": "Webflare OÜ",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "homepage": "https://github.com/webflare-sh/ui#readme",
   "bugs": {
@@ -31,8 +29,8 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "build": "bun run typecheck && tsup src/index.ts --format esm,cjs --dts --clean",
-    "watch": "tsup src/index.ts --format esm,cjs --dts --watch"
+    "build": "bun run typecheck && tsup src/index.ts --format esm --dts --clean",
+    "watch": "tsup src/index.ts --format esm --dts --watch"
   },
   "devDependencies": {
     "@pandacss/dev": "^2.8.0",
@@ -48,7 +46,6 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "require": "./dist/index.cjs",
       "import": "./dist/index.js"
     }
   }

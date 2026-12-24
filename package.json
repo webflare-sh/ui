@@ -26,12 +26,11 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
+  "packageManager": "bun@1.4.4",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": [
     "**/*.css"
@@ -44,23 +43,19 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     },
     "./design-preset": {
       "types": "./dist/preset/index.d.ts",
-      "import": "./dist/preset/index.js",
-      "require": "./dist/preset/index.cjs"
+      "import": "./dist/preset/index.js"
     },
     "./preset": {
       "types": "./dist/preset/index.d.ts",
-      "import": "./dist/preset/index.js",
-      "require": "./dist/preset/index.cjs"
+      "import": "./dist/preset/index.js"
     },
     "./components": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": "./dist/index.js"
     },
     "./nuxt": {
       "types": "./dist/nuxt/types.d.mts",
@@ -70,14 +65,11 @@
     "./nuxt-entries.json": "./dist/nuxt-entries.json",
     "./resolver": {
       "types": "./dist/resolver.d.ts",
-      "import": "./dist/resolver.js",
-      "require": "./dist/resolver.cjs"
+      "import": "./dist/resolver.js"
     },
     "./vue/*": {
       "types": "./dist/vue/*.d.ts",
-      "import": "./dist/vue/*.js",
-      "require": "./dist/vue/*.cjs",
-      "default": "./dist/vue/*.js"
+      "import": "./dist/vue/*.js"
     },
     "./style.css": "./dist/style.css",
     "./package.json": "./package.json",

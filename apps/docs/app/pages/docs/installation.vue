@@ -55,7 +55,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
       />
       <p>Vite reads PostCSS configuration from the project root.</p>
       <DocCodeBlock
-        label="postcss.config.cjs"
+        label="postcss.config.mjs"
         :code="postcss"
       />
       <p>Import the UI SDK foundation before the Panda layer order in your global stylesheet.</p>

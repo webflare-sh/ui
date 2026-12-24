@@ -10,7 +10,8 @@ cd "$(dirname "$0")/.."
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 if ! command -v bun >/dev/null 2>&1; then
-  curl -fsSL https://bun.sh/install | bash
+  version="$(sed -nE 's/.*"packageManager": "bun@([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' package.json)"
+  curl -fsSL https://bun.sh/install | bash -s -- "bun-v${version:?Missing Bun version in package.json}"
 fi
 
 # Expose bun/bunx on the system PATH so every phase (install, start,

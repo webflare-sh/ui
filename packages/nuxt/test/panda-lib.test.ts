@@ -1,69 +1,22 @@
-import { execFileSync, spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { installConsumer } from './installConsumer'
 
-const rootDir = fileURLToPath(new URL('../../..', import.meta.url))
 const fixtureDir = fileURLToPath(new URL('./fixtures/panda-lib', import.meta.url))
-const pandaBin = join(rootDir, 'node_modules/.bin/panda')
-const rootPackagePath = join(rootDir, 'package.json')
 
 function runPanda(args: string[], cwd: string) {
-  return spawnSync(pandaBin, args, {
-    cwd,
-    encoding: 'utf8',
-    env: process.env,
-  })
-}
-
-function linkWorkspacePanda(consumerDir: string) {
-  const source = join(rootDir, 'node_modules/@pandacss')
-  const targetParent = join(consumerDir, 'node_modules')
-  mkdirSync(targetParent, { recursive: true })
-  const target = join(targetParent, '@pandacss')
-  if (!existsSync(target)) {
-    symlinkSync(source, target, 'dir')
-  }
+  return spawnSync(join(cwd, 'node_modules/.bin/panda'), args, { cwd, encoding: 'utf8' })
 }
 
 describe('panda lib consumer fixture', () => {
   const dir = mkdtempSync(join(tmpdir(), 'webflare-ui-panda-lib-'))
   const consumer = join(dir, 'consumer')
-  let tarball = ''
 
-  beforeAll(() => {
-    expect(existsSync(join(rootDir, 'dist/panda/lib.json'))).toBe(true)
-    expect(existsSync(pandaBin)).toBe(true)
-
-    execFileSync('npm', ['pack', '--ignore-scripts', `--pack-destination=${dir}`], {
-      cwd: rootDir,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-
-    const { version } = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as { version: string }
-    tarball = join(dir, `webflare-ui-${version}.tgz`)
-    expect(existsSync(tarball)).toBe(true)
-
-    mkdirSync(consumer)
-    writeFileSync(join(consumer, 'package.json'), JSON.stringify({
-      name: 'webflare-ui-panda-lib-consumer',
-      private: true,
-      type: 'module',
-    }))
-    cpSync(join(fixtureDir, 'panda.config.ts'), join(consumer, 'panda.config.ts'))
-    mkdirSync(join(consumer, 'src'), { recursive: true })
-    cpSync(join(fixtureDir, 'src/app.ts'), join(consumer, 'src/app.ts'))
-
-    execFileSync('npm', ['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', tarball], {
-      cwd: consumer,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    })
-    linkWorkspacePanda(consumer)
-  }, 120_000)
+  beforeAll(() => installConsumer(fixtureDir, consumer), 120_000)
 
   afterAll(() => {
     rmSync(dir, { recursive: true, force: true })
@@ -131,9 +84,17 @@ describe('panda lib consumer fixture', () => {
     const installedRoot = join(consumer, 'node_modules/@webflare/ui')
     const buildinfoPath = join(installedRoot, 'dist/panda/buildinfo.json')
     expect(existsSync(buildinfoPath)).toBe(true)
-    writeFileSync(buildinfoPath, '{ "this": "is-not-valid-panda-buildinfo" }\n')
-
-    const result = runPanda(['cssgen', '--outfile', 'styles.stale.css'], consumer)
+    // Bun can hardlink package files to its cache. Write the stale data to a new inode.
+    const backup = `${buildinfoPath}.original`
+    renameSync(buildinfoPath, backup)
+    let result
+    try {
+      writeFileSync(buildinfoPath, '{ "this": "is-not-valid-panda-buildinfo" }\n')
+      result = runPanda(['cssgen', '--outfile', 'styles.stale.css'], consumer)
+    }
+    finally {
+      renameSync(backup, buildinfoPath)
+    }
     const output = `${result.stdout}\n${result.stderr}`
     expect(result.status, output).toBe(0)
     expect(output).toMatch(/design_system_buildinfo_stale/)
