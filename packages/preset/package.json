@@ -1,6 +1,6 @@
 {
   "name": "@webflare/design-preset",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Panda CSS preset with Webflare design tokens",
   "license": "MIT",

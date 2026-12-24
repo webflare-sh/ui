@@ -1,6 +1,6 @@
 {
     "name": "@webflare/ui-components",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "private": true,
     "description": "Vue 3 UI components for the Webflare design system",
     "license": "MIT",
