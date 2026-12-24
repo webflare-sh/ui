@@ -3,6 +3,8 @@
   "name": "basic",
   "type": "module",
   "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/vue": "0.1.0-beta.26",
     "reka-ui": "^2.10.3",
     "vue": "^3.5.41"
   }

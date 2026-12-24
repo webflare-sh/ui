@@ -16,6 +16,6 @@ export const button = [{
     disabled: ['boolean', 'false', 'Disable a button or remove the link destination.'],
     css: ['ButtonCss', '—', 'Override the element styles.'],
   },
-  events: { click: 'Native MouseEvent listener on the rendered element. No custom events or model.' },
+  events: { click: 'Receives the native MouseEvent and SDK action details ({ source }). Returning a Promise blocks further presses until it settles.' },
   css: ['root'],
 }] satisfies Reference

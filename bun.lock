@@ -18,6 +18,8 @@
         "@pandacss/types": "^2.8.0",
         "@types/bun": "^1.4.4",
         "@types/node": "^26.6.5",
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/vue": "0.1.0-beta.26",
         "@vitejs/plugin-vue": "^6.0.10",
         "ajv": "^8.20.0",
         "changelogen": "^0.6.2",
@@ -34,6 +36,8 @@
       "peerDependencies": {
         "@nuxt/kit": "^4.6.3",
         "@pandacss/dev": "^2.8.0",
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/vue": "0.1.0-beta.26",
         "nuxt": "^4.6.3",
         "reka-ui": "^2.11.0",
         "typescript": "^5.9.3 || ^6.0.0",
@@ -49,6 +53,8 @@
       "name": "@webflare/ui-docs",
       "dependencies": {
         "@fontsource-variable/figtree": "^5.2.0",
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/vue": "0.1.0-beta.26",
         "nuxt": "^4.6.3",
         "reka-ui": "^2.11.0",
         "vue": "^3.5.44",
@@ -77,6 +83,8 @@
         "vitest": "^5.0.5",
       },
       "peerDependencies": {
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/vue": "0.1.0-beta.26",
         "reka-ui": "^2.11.0",
         "vue": "^3.5.44",
       },
@@ -89,6 +97,8 @@
       },
       "peerDependencies": {
         "@pandacss/dev": "^2.8.0",
+        "@ui-sdk/core": "0.1.0-beta.26",
+        "@ui-sdk/vue": "0.1.0-beta.26",
         "nuxt": "^4.6.3",
         "reka-ui": "^2.11.0",
         "vue": "^3.5.44",
@@ -654,6 +664,10 @@
     "@typescript-eslint/utils": ["@typescript-eslint/utils@8.67.0", "", { "dependencies": { "@eslint-community/eslint-utils": "^4.9.1", "@typescript-eslint/scope-manager": "8.67.0", "@typescript-eslint/types": "8.67.0", "@typescript-eslint/typescript-estree": "8.67.0" }, "peerDependencies": { "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-U9D1FdwEWBwok3hxxSdhclMb0twvt9QnjIQ0VfQ1AiX2epnpSgv2ubVDsayOFyY8K6FX+AQ7E0FKWVG3iKsj1A=="],
 
     "@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.67.0", "", { "dependencies": { "@typescript-eslint/types": "8.67.0", "eslint-visitor-keys": "^5.0.0" } }, "sha512-fkv8dHRDqfGtTHuJeebdrQ7cX6Ad4WAS00rgHh9UGvMycF1mjBfsxry1XsLIFhWZ6Judlh6UdzK+TYlbpCXgnA=="],
+
+    "@ui-sdk/core": ["@ui-sdk/core@0.1.0-beta.26", "", {}, "sha512-VP0AQxU2PBtFuVSXFUew4p80KVy0HuQY9rDKTgqO6C3ipRDeVSEsG7gX/nT3pJmm0Lb0ecXF6aJnURHsvcUuqw=="],
+
+    "@ui-sdk/vue": ["@ui-sdk/vue@0.1.0-beta.26", "", { "peerDependencies": { "@nuxt/kit": "^4.0.0 || ^5.0.0-0", "@nuxt/schema": "^4.0.0 || ^5.0.0-0", "@ui-sdk/core": "^0.1.0-beta.26", "nuxt": "^4.0.0 || ^5.0.0-0", "vue": ">=3.5" }, "optionalPeers": ["@nuxt/kit", "@nuxt/schema", "nuxt"] }, "sha512-Fp1/C2/Djt/lDI9DtuH2p5mHCFhi2EB7lXVPS/5Yz3447I2KlkYyVIOTL9SZ8Ctr1cBrbwntYDfznqsGa1TRGw=="],
 
     "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "", {}, "sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ=="],
 

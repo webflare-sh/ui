@@ -14,12 +14,15 @@ This library does **not** ship compiled Panda CSS. Consuming apps depend on `@pa
 
 ## Install
 
-Required peers: `vue`, `reka-ui`, `@pandacss/dev`. `@pandacss/preset-base` is a normal dependency: `panda lib` inlines it into the design-system preset, so apps that set `designSystem: '@webflare/ui'` do not install it. `nuxt` and `@nuxt/kit` are optional and only needed for `@webflare/ui/nuxt` (a Nuxt app already provides both).
+The upcoming 0.3.0 release migrates to UI SDK. The published 0.2.0 release predates these changes. Button uses UI SDK, and other controls still use Reka UI. Keep `vue`, `reka-ui` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps.
+
+`@pandacss/preset-base` is a normal dependency: `panda lib` inlines it into the design-system preset, so apps that set `designSystem: '@webflare/ui'` do not install it. `nuxt` and `@nuxt/kit` are optional and only needed for `@webflare/ui/nuxt` (a Nuxt app already provides both).
 
 **Nuxt**
 
 ```bash
 bun add @webflare/ui reka-ui @pandacss/dev
+bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
 ```
 
 ```ts
@@ -34,8 +37,12 @@ export default defineNuxtConfig({
 })
 ```
 
+For both Nuxt and Vue, import the SDK foundation first in your global stylesheet, before the Panda layer order. The SDK can also inject runtime styles. If your app enforces a style nonce, set `<meta property="csp-nonce" nonce="...">` in the page head with the nonce for that request.
+
 ```css
 /* assets/css/global.css */
+@import "@ui-sdk/core/layer.css";
+
 @layer reset, base, tokens, recipes, utilities;
 ```
 
@@ -60,11 +67,13 @@ Components are auto-imported with a `Wf` prefix (`WfButton`, `WfAlertRoot`, `WfC
 
 ```bash
 bun add @webflare/ui vue reka-ui @pandacss/dev
+bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
 ```
 
 ```ts
 // main.ts
 import '@webflare/ui/style.css'
+import './assets/css/global.css'
 ```
 
 `@webflare/ui` registers nothing globally (it has no `app.use()` plugin). Use the components in one of two ways:
@@ -154,6 +163,10 @@ css({ bg: { base: 'grey.100', _dark: 'grey.800', _osDark: 'grey.800' } })
 
 For transparency, use the opacity modifier on a color token (`black/10`, `primary/30`).
 
+## Button clicks
+
+A Button click handler receives the native MouseEvent and SDK action details (`{ source }`). Return a Promise from the handler to block repeated presses until it settles. For example, `<WfButton label="Save" @click="save" />` stays pending while an async `save` runs. For an async form submit handler, manage `disabled` in the form.
+
 ## Text and HTML content
 
 Content props render as **HTML** (`v-html`): `Button` `label`, `CardHeader` `title` / `subtitle`, `HeroLead` `headline` / `description`, list items and `PricingCard` features, accordion item `title` / `content`, tab labels, `FlyoutRoot` `label`, and field `message` / `error`. Markup such as `Build <mark>faster</mark>` works as written.
@@ -164,7 +177,7 @@ The library does not sanitize these strings. **The app is responsible**: sanitiz
 
 Nuxt auto-imports Vue components with a `Wf` prefix (`WfButton`, `WfAlertRoot`, `WfCardRoot`) as named exports of `@webflare/ui`. Per-component files remain available at `@webflare/ui/vue/*` for direct imports (for example `@webflare/ui/vue/Button`).
 
-Nuxt tags, the Vue plugin, and `@webflare/ui/vue/*` use the same canonical names:
+Nuxt tags, the Vue resolver, and `@webflare/ui/vue/*` use the same canonical names:
 
 | Pattern | Examples |
 | --- | --- |

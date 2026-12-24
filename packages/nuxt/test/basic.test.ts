@@ -16,10 +16,14 @@ describe('ssr', async () => {
     expect(html).toContain('<div>basic</div>')
   })
 
-  it('auto-imports WfButton from the module', async () => {
+  it('auto-imports SDK-backed WfButton through the Webflare module', async () => {
     const html = await $fetch('/')
-    expect(html).toContain('Publish')
-    expect(html).toContain('btn')
+    expect(html).toMatch(/<button[^>]*data-slot="button"[^>]*>.*class="btn-label">Publish<\/span>/)
+    const link = html.match(/<a [^>]*data-slot="button"[^>]*>/)?.[0]
+    expect(link).toContain('role="link"')
+    expect(link).toContain('aria-disabled="true"')
+    expect(link).not.toContain('href=')
+    expect(html).not.toContain('<wf-card-root')
   })
 
   it('does not inject compiled Panda CSS from the library', async () => {

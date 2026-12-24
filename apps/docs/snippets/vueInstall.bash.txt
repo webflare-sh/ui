@@ -1,1 +1,2 @@
 bun add @webflare/ui vue reka-ui @pandacss/dev
+bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26

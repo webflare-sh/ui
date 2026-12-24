@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, it, expect, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
 import Button from '../src/components/Button/Button.vue'
 import { buttonStyles } from '../src/components/Button/styles'
 
@@ -13,7 +14,7 @@ describe('Button', () => {
     expect(wrapper.element.tagName).toBe('BUTTON')
   })
 
-  it('renders an anchor when to is set', () => {
+  it('switches between a native anchor and button as to changes', async () => {
     const wrapper = mount(Button, {
       props: {
         label: 'Docs',
@@ -23,6 +24,12 @@ describe('Button', () => {
 
     expect(wrapper.element.tagName).toBe('A')
     expect(wrapper.attributes('href')).toBe('https://example.com')
+
+    await wrapper.setProps({ to: null, type: 'reset', disabled: true })
+    expect(wrapper.element.tagName).toBe('BUTTON')
+    expect(wrapper.attributes('type')).toBe('reset')
+    expect(wrapper.attributes('disabled')).toBeDefined()
+    expect(wrapper.attributes('href')).toBeUndefined()
   })
 
   it('inherits the parent font and stays shrink-wrapped by default', () => {
@@ -55,20 +62,67 @@ describe('Button', () => {
     expect(mount(Button, { props: { label: 'A', type: 'submit' } }).attributes('type')).toBe('submit')
   })
 
-  it('opens external links in a new tab safely', () => {
+  it('opens external links in a new tab safely', async () => {
     const wrapper = mount(Button, { props: { label: 'Docs', to: 'https://example.com', external: true } })
+    await nextTick()
+    expect(wrapper.attributes('href')).toBe('https://example.com')
+    expect(wrapper.attributes('type')).toBeUndefined()
     expect(wrapper.attributes('target')).toBe('_blank')
     expect(wrapper.attributes('rel')).toBe('noopener noreferrer')
   })
 
-  it('disables a link by dropping href and exposing aria-disabled', () => {
-    const wrapper = mount(Button, { props: { label: 'Docs', to: 'https://example.com', disabled: true } })
+  it('disables a link by dropping href and exposing aria-disabled', async () => {
+    const onClick = vi.fn()
+    const wrapper = mount(Button, {
+      props: { label: 'Docs', to: '#docs', disabled: true },
+      attrs: { onClick },
+    })
+    await nextTick()
 
     expect(wrapper.element.tagName).toBe('A')
     expect(wrapper.attributes('href')).toBeUndefined()
     expect(wrapper.attributes('aria-disabled')).toBe('true')
     expect(wrapper.attributes('role')).toBe('link')
     expect(wrapper.attributes('disabled')).toBeUndefined()
+    expect(wrapper.attributes('type')).toBeUndefined()
+    await wrapper.trigger('click')
+    expect(onClick).not.toHaveBeenCalled()
+
+    await wrapper.setProps({ disabled: false })
+    expect(wrapper.attributes('href')).toBe('#docs')
+    expect(wrapper.attributes('aria-disabled')).toBeUndefined()
+    expect(wrapper.attributes('role')).toBeUndefined()
+    await wrapper.trigger('click')
+    expect(onClick).toHaveBeenCalledOnce()
+  })
+
+  it.each([null, '#docs'])('forwards attributes and blocks repeated clicks until the action settles (to=%s)', async (to) => {
+    const { promise, resolve } = Promise.withResolvers<string>()
+    const onClick = vi.fn(() => promise)
+    const wrapper = mount(Button, {
+      props: { label: 'Save', icon: 'check', to },
+      attrs: { 'class': 'custom', 'aria-label': 'Save draft', onClick },
+    })
+
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['btn', 'custom']))
+    expect(wrapper.get('.btn-icon').classes()).toContain('icon-check')
+    expect(wrapper.get('.btn-label').text()).toBe('Save')
+    expect(wrapper.attributes('aria-label')).toBe('Save draft')
+    await wrapper.trigger('click')
+    expect(onClick).toHaveBeenCalledWith(expect.any(MouseEvent), expect.objectContaining({ source: expect.any(String) }))
+    expect(wrapper.attributes('data-pending')).toBeDefined()
+    expect(wrapper.attributes('aria-busy')).toBe('true')
+    expect(wrapper.attributes('aria-disabled')).toBe('true')
+    await wrapper.trigger('click')
+    expect(onClick).toHaveBeenCalledOnce()
+
+    resolve('saved')
+    await flushPromises()
+    expect(wrapper.attributes('data-pending')).toBeUndefined()
+    expect(wrapper.attributes('aria-busy')).toBeUndefined()
+    expect(wrapper.attributes('aria-disabled')).toBeUndefined()
+    await wrapper.trigger('click')
+    expect(onClick).toHaveBeenCalledTimes(2)
   })
 
   it('merges css overrides into the component styles', () => {

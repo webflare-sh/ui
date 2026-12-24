@@ -150,6 +150,8 @@
     "eslint": "^10.13.0",
     "eslint-plugin-unused-imports": "^4.4.1",
     "nuxt": "^4.6.3",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/vue": "0.1.0-beta.26",
     "reka-ui": "^2.11.0",
     "typescript": "~6.0.3",
     "@vitejs/plugin-vue": "^6.0.10",
@@ -162,6 +164,8 @@
   "peerDependencies": {
     "vue": "^3.5.44",
     "@pandacss/dev": "^2.8.0",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/vue": "0.1.0-beta.26",
     "reka-ui": "^2.11.0",
     "nuxt": "^4.6.3",
     "@nuxt/kit": "^4.6.3",

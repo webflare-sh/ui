@@ -82,6 +82,7 @@ describe('consumer styling contract', () => {
     const css = readFileSync(styleCssPath, 'utf8')
 
     expect(css).toContain('.icon')
+    expect(css).not.toContain('ui-sdk')
     expect(css).not.toContain('@layer reset')
     expect(css).not.toContain('@layer tokens')
     expect(css).not.toContain('@layer recipes')
@@ -101,12 +102,17 @@ describe('published package contract', () => {
   }
 
   it('does not install @nuxt/kit for Vue-only consumers', () => {
+    expect(pkg.peerDependenciesMeta?.nuxt?.optional).toBe(true)
     expect(pkg.dependencies?.['@nuxt/kit']).toBeUndefined()
     expect(pkg.peerDependencies['@nuxt/kit']).toBeDefined()
     expect(pkg.peerDependenciesMeta?.['@nuxt/kit']?.optional).toBe(true)
   })
 
   it('declares required Vue peers', () => {
+    for (const peer of ['@ui-sdk/vue', '@ui-sdk/core']) {
+      expect(pkg.peerDependencies[peer]).toBe('0.1.0-beta.26')
+      expect(pkg.peerDependenciesMeta?.[peer]?.optional).toBeUndefined()
+    }
     expect(pkg.peerDependencies.vue).toBeDefined()
     expect(pkg.peerDependencies['reka-ui']).toBeDefined()
     expect(pkg.peerDependencies['@pandacss/dev']).toBeDefined()
@@ -307,6 +313,7 @@ describe('published package contract', () => {
     const buttonModule = readBuiltVueModule('Button')
     expect(buttonJs).not.toContain('AccordionRoot')
     expect(buttonModule).toContain('@webflare/ui/css')
+    expect(buttonModule).toMatch(/from ["']@ui-sdk\/vue\/button["']/)
     expect(buttonModule).not.toContain('styled-system/')
 
     const entries = JSON.parse(readFileSync(entriesPath, 'utf8')) as {
@@ -579,7 +586,7 @@ void _buttonLabelNotNullOnly
 })
 
 describe('packed install exports', () => {
-  it('resolves public subpaths from an installed tarball', () => {
+  it('resolves public subpaths and renders the installed tarball in ESM and CommonJS', () => {
     expect(existsSync(join(rootDir, 'dist/style.css'))).toBe(true)
     expect(existsSync(join(rootDir, 'dist/nuxt/module.mjs'))).toBe(true)
 
@@ -592,7 +599,10 @@ describe('packed install exports', () => {
         stdio: ['ignore', 'pipe', 'pipe'],
       })
 
-      const { version: packedVersion } = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as { version: string }
+      const { version: packedVersion, peerDependencies } = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as {
+        version: string
+        peerDependencies: Record<string, string>
+      }
       const tarball = join(dir, `webflare-ui-${packedVersion}.tgz`)
       expect(existsSync(tarball)).toBe(true)
 
@@ -667,7 +677,8 @@ describe('packed install exports', () => {
         type: 'module',
       }))
 
-      execFileSync('npm', ['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', tarball], {
+      const peers = ['vue', '@ui-sdk/vue', '@ui-sdk/core'].map(name => `${name}@${peerDependencies[name]}`)
+      execFileSync('npm', ['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', tarball, ...peers], {
         cwd: consumer,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -715,6 +726,29 @@ describe('packed install exports', () => {
       expect(resolved['@webflare/ui/style.css']).toMatch(/style\.css$/)
       expect(resolved['@webflare/ui/panda/lib.json']).toMatch(/panda\/lib\.json$/)
       expect(resolved['@webflare/ui/css']).toMatch(/styled-system\/css/)
+
+      // Use separate Node processes so the ESM import cannot prime the cache for require().
+      for (const format of ['module', 'commonjs']) {
+        const load = format === 'module' ? 'await import' : 'require'
+        const html = execFileSync(process.execPath, [`--input-type=${format}`, '-e', `
+          const assert = ${load}('node:assert/strict')
+          const { h } = ${load}('vue')
+          const { renderToString } = ${load}('vue/server-renderer')
+          const ui = ${load}('@webflare/ui')
+          const components = ${load}('@webflare/ui/components')
+          const { default: Button } = ${load}('@webflare/ui/vue/Button')
+          const { default: CardRoot } = ${load}('@webflare/ui/vue/CardRoot')
+          assert.equal(ui.Button, Button)
+          assert.equal(components.Button, Button)
+          assert.equal(ui.Card.Root, CardRoot)
+          assert.equal(components.CardRoot, CardRoot)
+          assert.equal((${load}('@webflare/ui/vue/FieldSelect')).default, ui.FieldSelect)
+          assert.equal((${load}('@webflare/ui/vue/DialogRoot')).default, ui.DialogRoot)
+          assert.ok((${load}('@webflare/ui/design-preset')).preset)
+          renderToString(h(CardRoot, { as: 'li' }, () => h(Button, { label: 'Publish' }))).then(console.log)
+        `], { cwd: consumer, encoding: 'utf8' })
+        expect(html, format).toMatch(/^<li\b[^>]*>.*<button [^>]*data-slot="button"[^>]*>.*Publish.*<\/button>.*<\/li>/)
+      }
 
       // The resolver runs in the app's Vite config: plain Node, ESM and CJS, no Vue.
       const resolverOutput = execFileSync(process.execPath, ['--input-type=module', '-e', [

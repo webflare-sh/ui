@@ -23,6 +23,7 @@ const sections = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
+      <p>Pass an async handler with <code>@click="save"</code>. When the handler returns a Promise, Button keeps focus, sets <code>aria-busy</code> and ignores further presses until the Promise settles.</p>
       <DocDemo :code="usageCode">
         <ButtonActions />
       </DocDemo>
@@ -40,19 +41,19 @@ const sections = {
       </DocDemo>
     </template>
     <template #forms>
-      <p>The default type is button. Use submit and reset for form actions. Try entering a title to enable Save.</p>
+      <p>The default type is button. Use submit and reset for form actions. For an async form submit handler, set <code>disabled</code> while it runs. Button tracks only the Promise returned by its click handler.</p>
       <DocDemo :code="formsCode">
         <ButtonForm />
       </DocDemo>
     </template>
     <template #composition>
-      <p>Import <code>Button</code> from <code>@webflare/ui</code> in Vue. Nuxt exposes <code>WfButton</code>. Group buttons inside a form or card and listen for native clicks. For a confirmation step, open a <NuxtLink to="/components/dialog">Dialog</NuxtLink>.</p>
+      <p>Import <code>Button</code> from <code>@webflare/ui</code> in Vue. Nuxt exposes <code>WfButton</code>. Group buttons inside a form or card. For a confirmation step, open a <NuxtLink to="/components/dialog">Dialog</NuxtLink>.</p>
     </template>
     <template #api>
       <DocApiSection :parts="button" />
     </template>
     <template #accessibility>
-      <p>Use a descriptive label or pass aria-label for an icon-only action. Icons are hidden from assistive technology. A disabled link loses its href and receives aria-disabled. Guard custom click handlers separately. Sanitize untrusted labels before passing them as HTML.</p>
+      <p>Use a descriptive label or pass aria-label for an icon-only action. Icons are hidden from assistive technology. A disabled link loses its href, keeps the link role and receives aria-disabled. Sanitize untrusted labels before passing them as HTML.</p>
     </template>
   </DocArticle>
 </template>

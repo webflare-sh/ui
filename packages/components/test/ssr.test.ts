@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { createSSRApp } from 'vue'
+import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import SsrAll from './ssr-all.vue'
+import Button from '../src/components/Button/Button.vue'
 import CardBody from '../src/components/Card/CardBody.vue'
 import CardHeader from '../src/components/Card/CardHeader.vue'
 import CardRoot from '../src/components/Card/CardRoot.vue'
@@ -41,6 +42,25 @@ describe('SSR', () => {
     for (const style of styleAttributeValues(html)) {
       expect(style, `unexpected inline style="${style}"`).toSatisfy(isThirdPartyPrimitiveStyle)
     }
+  })
+
+  it('renders Button link semantics before the SDK binds to the DOM', async () => {
+    const props = { label: 'Read <b>docs</b>', to: 'https://example.com', external: true, type: 'submit' as const }
+    const link = await renderToString(h(Button, props))
+    expect(link).toMatch(/^<a /)
+    expect(link).toContain('title="Read docs"')
+    expect(link).toContain('Read <b>docs</b>')
+    expect(link).toContain('href="https://example.com"')
+    expect(link).toContain('target="_blank"')
+    expect(link).toContain('rel="noopener noreferrer"')
+    expect(link).not.toContain(' type=')
+
+    const disabled = await renderToString(h(Button, { ...props, disabled: true }))
+    expect(disabled).toMatch(/^<a /)
+    expect(disabled).toContain('role="link"')
+    expect(disabled).toContain('aria-disabled="true"')
+    expect(disabled).not.toMatch(/\s(?:href|target|rel|type|disabled)[=\s>]/)
+    expect(styleAttributeValues(link + disabled)).toEqual([])
   })
 
   it('renders CardRoot, CardHeader, and CardBody without style attributes', async () => {
