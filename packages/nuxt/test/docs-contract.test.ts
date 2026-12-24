@@ -5,7 +5,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import ts from 'typescript'
 import * as library from '@webflare/ui'
-import { families, pages } from '../../../apps/docs/app/navigation'
 import type { ApiPart, ComposableReference, Props } from '../../../apps/docs/app/api/types'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
@@ -31,6 +30,9 @@ for (const file of readdirSync(apiDir).filter(name => name.endsWith('.ts') && na
   writeFileSync(output, ts.transpileModule(readFileSync(join(apiDir, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext } }).outputText)
   modules[file] = await import(pathToFileURL(output).href) as FamilyModule
 }
+const navigationOutput = join(tempDir, 'navigation.mjs')
+writeFileSync(navigationOutput, ts.transpileModule(readFileSync(join(app, 'navigation.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext } }).outputText)
+const { families, pages } = await import(pathToFileURL(navigationOutput).href) as typeof import('../../../apps/docs/app/navigation')
 rmSync(tempDir, { recursive: true, force: true })
 
 const references = Object.entries(modules).map(([file, metadata]) => {
