@@ -19,7 +19,7 @@ const entries = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
-      <p>Webflare UI packages Vue 3 components and a Panda CSS design system together. Your build generates the CSS for the component variants alongside your own styles.</p>
+      <p>Webflare UI packages Vue 3 components and a Panda CSS design system together. UI SDK provides the interactive behavior. Your build generates the CSS for the component variants alongside your own styles.</p>
       <p>After <NuxtLink to="/docs/installation">setting up Nuxt</NuxtLink>, put this button in a page. Expand the code to see the file behind the preview.</p>
       <DocDemo :code="snippet">
         <ButtonBasic />

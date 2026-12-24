@@ -100,7 +100,9 @@ describe('panda lib consumer fixture', () => {
     expect(css).toMatch(/bg-c_primary/)
     // Every cva variant is extracted from the published JS, including ones
     // the app never renders.
-    expect(css).toContain('w_37\\%')
+    expect(css).toMatch(/\[data-indeterminate\]\s*\{\s*width: 40%;/)
+    expect(css).toMatch(/\[data-indeterminate\]\s*\{\s*animation-name: progressIndeterminate;/)
+    expect(css).toMatch(/\[data-dragging\]\s*\{\s*cursor: grabbing;/)
     expect(css).toMatch(/\.bd-c_danger\\\.subtle/)
     expect(css).toMatch(/--colors-surface/)
     expect(css).toMatch(/\[data-open\][^{}]*\{\s*animation-name: slideDown;/)

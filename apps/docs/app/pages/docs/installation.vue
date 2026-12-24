@@ -20,7 +20,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
 <template>
   <DocArticle :sections="sections">
     <template #nuxt>
-      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. During the migration to 0.3.0, Accordion, Button, Dialog, Field controls and labels, Flyout, the default FormPrompt textarea, Switch and Tab use both UI SDK packages at the exact versions below. Only Progress still requires Reka UI.</p>
+      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. Webflare UI 0.3.0 uses UI SDK for interactive components, including Carousel and Progress. Pin both SDK peers to the exact versions below. Remove the previous primitive library if your app no longer uses it directly.</p>
       <DocCodeBlock :code="install" />
       <p>Enable the module for Wf auto-imports and icon CSS. The alias points to your local Panda helpers.</p>
       <DocCodeBlock
@@ -46,7 +46,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
       />
     </template>
     <template #vite>
-      <p>In a Vue 3 Vite project, install all required peers. Keep Reka UI alongside the two pinned UI SDK packages during the migration.</p>
+      <p>In a Vue 3 Vite project, install all required peers. Pin both UI SDK packages to the same beta.</p>
       <DocCodeBlock :code="vueInstall" />
       <p>Point Panda at src and add its PostCSS plugin.</p>
       <DocCodeBlock

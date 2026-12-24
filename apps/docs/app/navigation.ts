@@ -6,7 +6,7 @@ export const families = [
   { title: 'Badge', path: '/components/badge', description: 'Highlight a status or category beside other content.' },
   { title: 'Button', path: '/components/button', description: 'Trigger an action, submit a form or follow a link.' },
   { title: 'Card', path: '/components/card', description: 'Group related details and actions in a panel.' },
-  { title: 'Carousel', path: '/components/carousel', description: 'Browse a row of slides by item or viewport.' },
+  { title: 'Carousel', path: '/components/carousel', description: 'Browse slides with buttons, swipe gestures and keyboard controls.' },
   { title: 'Dialog', path: '/components/dialog', description: 'Focus attention on a task in a modal panel.' },
   { title: 'Field', path: '/components/field', description: 'Collect input with labels, hints and validation feedback.' },
   { title: 'Flyout', path: '/components/flyout', description: 'Reveal a contextual panel on hover or click.' },

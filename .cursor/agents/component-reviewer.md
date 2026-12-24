@@ -29,8 +29,8 @@ Standalone exceptions: `Button` and `Loader` keep those public names (not `Butto
 
 ### Implementation
 
-- `<script setup lang="ts">`. Reka UI for primitives (dialogs, tabs, accordion, etc.).
-- Styles in `styles.ts` via `cva` (or `sva` for multi-slot). Classes applied with `.raw()` (typically wrapped in `css(...)` like `BadgeRoot.vue`).
+- `<script setup lang="ts">`. Import UI SDK primitives from `@ui-sdk/vue` subpaths. Use `NativeTag` for dynamic native elements. Keep calculated Progress and Carousel inline styles under SDK control.
+- Styles in `styles.ts` via `cva` (or `sva` for multi-slot). Merge `.raw()` results with slot overrides via `withCss`.
 - Semantic / token color names (`primary`, `neutral`, `grey.800`), not raw hex. Responsive values are mobile-first objects (`base`, then `md` / `lg`, …).
 - No compiled Panda CSS (`panda cssgen`, `styles.css`, `panda.css`) added to the published surface.
 
@@ -49,7 +49,7 @@ Do not re-export `Control*` from `@webflare/ui`. Internals stay under `src/inter
 Every public Vue SFC / composable must appear in:
 
 1. `packages/components/vue-entries.ts` — `vueLibEntries` **and** `nuxtComponents` with the **same** canonical names (no alias table: no `Alert` → `AlertRoot`, no extra `WfAlert`). Composables also go in `nuxtComposables`.
-2. `packages/components/src/vue-components.ts` — those named exports only (the Vue plugin registers this list).
+2. `packages/components/src/vue-components.ts` — those named exports only (the library registers nothing globally).
 3. `packages/components/src/index.ts` — namespace default re-export (`export { default as Card }`) and public types as neighbors do. Standalone Button/Loader come through `vue-components` only.
 
 Nuxt auto-imports come from built `packages/components/dist/nuxt-entries.json` (generated from `vue-entries.ts`). Do not require hand-edits of `packages/nuxt/src/module.ts` for a new component name.

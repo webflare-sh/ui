@@ -1,36 +1,33 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
 import { css } from 'styled-system/css'
 import { useCarousel } from '@webflare/ui'
 
-const steps = ['Choose a template', 'Add content', 'Preview the page']
-const viewport = shallowRef<HTMLElement | null>(null)
-const { handleNext, handlePrev, currentCarouselItemIndex: index } = useCarousel({ scrollMode: 'item' }, viewport)
+const { controller, page, pageCount, previous, next, canPrevious, canNext } = useCarousel()
 </script>
 
 <template>
-  <div :class="css({ width: '100%' })">
-    <ol
-      ref="viewport"
-      :class="css({ display: 'flex', position: 'relative', overflowX: 'auto', gap: 'sm', mb: 'md' })"
+  <WfButton
+    label="Back"
+    :disabled="!canPrevious"
+    @click="previous"
+  />
+  <span>Step {{ page }}<template v-if="pageCount"> of {{ pageCount }}</template></span>
+  <WfButton
+    label="Continue"
+    :disabled="!canNext"
+    @click="next"
+  />
+  <WfCarouselRoot
+    aria-label="Publishing steps"
+    :controller="controller"
+  >
+    <WfCarouselItem
+      v-for="step in ['Choose a template', 'Add content', 'Preview the page']"
+      :key="step"
+      :css="{ root: css.raw({ p: 'lg', bg: 'surface-muted', borderRadius: 'md' }) }"
     >
-      <li
-        v-for="step in steps"
-        :key="step"
-        :class="css({ flex: '0 0 100%', p: 'lg', bg: 'surface-muted' })"
-      >
-        {{ step }}
-      </li>
-    </ol>
-    <WfButton
-      label="Back"
-      :disabled="index === 0"
-      @click="handlePrev"
-    />
-    <WfButton
-      label="Next"
-      :disabled="index === steps.length - 1"
-      @click="handleNext"
-    />
-  </div>
+      {{ step }}
+    </WfCarouselItem>
+  </WfCarouselRoot>
+  <WfCarouselIndicators :controller="controller" />
 </template>

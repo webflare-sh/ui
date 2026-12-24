@@ -52,7 +52,7 @@ const sections = {
       <DocApiSection :parts="switchRoot" />
     </template>
     <template #accessibility>
-      <p>Give the switch a stable label that describes the setting in either state. Tab moves focus to the control and Space toggles it. Enter used to toggle the switch in Reka UI. It now submits the surrounding form without changing the switch.</p>
+      <p>Give the switch a stable label that describes the setting in either state. Tab moves focus to the control and Space toggles it. Enter submits the surrounding form without changing the switch.</p>
     </template>
   </DocArticle>
 </template>

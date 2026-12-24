@@ -1,29 +1,26 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue'
 import { css } from 'styled-system/css'
 
-const wheel = shallowRef(false)
+const topics = ['Typography', 'Color', 'Layout', 'Accessibility', 'Motion', 'Components', 'Icons', 'Forms']
+const wide = css.raw({ flex: '0 0 min(13rem, 100%)', bg: 'accent-subtle', borderRadius: 'md', p: 'md' })
+const narrow = css.raw({ flex: '0 0 min(9rem, 100%)', bg: 'surface-muted', borderRadius: 'md', p: 'md' })
 </script>
 
 <template>
-  <WfSwitchRoot
-    v-model="wheel"
-    label="Enable wheel navigation"
-  />
   <WfCarouselRoot
-    scroll-mode="viewport"
-    :wheel-navigation="wheel"
-    :css="{ root: css.raw({ width: '100%' }) }"
+    aria-label="Design topics"
+    slides-per-page="auto"
   >
     <WfCarouselItem
-      v-for="week in 13"
-      :key="week"
-      :css="{ root: css.raw({ flex: '0 0 calc(50% - 8px)', bg: 'surface-muted', borderRadius: 'md', p: 'md' }) }"
+      v-for="topic in topics"
+      :key="topic"
+      :css="{ root: topic.length > 7 ? wide : narrow }"
     >
-      Week {{ week }}
+      {{ topic }}
     </WfCarouselItem>
     <template #carousel-after>
-      <WfCarouselNavigation :css="{ root: css.raw({ display: 'flex', justifyContent: 'space-between' }), button: css.raw({ _disabled: { opacity: 0.5 } }) }" />
+      <WfCarouselIndicators />
+      <WfCarouselNavigation />
     </template>
   </WfCarouselRoot>
 </template>

@@ -6,6 +6,9 @@ import Button from '../src/components/Button/Button.vue'
 import CardBody from '../src/components/Card/CardBody.vue'
 import CardHeader from '../src/components/Card/CardHeader.vue'
 import CardRoot from '../src/components/Card/CardRoot.vue'
+import CarouselIndicator from '../src/components/Carousel/CarouselIndicator.vue'
+import CarouselIndicators from '../src/components/Carousel/CarouselIndicators.vue'
+import CarouselPlayToggle from '../src/components/Carousel/CarouselPlayToggle.vue'
 import CarouselItem from '../src/components/Carousel/CarouselItem.vue'
 import CarouselNavigation from '../src/components/Carousel/CarouselNavigation.vue'
 import CarouselRoot from '../src/components/Carousel/CarouselRoot.vue'
@@ -61,11 +64,16 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
         Body
       </CardBody>
     </CardRoot>
-    <CarouselRoot>
+    <CarouselRoot aria-label="Highlights">
       <CarouselItem>One</CarouselItem>
       <CarouselItem>Two</CarouselItem>
       <template #carousel-after>
         <CarouselNavigation />
+        <CarouselIndicators>
+          <CarouselIndicator :page="1" />
+          <CarouselIndicator :page="2" />
+        </CarouselIndicators>
+        <CarouselPlayToggle />
       </template>
     </CarouselRoot>
     <DialogRoot
@@ -164,7 +172,11 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
       <PricingCardPricing price="10" />
       <PricingCardBody />
     </PricingCardRoot>
-    <ProgressRoot :model-value="50" />
+    <ProgressRoot
+      :model-value="50"
+      show-value
+    />
+    <ProgressRoot />
     <SwitchRoot
       name="mode"
       label="Mode"

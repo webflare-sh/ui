@@ -27,10 +27,10 @@ Treat `packages/nuxt/test/consumer-contract.test.ts` as the source of truth. Do 
 - `files` is exactly: `dist`, `LICENSE`, `README.md`.
 - No Panda codegen packed from the preset: no `packages/preset/css`, `tokens`, `types`, `patterns`, `jsx`.
 - `dependencies` must **not** include `@nuxt/kit`.
-- Peers: `vue`, `reka-ui`, `@pandacss/dev` required (not optional). `nuxt` and `@nuxt/kit` optional.
+- Require `vue`, `@pandacss/dev`, `@ui-sdk/vue` and `@ui-sdk/core`. Pin both SDK peers to `0.1.0-beta.26` and externalize every SDK subpath in ESM and CommonJS. Keep `nuxt` and `@nuxt/kit` optional.
 - `build:nuxt` is module `prepack` only (not playground `dev:build` / `dev:prepare`).
 - `build` wipes root `dist/`, runs `scripts/assemble-dist.ts`, then `panda:lib`.
-- `build:components` copies `dist/style.css` to the **root** `dist/` and must not leave `packages/components/dist/ui-components.css` as the published copy.
+- `build:components` assembles `packages/components/dist/style.css` as `dist/style.css`. Check both contain identical Iconify CSS without UI SDK styles.
 
 ### Dist / tarball (if `dist/` exists)
 

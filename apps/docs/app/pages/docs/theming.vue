@@ -19,6 +19,7 @@ const sections = { roles: 'Semantic colors', overrides: 'Style overrides', modes
         <ButtonCustom />
       </DocDemo>
       <p>For Dialog and Flyout, replace <code>[data-state="open"]</code> and <code>[data-state="closed"]</code> with <code>[data-open]</code> and <code>[data-closed]</code>. Use <code>&amp;[data-ending-style]</code> in Panda overrides for the exit animation. Flyout reports its placement with <code>data-side</code> and <code>data-align</code>.</p>
+      <p>UI SDK writes calculated styles inline for Progress and Carousel. Use <code>[data-indeterminate]</code> or <code>[data-complete]</code> for the progress indicator. On slides, <code>[data-active]</code> marks the current page and <code>[data-in-view]</code> marks visible items. Put slide spacing on the root’s <code>content</code> CSS key.</p>
       <p>Button accepts root. Dialog uses content for the panel. Among composed Field controls only Switch and Url accept css.</p>
     </template>
     <template #modes>

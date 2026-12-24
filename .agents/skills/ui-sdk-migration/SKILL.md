@@ -1,26 +1,28 @@
 ---
 name: ui-sdk-migration
 description: >-
-  Update a Vue or Nuxt consumer of @webflare/ui for the UI SDK migration
-  targeting 0.3.0. Use for SDK peer conflicts, global CSS layer setup, async
-  Button actions, Accordion and Tab navigation, Field and Switch selectors,
-  Dialog slots, Flyout trigger bindings, popup placement, keyboard behavior
-  and form submission.
+  Migrate Vue and Nuxt apps from @webflare/ui 0.2.x to 0.3.0. Use for
+  removing reka-ui, installing UI SDK peers and CSS, async Button actions,
+  Accordion and Tab navigation, Field and Switch selectors, form submission,
+  Dialog slots, Flyout trigger bindings, popup placement, Progress styling
+  and ARIA, Carousel paging, controls and the new useCarousel API.
 ---
 
 # Migrate a Webflare UI app to UI SDK
 
-These steps apply to the upcoming 0.3.0 release. The published 0.2.0 release predates the migration. Check the installed package's peer requirements before making changes.
+Use these steps when upgrading from 0.2.x to 0.3.0. The published 0.2.0 package still uses Reka UI. Apply the new peer requirements with the 0.3.0 release.
 
 ## Required peers
 
-Keep Vue, Panda CSS and Reka UI. Accordion, Button, Dialog, Field controls and labels, Flyout, the default FormPrompt textarea, Switch and Tab use UI SDK. Only Progress still uses Reka. Pin both SDK packages to the same tested beta.
+Keep Vue `^3.5.44` and `@pandacss/dev` `^2.8.0`. Install both required UI SDK peers at the exact versions below. Webflare UI no longer depends on Reka UI. Once you have replaced any direct imports in the app, uninstall it if nothing else needs it.
 
 ```bash
+bun add @webflare/ui@0.3.0
 bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
+bun remove reka-ui
 ```
 
-In Nuxt, keep `@webflare/ui/nuxt` as the only UI module. Keep existing component imports or the Webflare resolver in plain Vue. Remove Reka only once Webflare UI drops its peer requirement and no other app code needs it.
+In Nuxt, keep `@webflare/ui/nuxt` as the only UI module. Keep existing component imports or the Webflare resolver in plain Vue. Remove any `reka-ui` entries from transpile and dependency optimization settings when uninstalling it.
 
 ## Global CSS
 
@@ -120,6 +122,65 @@ On Dialog content and backdrop and on Flyout trigger and content, replace `[data
 
 Dialog and Flyout normally render in place in the browser's top layer, with a body portal fallback. Remove assumptions about body children and Reka popper wrappers. Check inherited styles, ancestor selectors and bubbling click handlers. If a layout rule such as `& > *` overrides panel sizing, scope it to `& > :not([popover])`. Keep dialogs and popup forms outside surrounding forms. Top-layer order takes precedence over ordinary page z-index.
 
+## Progress
+
+Keep the read-only `modelValue` and `max` bindings, sizes, colors, `showValue`, `class`, CSS keys and both slots. The outer `root` is now the SDK `role="progressbar"` element. It contains the optional `value` span followed by `track`, with `indicator` and the default slot inside the track. Move role and range selectors from the track to the root. Keep interactive elements outside the progressbar.
+
+- `null` or an omitted value means indeterminate. There is no `aria-valuenow` in this state. Numeric readings clamp to the range from zero to max.
+- `getValueLabel(value, max)` still sets the accessible name via `aria-label`. It defaults to a whole percentage or “Progress” when indeterminate. Prefer a task name such as “Copying files”.
+- `getValueText(value, max)` sets `aria-valuetext`. The SDK supplies a formatted percentage by default for numeric readings. The visible value is hidden from screen readers. Both slots still receive `{ modelValue, max, percentage }` with an integer percentage.
+- Replace `[data-state="indeterminate"]`, `[data-state="loading"]` and `[data-state="complete"]` with `[data-indeterminate]`, `[data-progressing]` and `[data-complete]`. Remove selectors on `data-value` and `data-max`. Read `aria-valuenow` and `aria-valuemax` on the root.
+- Remove any reliance on the 0–100 width classes. UI SDK writes `--progress-value` on the root and `width` and `inset-inline-start` on the indicator for numeric readings. The fill can be fractional. Keep the indicator absolutely positioned in the relative track. The indeterminate width and animation still come from Panda.
+
+## Carousel
+
+Keep `CarouselRoot`, `CarouselItem` and `CarouselNavigation` and remove assumptions about list markup. Keep the `carousel-before` and `carousel-after` slots for headings and controls. The root is a named region containing a viewport div, a content div and slide divs with group semantics. Give the region an `aria-label`. Slides outside the view become inert once focus leaves them.
+
+| In 0.2.x | In 0.3.0 |
+| --- | --- |
+| `scrollMode="item"` | Omit the prop or set `:slides-per-page="1"` |
+| `scrollMode="viewport"` | Use `slides-per-page="auto"` to group slides by measured width |
+| `wheelNavigation` | Remove it. Native wheel, trackpad and touch scrolling follow the carousel axis. A horizontal carousel leaves vertical wheel input to the page. |
+| `ul > li`, viewport gap | Target `css.content` for the flex gap and each item’s `css.root` for sizing |
+| `.active`, `.visible`, `data-carousel-visibility` | Use `[data-active]` for slides on the current page and `[data-in-view]` for slides at least half visible |
+| Native disabled navigation buttons | Target `[data-disabled]` or `[aria-disabled="true"]`. The SDK keeps the end buttons focusable. |
+| `#action-prev` and `#action-next` replace buttons using `handlePrev` and `handleNext` | Supply button content only. Both slots receive `{ disabled }`. Keep `prevLabel` and `nextLabel` for accessible names and remove click handlers and nested buttons. |
+
+Pages start at 1. Bind `v-model:page` or set `defaultPage`. A number for `slidesPerPage` sets the group size. The default item fills the viewport. Existing `flex: '0 0 …'` overrides still work. For two equal slides with the default 16px gap, set each item’s `css.root` to `css.raw({ flex: '0 0 calc(50% - 8px)' })` and use `:slides-per-page="2"`. Pages with identical snap positions merge. Let UI SDK manage overflow, snap points and CSS order in loops.
+
+Configure `loop`, `align`, `orientation`, `drag`, `dragFree`, `skipSnaps` and `disabled` on the root. Set a viewport height for vertical scrolling. Set `defaultPlaying` and `interval` in milliseconds for autoplay or use `v-model:playing` to control it. The uncontrolled default respects reduced motion. Listen for `page-change` and `playing-change` with the proposed value and SDK details. Call `details.cancel()` to prevent the change. Use `page-change-complete` for the settled page.
+
+Add `CarouselIndicators` for automatic dots after measurement or supply `CarouselIndicator` children with one-based `page` and descriptive labels. Style the selected tab with `[data-selected]`. Put `CarouselPlayToggle` before rotating slides. Its default slot receives `{ playing, paused }`.
+
+### External controls and useCarousel
+
+Remove `CarouselContextKey`, `CarouselContext`, `CarouselOptions` and `CarouselScrollMode` imports. SDK controls inside the root connect automatically. Replace `useCarousel(options, carousel)` and the DOM ref with one `useCarousel()` call in setup. Bind the returned `controller` to the root and any external Navigation, Indicators or PlayToggle.
+
+```vue
+<script setup lang="ts">
+import { useCarousel } from '@webflare/ui'
+
+const { controller, page, pageCount } = useCarousel()
+</script>
+
+<template>
+  <WfCarouselRoot :controller="controller" aria-label="Gallery">
+    <WfCarouselItem v-for="name in ['Lake', 'Forest', 'Coast']" :key="name">
+      {{ name }}
+    </WfCarouselItem>
+  </WfCarouselRoot>
+  <WfCarouselNavigation :controller="controller" />
+  <span v-if="pageCount">{{ page }} of {{ pageCount }}</span>
+</template>
+```
+
+- Replace `currentCarouselItemIndex` and `pages` with the read-only refs `page` and `pageCount`. The count is null before measurement. A page may contain several items.
+- Use `canPrevious` and `canNext` for button availability. `playing` and `progress` expose rotation and scroll progress (0 to 1). The subscription ends with the Vue scope.
+- Replace `handlePrev` and `handleNext` with `previous()` and `next()`. Use `setPage(n)`, `play()` and `pause()` for direct control.
+- Remove `handleWheel`, `carouselItems`, `carouselItem`, `visibleCarouselItems`, `scrollDirection` and `allItemsVisible`. Use the page events and slide attributes above. The composable no longer manages arbitrary scroll containers.
+
+Check CSP and SSR snapshots for both components. The SDK writes calculated style attributes on Progress and on the Carousel viewport, content and slides before hydration. It also writes layout variables and loop order after measurement. Keep the app’s SDK layer import and allow for these specific styles in tests.
+
 ## Verify
 
 - Check the installed peer versions and the global CSS import order.
@@ -130,4 +191,6 @@ Dialog and Flyout normally render in place in the browser's top layer, with a bo
 - Check the switch thumb in both color modes, Select positioning and keyboard focus, and the submitted values of named, unnamed and disabled fields.
 - Open a Dialog from an external button. Check Tab, Shift+Tab, Escape, backdrop dismissal and focus return. Escape in a nested Select or Flyout should close just that popup.
 - Check custom Flyout triggers with a mouse, keyboard and touch. Verify pinning, focus return and placement near viewport edges.
+- Check the progressbar name, value text, fractional fill, complete and indeterminate states.
+- Try carousel navigation, arrows, touch, variable widths and external controls in a browser. Check autoplay with reduced motion, narrow layouts and hydration.
 - Run the app's typecheck, production build and SSR tests. Exercise any CommonJS imports on the deployment Node version because UI SDK ships ES modules.

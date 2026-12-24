@@ -3,15 +3,15 @@ import type { Reference } from './types'
 export const progress = [
   {
     name: 'ProgressRoot',
-    description: 'Controlled display. There is no update:modelValue event. The indicator percentage rounds to a whole number between 0 and 100.',
+    description: 'Read-only progressbar. UI SDK clamps the fill to the range and calculates its width inline. The displayed percentage rounds to a whole number.',
     props: {
       modelValue: ['number | null', 'null', 'Current amount. Null animates an indeterminate bar.'],
       max: ['number', '100', 'Positive upper bound.'],
       size: ['\'sm\' | \'md\' | \'lg\'', 'md', 'Track thickness and value size.'],
       color: ['\'primary\' | \'success\' | \'danger\' | \'info\'', 'primary', 'Indicator color.'],
       showValue: ['boolean', 'false', 'Show the value area above the track.'],
-      getValueLabel: ['(value: number | null | undefined, max: number) => string | undefined', '—', 'Accessible name. Reka defaults to a percentage for numeric values.'],
-      getValueText: ['(value: number | null | undefined, max: number) => string | undefined', '—', 'Accessible value text, such as a file count.'],
+      getValueLabel: ['(value: number | null | undefined, max: number) => string | undefined', '—', 'Accessible name (aria-label). Defaults to the rounded percentage or Progress when indeterminate.'],
+      getValueText: ['(value: number | null | undefined, max: number) => string | undefined', '—', 'Accessible value text (aria-valuetext). Defaults to the formatted percentage for numeric values.'],
       class: ['unknown', '—', 'Additional classes on the wrapper.'],
       css: ['ProgressCss', '—', 'Override individual parts.'],
     },

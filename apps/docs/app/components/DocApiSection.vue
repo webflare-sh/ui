@@ -69,6 +69,7 @@ const heading = css({ fontSize: 'lg', fontWeight: 'bold', my: 'sm' })
     </h3>
     <p>{{ entry.description }}</p>
     <DocPropsTable
+      v-if="Object.keys(entry.parameters).length"
       :title="entry.name + ' parameters'"
       :rows="entry.parameters"
       column="Parameter"

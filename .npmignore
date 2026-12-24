@@ -10,7 +10,7 @@ packages/nuxt/playground
 packages/nuxt/test
 packages/*/src
 packages/*/styled-system
-packages/components/dist/ui-components.css
+packages/components/dist/style.css
 *.tgz
 .eslintcache
 .env*

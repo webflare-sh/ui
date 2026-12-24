@@ -23,6 +23,7 @@ const sections = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
+      <p>The indicator uses a fractional width while the visible value rounds to a whole percentage.</p>
       <DocDemo :code="usageCode">
         <ProgressBasic />
       </DocDemo>
@@ -47,12 +48,13 @@ const sections = {
     </template>
     <template #composition>
       <p>Import <code>ProgressRoot</code> or use <code>Progress.Root</code> from <code>@webflare/ui</code>. Nuxt registers <code>WfProgressRoot</code>. Pass a number between zero and max. For a compact activity indicator, see <NuxtLink to="/components/loader">Loader</NuxtLink>.</p>
+      <p>The outer wrapper is the UI SDK progressbar. It contains the optional value followed by the track and its indicator. UI SDK sets <code>--progress-value</code> on the wrapper and writes the indicator’s width and logical start inset inline for numeric values. Use <code>[data-indeterminate]</code>, <code>[data-progressing]</code> and <code>[data-complete]</code> for state styles.</p>
     </template>
     <template #api>
       <DocApiSection :parts="progress" />
     </template>
     <template #accessibility>
-      <p>Use <code>getValueLabel</code> to name the progress bar and <code>getValueText</code> to describe units. The visible value slot is separate from the accessible value. Keep interactive controls outside the track.</p>
+      <p>Use <code>getValueLabel</code> to name the progress bar and <code>getValueText</code> to describe units. The name defaults to the rounded percentage or “Progress” when indeterminate. The visible value is hidden from screen readers to avoid repeating the value text. Keep interactive controls outside the track.</p>
     </template>
   </DocArticle>
 </template>
