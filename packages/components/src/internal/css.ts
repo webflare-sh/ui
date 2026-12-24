@@ -1,5 +1,5 @@
 import { css } from 'styled-system/css'
-import type { SystemStyleObject } from 'styled-system/types'
+import type { SystemStyleObject } from '@webflare/ui/types'
 
 /**
  * Per-component `css` prop: style objects keyed by the component's slot names.

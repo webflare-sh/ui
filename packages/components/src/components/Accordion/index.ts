@@ -4,6 +4,10 @@ export { AccordionRoot }
 
 export type { AccordionItem, AccordionCss } from './types'
 
-export default {
+const Accordion: {
+  Root: typeof AccordionRoot
+} = {
   Root: AccordionRoot,
 }
+
+export default Accordion

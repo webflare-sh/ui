@@ -5,7 +5,12 @@ export { TabRoot, TabItem }
 
 export type { TabItemData, TabChangePayload, TabRootCss, TabItemCss } from './types'
 
-export default {
+const Tab: {
+  Root: typeof TabRoot
+  Item: typeof TabItem
+} = {
   Root: TabRoot,
   Item: TabItem,
 }
+
+export default Tab

@@ -4,6 +4,10 @@ export { BadgeRoot }
 
 export type { BadgeCss } from './BadgeRoot.vue'
 
-export default {
+const Badge: {
+  Root: typeof BadgeRoot
+} = {
   Root: BadgeRoot,
 }
+
+export default Badge

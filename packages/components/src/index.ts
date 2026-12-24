@@ -1,5 +1,3 @@
-import './styles/icons.css'
-
 export * from './vue-components'
 
 export { default as Accordion } from './components/Accordion'

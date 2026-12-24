@@ -21,10 +21,18 @@ export type {
   PricingCardBadgeCss,
 } from './types'
 
-export default {
+const PricingCard: {
+  Root: typeof PricingCardRoot
+  Header: typeof PricingCardHeader
+  Pricing: typeof PricingCardPricing
+  Body: typeof PricingCardBody
+  Badge: typeof PricingCardBadge
+} = {
   Root: PricingCardRoot,
   Header: PricingCardHeader,
   Pricing: PricingCardPricing,
   Body: PricingCardBody,
   Badge: PricingCardBadge,
 }
+
+export default PricingCard

@@ -6,7 +6,12 @@ export { ListRoot, ListItem }
 export type { ListItemProps } from './ListItem.vue'
 export type { ListRootCss, ListItemCss, ListSize, ListState } from './types'
 
-export default {
+const List: {
+  Root: typeof ListRoot
+  Item: typeof ListItem
+} = {
   Root: ListRoot,
   Item: ListItem,
 }
+
+export default List

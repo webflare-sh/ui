@@ -8,7 +8,14 @@ import CarouselPlayToggle from './CarouselPlayToggle.vue'
 export { CarouselRoot, CarouselItem, CarouselNavigation, CarouselIndicators, CarouselIndicator, CarouselPlayToggle }
 export type { CarouselRootCss, CarouselItemCss, CarouselNavigationCss, CarouselIndicatorsCss, CarouselIndicatorCss, CarouselPlayToggleCss } from './types'
 
-export default {
+const Carousel: {
+  Root: typeof CarouselRoot
+  Item: typeof CarouselItem
+  Navigation: typeof CarouselNavigation
+  Indicators: typeof CarouselIndicators
+  Indicator: typeof CarouselIndicator
+  PlayToggle: typeof CarouselPlayToggle
+} = {
   Root: CarouselRoot,
   Item: CarouselItem,
   Navigation: CarouselNavigation,
@@ -16,3 +23,5 @@ export default {
   Indicator: CarouselIndicator,
   PlayToggle: CarouselPlayToggle,
 }
+
+export default Carousel

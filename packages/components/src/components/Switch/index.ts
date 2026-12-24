@@ -4,6 +4,10 @@ export { SwitchRoot }
 
 export type { SwitchCss } from './types'
 
-export default {
+const Switch: {
+  Root: typeof SwitchRoot
+} = {
   Root: SwitchRoot,
 }
+
+export default Switch

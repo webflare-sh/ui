@@ -4,6 +4,10 @@ export { AlertRoot }
 
 export type { AlertMessage, AlertCss } from './types'
 
-export default {
+const Alert: {
+  Root: typeof AlertRoot
+} = {
   Root: AlertRoot,
 }
+
+export default Alert

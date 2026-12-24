@@ -4,6 +4,10 @@ export { HeroLead }
 
 export type { HeroLeadCss } from './HeroLead.vue'
 
-export default {
+const Hero: {
+  Lead: typeof HeroLead
+} = {
   Lead: HeroLead,
 }
+
+export default Hero

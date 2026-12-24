@@ -7,16 +7,6 @@
     "moduleDetection": "force",
     "jsx": "preserve",
     "allowJs": true,
-    // To be able to import the preset as @webflare/ui/preset
-    "paths": {
-      "@webflare/ui/design-preset": ["./packages/preset/src/index.ts"],
-      "@webflare/ui/preset": ["./packages/preset/src/index.ts"],
-      "@webflare/ui/components": ["./packages/components/src/index.ts"],
-      "@webflare/ui/nuxt": ["./packages/nuxt/src/module.ts"],
-      "@webflare/ui/*": ["./packages/*/src/index.ts"],
-      "@webflare/design-preset": ["./packages/preset/src/index.ts"],
-      "@webflare/ui-components": ["./packages/components/src/index.ts"]
-    },
     // Bundler mode
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
