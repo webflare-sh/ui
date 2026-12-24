@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import { Button, CardRoot } from '@webflare/ui'
+</script>
+
+<template>
+  <CardRoot>
+    <Button label="Continue" />
+  </CardRoot>
+</template>

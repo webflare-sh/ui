@@ -1,0 +1,12 @@
+import { fileURLToPath } from 'node:url'
+
+export default defineNuxtConfig({
+  modules: ['@webflare/ui/nuxt'],
+  alias: {
+    'styled-system': fileURLToPath(new URL('./styled-system', import.meta.url)),
+  },
+  css: ['~/assets/css/global.css'],
+  postcss: {
+    plugins: { '@pandacss/dev/postcss': {} },
+  },
+})

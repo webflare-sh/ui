@@ -1,0 +1,19 @@
+<template>
+  <WfButton
+    to="/docs/installation"
+    label="Install"
+    icon="package-bold"
+  />
+  <WfButton
+    to="https://github.com/webflare-sh/ui"
+    external
+    label="GitHub"
+    icon="arrow-right"
+    order="inverse"
+  />
+  <WfButton
+    to="/components"
+    label="Unavailable"
+    disabled
+  />
+</template>

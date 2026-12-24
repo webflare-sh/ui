@@ -1,0 +1,1 @@
+bunx panda codegen --clean

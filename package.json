@@ -27,7 +27,8 @@
     "registry": "https://registry.npmjs.org/"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -110,8 +111,8 @@
     }
   },
   "scripts": {
-    "lint": "eslint packages/*/src packages/*/test packages/components/*.ts packages/components/*.mts scripts --cache",
-    "lint:fix": "eslint packages/*/src packages/*/test packages/components/*.ts packages/components/*.mts scripts --fix --cache",
+    "lint": "eslint packages/*/src packages/*/test packages/components/*.ts packages/components/*.mts scripts apps/docs/app apps/docs/scripts apps/docs/*.ts --cache",
+    "lint:fix": "eslint packages/*/src packages/*/test packages/components/*.ts packages/components/*.mts scripts apps/docs/app apps/docs/scripts apps/docs/*.ts --fix --cache",
     "build": "rm -rf dist && bun run link:package && bun run build:preset && bun run build:components && bun run build:nuxt && bun scripts/assemble-dist.ts && bun run panda:lib",
     "build:preset": "bun run --filter='@webflare/design-preset' build",
     "build:components": "bun run --filter='@webflare/ui-components' build && mkdir -p dist && cp packages/components/dist/ui-components.css dist/style.css && rm -f packages/components/dist/ui-components.css && bun scripts/assemble-dist.ts",
@@ -123,6 +124,10 @@
     "dev:nuxt": "bun run link:package && bun scripts/assemble-dist.ts && bun run panda:lib && bun run --filter='@webflare/ui-nuxt' dev",
     "dev:nuxt:prepare": "bun run link:package && bun scripts/assemble-dist.ts && bun run panda:lib && bun run --filter='@webflare/ui-nuxt' dev:prepare",
     "dev:nuxt:build": "bun run dev:nuxt:prepare && bun run --filter='@webflare/ui-nuxt' dev:build",
+    "dev:docs": "bun run link:package && bun run --filter='@webflare/ui-docs' dev",
+    "generate:docs": "bun run link:package && bun run --filter='@webflare/ui-docs' generate",
+    "preview:docs": "bun run --filter='@webflare/ui-docs' preview",
+    "typecheck:docs": "bun run link:package && bun run --filter='@webflare/ui-docs' typecheck",
     "test": "bun run link:package && bun run --filter='@webflare/ui-components' test && bun run --filter='@webflare/ui-nuxt' test",
     "prepublishOnly": "bun run build",
     "changelog": "bun scripts/changelog.ts",

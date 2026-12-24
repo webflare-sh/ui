@@ -1,0 +1,3 @@
+conditions: {
+  extend: { osDark: '.dark &, .dark&' },
+},

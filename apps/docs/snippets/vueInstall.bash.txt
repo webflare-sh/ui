@@ -1,0 +1,1 @@
+bun add @webflare/ui vue reka-ui @pandacss/dev

@@ -10,6 +10,7 @@ export default createConfigForNuxt({
   },
   dirs: {
     src: [
+      './apps/docs/app',
       './packages/components/src',
       './packages/nuxt/src',
       './packages/preset/src',
@@ -18,6 +19,7 @@ export default createConfigForNuxt({
 })
   .append({
     ignores: [
+      'apps/docs/{.nuxt,.output,.generated}/**',
       '**/styled-system/**',
       '**/dist/**',
       '**/*.d.ts',

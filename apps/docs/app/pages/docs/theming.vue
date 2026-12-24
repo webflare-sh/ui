@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import ButtonCustom from '~/examples/button/ButtonCustom.vue'
+import { snippet } from '~/examples/button/ButtonCustom.vue?raw'
+import { snippet as theme } from '~~/snippets/theme.ts.txt?raw'
+import { snippet as fonts } from '~~/snippets/fonts.css.txt?raw'
+
+const sections = { roles: 'Semantic colors', overrides: 'Style overrides', modes: 'Color modes', typography: 'Type and breakpoints', html: 'HTML content' }
+</script>
+
+<template>
+  <DocArticle :sections="sections">
+    <template #roles>
+      <p>Use <code>surface</code> for the page, <code>surface.raised</code> for cards and <code>surface-muted</code> for quiet sections. Pair <code>neutral</code> text with <code>text.muted</code> descriptions. Separate panels with <code>border.card</code>.</p>
+      <p>Use primary for the main action. For feedback, choose danger, success, warning or info. Inspect their resolved values in <NuxtLink to="/docs/tokens">Design tokens</NuxtLink>.</p>
+    </template>
+    <template #overrides>
+      <p>Look up each component’s CSS keys in its API table. Wrap each style object in <code>css.raw()</code> so Panda can extract it. The component merges properties before generating classes, so your value wins.</p>
+      <DocDemo :code="snippet">
+        <ButtonCustom />
+      </DocDemo>
+      <p>Button accepts root. Dialog uses content for the panel. Among composed Field controls only Switch and Url accept css.</p>
+    </template>
+    <template #modes>
+      <p>Light is the base. By default, dark styles apply when the system prefers dark or an element carries the dark class. A light class alone cannot override a dark system preference.</p>
+      <p>For an explicit switch like this site’s, add this condition to your Panda config and regenerate. Both dark conditions now follow the dark class.</p>
+      <DocCodeBlock
+        label="panda.config.ts · inside defineConfig"
+        :code="theme"
+      />
+      <p>Set the class on <code>document.documentElement</code> before first paint so portaled menus and dialogs inherit it. Restore the saved choice or fall back to the system preference. Remove dark to return to light.</p>
+      <p>When a semantic token cannot express a difference, put matching <code>_dark</code> and <code>_osDark</code> values inside the property with its base value.</p>
+    </template>
+    <template #typography>
+      <p>Start at base and add wider values such as md and lg, as in the padding example. See the <NuxtLink to="/docs/tokens#breakpoints">breakpoint scale</NuxtLink>.</p>
+      <p>The sans stack starts with Figtree. Run <code>bun add @fontsource-variable/figtree</code>, load the variable face and set <code>globalCss: { html: { fontFamily: 'sans' } }</code> in Panda.</p>
+      <DocCodeBlock
+        :code="fonts"
+        label="global.css"
+      />
+    </template>
+    <template #html>
+      <p>Button labels, Card titles, Hero descriptions and Field messages and errors render HTML. A trusted label can include <code>&lt;strong&gt;Save&lt;/strong&gt;</code>. Sanitize external strings, including validation responses, before passing them to these props. Where available, use Vue interpolation inside slots like CardHeader’s title for escaped text.</p>
+    </template>
+  </DocArticle>
+</template>

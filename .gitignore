@@ -44,3 +44,7 @@ styled-system
 /packages/components/src/vue
 # generated component names for the resolver (from vue-entries.ts)
 /packages/components/src/generated
+
+/apps/docs/.nuxt/
+/apps/docs/.output/
+/apps/docs/.generated/

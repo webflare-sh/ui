@@ -1,0 +1,19 @@
+@layer reset, base, tokens, recipes, utilities;
+
+@font-face {
+  font-family: Figtree;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  .shiki { background-color: transparent !important; }
+  .dark .shiki, .dark .shiki span { color: var(--shiki-dark) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}

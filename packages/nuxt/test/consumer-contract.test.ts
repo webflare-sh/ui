@@ -94,6 +94,7 @@ describe('published package contract', () => {
     dependencies?: Record<string, string>
     peerDependencies: Record<string, string>
     peerDependenciesMeta?: Record<string, { optional?: boolean }>
+    workspaces: string[]
     scripts: Record<string, string>
     files: string[]
     exports: Record<string, unknown>
@@ -135,6 +136,10 @@ describe('published package contract', () => {
       'dev:nuxt',
       'dev:nuxt:prepare',
       'dev:nuxt:build',
+      'dev:docs',
+      'generate:docs',
+      'preview:docs',
+      'typecheck:docs',
       'test',
       'prepublishOnly',
       'changelog',
@@ -219,6 +224,19 @@ describe('published package contract', () => {
     expect(rootPandaConfig).toContain('outdir: \'dist/styled-system\'')
     expect(rootPandaConfig).toContain('./packages/preset/src/index.ts')
     expect(rootPandaConfig).not.toContain('designSystem:')
+  })
+
+  it('keeps docs private and consumes the public module and design system', () => {
+    const read = (file: string) => readFileSync(join(rootDir, 'apps/docs', file), 'utf8')
+    expect(pkg.workspaces).toContain('apps/*')
+    expect(JSON.parse(read('package.json'))).toMatchObject({ name: '@webflare/ui-docs', private: true })
+    expect(read('nuxt.config.ts')).toContain('\'@webflare/ui/nuxt\'')
+    const panda = read('panda.config.ts')
+    expect(panda).toContain('designSystem: \'@webflare/ui\'')
+    expect(panda).toContain('osDark: \'.dark &, .dark&\'')
+    expect(panda).not.toMatch(/presets:|buildinfo|@webflare\/ui\//)
+    expect(pkg.scripts.build).not.toContain('docs')
+    expect(pkg.scripts.prepublishOnly).toBe('bun run build')
   })
 
   it('resolves Nuxt vue entries through public package exports', () => {
