@@ -1,6 +1,6 @@
 {
   "name": "@webflare/ui",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Webflare design system: Panda CSS preset, Vue components, and Nuxt module",
   "license": "MIT",
   "author": "Webflare OÜ",

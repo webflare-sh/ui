@@ -5,7 +5,7 @@ description: Migrate a Vue or Nuxt consumer of @webflare/ui to the public 1.0 AP
 
 # Migrate to the public 1.0 API
 
-Review content sources before deploying. In the tables below, the left column shows the previous code and the right column shows the replacement. Nuxt uses the same component names with a Wf prefix.
+For upgrades from 0.2.x, start with the [1.0.0 upgrade guide](../ui-sdk-migration/SKILL.md) for installation, CSS and SDK behavior. Review content sources before deploying. In the tables below, the left column shows the previous code and the right column shows the replacement. Nuxt uses the same component names with a Wf prefix.
 
 ## ESM imports and composables
 

@@ -67,7 +67,7 @@
     },
     "packages/components": {
       "name": "@webflare/ui-components",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "devDependencies": {
         "@iconify/json": "^2.2.548",
         "@iconify/types": "^2.0.0",
@@ -87,7 +87,7 @@
     },
     "packages/nuxt": {
       "name": "@webflare/ui-nuxt",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "dependencies": {
         "@nuxt/kit": "^4.6.3",
       },
@@ -101,7 +101,7 @@
     },
     "packages/preset": {
       "name": "@webflare/design-preset",
-      "version": "0.2.0",
+      "version": "1.0.0",
       "devDependencies": {
         "@pandacss/dev": "^2.8.0",
         "@pandacss/preset-base": "^2.8.0",

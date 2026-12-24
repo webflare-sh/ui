@@ -7,9 +7,9 @@ Workspace packages (private, not published):
 - `@webflare/ui-components` - Vue 3 UI components (`@webflare/ui`)
 - `@webflare/ui-nuxt` - Nuxt module (`@webflare/ui/nuxt`)
 
-Development requires Bun >= 1.4.0. Use the version pinned in `package.json` for installs, scripts and consumer package checks. The published package is ESM-only and consumers can use other ESM runtimes.
+Development requires Bun >= 1.4.0. Use the `packageManager` pin (`bun@1.4.4`) in `package.json` for installs, scripts and consumer package checks. The published package is ESM-only and consumers can use other ESM runtimes.
 
-First-party agent skills live in `.agents/skills/<name>/SKILL.md`. A consumer app that is still on Panda CSS 1.x, still lists `panda.buildinfo.json` in `include`, or still adds the preset by hand instead of setting `designSystem: '@webflare/ui'` should follow [`.agents/skills/panda-v2-migration/SKILL.md`](.agents/skills/panda-v2-migration/SKILL.md). A Vue app that still calls `app.use(WfUI)` (removed: the library registers nothing globally) should follow [`.agents/skills/wfui-plugin-removal/SKILL.md`](.agents/skills/wfui-plugin-removal/SKILL.md). For the transition to UI SDK in 0.3.0, follow [`.agents/skills/ui-sdk-migration/SKILL.md`](.agents/skills/ui-sdk-migration/SKILL.md). For the public API freeze, follow the [1.0 migration guide](.agents/skills/webflare-ui-1.0-migration/SKILL.md). Every breaking change to the public API needs a matching section in a migration skill.
+First-party agent skills live in `.agents/skills/<name>/SKILL.md`. A consumer app that is still on Panda CSS 1.x, still lists `panda.buildinfo.json` in `include`, or still adds the preset by hand instead of setting `designSystem: '@webflare/ui'` should follow [`.agents/skills/panda-v2-migration/SKILL.md`](.agents/skills/panda-v2-migration/SKILL.md). A Vue app that still calls `app.use(WfUI)` (removed: the library registers nothing globally) should follow [`.agents/skills/wfui-plugin-removal/SKILL.md`](.agents/skills/wfui-plugin-removal/SKILL.md). For the 0.2.x to 1.0.0 upgrade, start with [`.agents/skills/ui-sdk-migration/SKILL.md`](.agents/skills/ui-sdk-migration/SKILL.md). For the public API freeze, follow the [1.0 migration guide](.agents/skills/webflare-ui-1.0-migration/SKILL.md). Every breaking change to the public API needs a matching section in a migration skill.
 
 ## Package Structure
 
@@ -212,19 +212,10 @@ Agents never tag, create a GitHub Release, or publish. Each of those needs the m
 
 `publish.yml` runs on a published GitHub Release and on a manual start. Both must run from the tag `<version>` that matches `package.json`, with no `v` prefix. The first step fails on a branch, on a `v` prefix, or on any other tag. Keep `packages/nuxt/test/consumer-contract.test.ts` in sync with the workflow.
 
-**Changelog.** The `0.1.0` entry in `CHANGELOG.md` is written by hand. For every later release, bump the version in all four `package.json` files, then run `bun run changelog` (or `bun run changelog --dry` to preview). It generates the entry with `changelogen` from the previous `X.Y.Z` release tag to `HEAD`. It refuses to run for 0.1.0, before `0.1.0` exists, or from a tag that does not contain the imported history, so the imported commits never show up. A tag named `v0.1.0` does not count. Run it from a full clone: in a shallow clone it stops with git's error and asks for `git fetch --unshallow --tags`.
-
-**Package check.** `bun pm pack --dry-run` lists only `dist/`, `LICENSE`, `README.md`, and `package.json`. The contract test packs the package and checks this.
-
-**First release (0.1.0), after approval:**
-
-1. From a clean checkout of the release commit on `master`, run `bun install --frozen-lockfile`, `bun run build`, and `bun run test`.
-2. Tag `0.1.0` on that commit and push the tag. Do not use a `v` prefix.
-3. `npm login` (interactive 2FA), then `npm publish --access public --ignore-scripts`. This first publish has no npm provenance.
-4. The GitHub Release for 0.1.0 uses tag `0.1.0` on the published commit `8ac428b`. Publishing that release runs the workflow stored on that commit, which still expects a `v` prefix and would call `npm publish` again. Disable **Publish to npm** before publishing the release, then enable it again.
-5. On npmjs.com → `@webflare/ui` → Settings → Trusted Publisher → GitHub Actions: organization `webflare-sh`, repository `ui`, workflow `publish.yml`, environment `npm-publish`. This works only after 0.1.0 exists.
-
-**Later releases (0.1.1 or later):** bump the versions, run `bun run changelog`, merge through a pull request, tag `<version>` on `master`, and publish a GitHub Release for that tag. Those releases use the updated workflow. CI builds, tests, and publishes with provenance.
+1. Bump the version in the root, components, Nuxt and preset manifests. Run `bun install` to refresh the workspace versions in `bun.lock`.
+2. Run `bun run changelog` (or preview with `bun run changelog --dry`) in a full clone with release tags. Review the changes since the previous `X.Y.Z` tag and document all breaking changes.
+3. Verify the package with `bun pm pack --dry-run`. Only `dist/`, `LICENSE`, `README.md` and `package.json` belong in the tarball.
+4. Merge through a pull request. Maintainers tag the release commit on `master` with `<version>` and publish a GitHub Release for that tag. After npm publication with provenance succeeds, the release workflow calls `deploy-docs.yml` on the same commit. Manual docs deployment remains available.
 
 Optional hardening, at any time: require 2FA and a second owner for the npm organization, and require a reviewer for the `npm-publish` environment.
 
@@ -232,8 +223,8 @@ Optional hardening, at any time: require 2FA and a second owner for the npm orga
 
 | Category | Packages |
 |----------|----------|
-| Runtime | bun, vue ^3.5, nuxt ^4.3, @pandacss/dev, @ui-sdk/vue and @ui-sdk/core 0.1.0-beta.26 |
-| Dev | vitest, @nuxt/test-utils, @nuxt/eslint-config, typescript ~6.0 (optional peer: ^5.9.3 \|\| ^6.0.0) |
+| Runtime | vue ^3.5.44, optional nuxt ^4.6.3, @pandacss/dev ^2.8.0, @ui-sdk/vue and @ui-sdk/core 0.1.0-beta.26 |
+| Dev | Bun >= 1.4.0, vitest, @nuxt/test-utils, @nuxt/eslint-config, typescript ~6.0 (optional peer: ^5.9.3 \|\| ^6.0.0) |
 | Build | tsup, vite, vue-tsc, @nuxt/module-builder |
 
 ## Design Tokens
@@ -264,6 +255,6 @@ describe('ssr', async () => {
 1. Token changes: base tokens live in one file per kind under `packages/preset/src/tokens/` (`colors.ts`, `spacing.ts`, `radii.ts`, `typography.ts`, `sizes.ts`, `motion.ts`, `breakpoints.ts`); mode-dependent and alias tokens go in `semantic-tokens.ts`. Register a new category in `packages/preset/src/index.ts`
 2. New packages: register in root `package.json` under `workspaces`
 3. Build order: Nuxt module requires preset built first (automatic)
-4. Peer dependencies: `vue` and `@pandacss/dev` are required. Pin both required peers `@ui-sdk/vue` and `@ui-sdk/core` to exactly `0.1.0-beta.26` and externalize all their subpaths. `@pandacss/preset-base` is a published `dependency` (the design-system preset inlines the module; apps on `designSystem` do not install it). `nuxt` and `@nuxt/kit` are optional (only `@webflare/ui/nuxt`). Do not put `@nuxt/kit` in published `dependencies`.
+4. Peer dependencies: `vue` and `@pandacss/dev` are required. Pin both required peers `@ui-sdk/vue` and `@ui-sdk/core` to exactly `0.1.0-beta.26` and externalize all their subpaths. During the SDK beta, upgrade both pins together only in a dedicated dependency PR. Update all manifests, fixtures and the lockfile together. Verify the packed Vue, Panda and Nuxt consumers, strict declarations on both supported TypeScript lines, SSR, interactions, accessibility and generated CSS. `@pandacss/preset-base` is a published `dependency` (the design-system preset inlines the module; apps on `designSystem` do not install it). `nuxt` and `@nuxt/kit` are optional (only `@webflare/ui/nuxt`). Do not put `@nuxt/kit` in published `dependencies`.
 5. No Prettier: ESLint used for formatting (stylistic rules)
-6. Do not ship compiled Panda CSS (`panda cssgen`, `styles.css`, `panda.css`). Publish only the root `@webflare/ui` package. Consuming apps must depend on `@pandacss/dev`, keep their own `panda.config.ts`, and set `designSystem: '@webflare/ui'` (no Webflare preset, no `include` into the package). The library build runs `panda lib --outdir dist --files './**/*.{js,mjs}' --panda '^2.4.0'` after assembling `dist/`. That command owns `./panda/*`, `./css`, `./tokens`, `./types`, and other generated subpaths — do not hand-edit them. Custom exports (`./design-preset`, `./nuxt`, `./resolver`, `./vue/*`, `./style.css`) stay in `package.json`. Do not add a global `app.use()` plugin: plain Vue apps import components or use `@webflare/ui/resolver` (unplugin-vue-components, `Wf` prefix). Apps import `@ui-sdk/core/layer.css` before the Panda layer order in global CSS. Keep SDK styles out of the library stylesheet and use only `@webflare/ui/nuxt` for Nuxt integration. `@webflare/ui/style.css` is Iconify icons only: do not add `<style>` blocks to components. The root `panda.config.ts` sets `forceImportExtension: true` so the published runtime loads in plain Node. Pack root `dist/` only (assembled from workspace build outputs, including `dist/panda/` and `dist/styled-system/`) — do not include nested `packages/*/dist`.
+6. Do not ship compiled Panda CSS (`panda cssgen`, `styles.css`, `panda.css`). Publish only the root `@webflare/ui` package. Consuming apps must depend on `@pandacss/dev`, keep their own `panda.config.ts`, and set `designSystem: '@webflare/ui'` (no Webflare preset, no `include` into the package). The library build runs `panda lib --outdir dist --files './**/*.{js,mjs}' --panda '^2.8.0'` after assembling `dist/`. That command owns `./panda/*`, `./css`, `./tokens`, `./types`, and other generated subpaths — do not hand-edit them. Custom exports (`./design-preset`, `./nuxt`, `./resolver`, `./vue/*`, `./style.css`) stay in `package.json`. Do not add a global `app.use()` plugin: plain Vue apps import components or use `@webflare/ui/resolver` (unplugin-vue-components, `Wf` prefix). Apps import `@ui-sdk/core/layer.css` before the Panda layer order in global CSS. Keep SDK styles out of the library stylesheet and use only `@webflare/ui/nuxt` for Nuxt integration. `@webflare/ui/style.css` is Iconify icons only: do not add `<style>` blocks to components. The root `panda.config.ts` sets `forceImportExtension: true` so the published runtime loads in plain Node. Pack root `dist/` only (assembled from workspace build outputs, including `dist/panda/` and `dist/styled-system/`) — do not include nested `packages/*/dist`.

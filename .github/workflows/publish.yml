@@ -56,3 +56,15 @@ jobs:
 
       - name: Publish @webflare/ui
         run: npm publish --access public --ignore-scripts
+
+  # Reuse the validated release ref and deploy only after npm accepts the package.
+  deploy-docs:
+    needs: publish
+    if: github.event_name == 'release'
+    permissions:
+      contents: read
+      deployments: write
+    uses: ./.github/workflows/deploy-docs.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

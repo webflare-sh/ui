@@ -20,7 +20,7 @@ You are migrating a **consuming** project (app, storefront, or library) that use
 
 There are two stacked contracts:
 
-1. **Panda CSS 2.4.x.** `@webflare/ui` needs Panda 2. See the official [Panda CSS v2 upgrade guide](https://panda-css.com/docs/get-started/upgrading-to-v2).
+1. **Panda CSS 2.** Webflare UI 1.0.0 requires `@pandacss/dev` `^2.8.0`. See the official [Panda CSS v2 upgrade guide](https://panda-css.com/docs/get-started/upgrading-to-v2).
 2. **`designSystem: '@webflare/ui'`.** An app that renders the components loads styles and tokens through this one field. See [Build a design system](https://panda-css.com/docs/design-systems/build-a-design-system) and [Consume with Panda](https://panda-css.com/docs/design-systems/consume-with-panda).
 
 Find the app's setup first:
@@ -68,7 +68,7 @@ v2 keeps `css()`, recipes, tokens, conditions, and JSX props. It rewrites the co
 
 | Area | Panda 1 app | Panda 2 app |
 | --- | --- | --- |
-| Packages | `@pandacss/dev` `^1` | `@pandacss/dev` and `@pandacss/types` `^2.4` everywhere |
+| Packages | `@pandacss/dev` `^1` | `@pandacss/dev` and `@pandacss/types` `^2.8` everywhere |
 | Studio | `@pandacss/studio` (v1) | Remove it. Use the [hosted Studio](https://panda-css.com/studio) if needed |
 | Nested preset | v1 injected `@pandacss/preset-base` | v2 injects nothing. The `@webflare/ui` preset nests the base module itself |
 | Theme | `theme.extend.containerSizes` | `theme.extend.containers` (old key is **ignored with no warning**) |
@@ -87,7 +87,7 @@ v2 keeps `css()`, recipes, tokens, conditions, and JSX props. It rewrites the co
 | `@webflare/ui/nuxt` | auto-imports | auto-imports; the app must set `designSystem` |
 | `@pandacss/preset-base` | installed in the app | a dependency of `@webflare/ui`, inlined into `dist/panda/preset.mjs`. Remove it from the app |
 | Vue entry CSS imports | `styled-system/css` (bundled or aliased) | published JS imports `@webflare/ui/css` so a stale-buildinfo fallback can re-extract |
-| Inline `style=` | old copies of Card / Loader / Progress / FormPrompt set CSS variables on `style=` | Panda generates variant classes. In 0.3.0 UI SDK writes calculated styles on Progress and Carousel during SSR |
+| Inline `style=` | old copies of Card / Loader / Progress / FormPrompt set CSS variables on `style=` | Panda generates variant classes. In 1.0.0 UI SDK writes calculated styles on Progress and Carousel during SSR |
 | Fonts | — | the preset has a Figtree sans stack, system serif and mono, and semantic `fonts.body`. Load the face in the app (root README). The package does not ship font files |
 
 # Switch to designSystem
@@ -134,7 +134,7 @@ Rules:
 
 - One field: `designSystem: '@webflare/ui'`. Do not add the Webflare preset, `importMap`, or `buildinfo.json` by hand.
 - `include` is only the app's own source. A glob into `node_modules/@webflare/ui` re-extracts what the package already ships.
-- Keep `@layer reset, base, tokens, recipes, utilities` in the app CSS. Keep `@pandacss/dev/postcss` (or `@pandacss/vite`).
+- For components, import `@ui-sdk/core/layer.css` before `@layer reset, base, tokens, recipes, utilities;` in the app CSS. Keep `@pandacss/dev/postcss` (or `@pandacss/vite`).
 - Import components as before (`@webflare/ui`, `@webflare/ui/vue/Button`, Nuxt `WfButton`). Do **not** copy component `cva` / `sva` style objects into the app to "make CSS work".
 - If `buildinfo.json` is stale or malformed, Panda warns `design_system_buildinfo_stale` and re-extracts the `files` globs from `lib.json`. Styles should still appear. Persistently missing utilities mean the installed package has no `panda/lib.json` export or the Panda peers are mixed.
 
@@ -144,7 +144,7 @@ Search and delete:
 rg "panda.buildinfo.json|design-preset|/preset'" -g 'panda.config.*' -g '!node_modules'
 ```
 
-`CardRoot` `borderColor` is ignored. `Loader` `size` snaps to `[16,20,24,32,40,48,56,64,80,96,120]`. In 0.3.0, UI SDK sets `--progress-value` on determinate Progress and writes `width` and `inset-inline-start` on its indicator. Remove dependencies on the old whole-percentage width classes.
+Set CardRoot border color with `css.root` instead of the removed `borderColor` prop. `Loader` `size` snaps to `[16,20,24,32,40,48,56,64,80,96,120]`. In 1.0.0, UI SDK sets `--progress-value` on determinate Progress and writes `width` and `inset-inline-start` on its indicator. Remove dependencies on the old whole-percentage width classes.
 
 ## Token-only apps
 
@@ -171,16 +171,16 @@ Run these in the **consumer** repo. Do not skip the before-snapshot; it is how y
 ## 0. Preconditions
 
 1. Confirm the project uses `@webflare/ui` and/or a copy of `packages/preset` from [webflare-sh/ui](https://github.com/webflare-sh/ui).
-2. Confirm **Node 22+** (and a Bun/npm/pnpm that can install optional native `@pandacss/compiler` bindings).
+2. Confirm **Node 22+** for Panda and install its optional native compiler bindings. The commands below use Bun. Webflare UI development requires Bun >= 1.4.0 and pins `bun@1.4.4`.
 3. Confirm `"type": "module"` (or `.mjs` config) so `panda.config.ts` loads as ESM. Convert `require('@pandacss/dev')` to `import`.
-4. Use `postcss.config.mjs` with `export default`. Keep `@pandacss/dev/postcss` in PostCSS (Nuxt: `postcss.plugins['@pandacss/dev/postcss']`). Keep `@layer reset, base, tokens, recipes, utilities` in the app CSS.
+4. Use `postcss.config.mjs` with `export default`. Keep `@pandacss/dev/postcss` in PostCSS (Nuxt: `postcss.plugins['@pandacss/dev/postcss']`). For components, import `@ui-sdk/core/layer.css` before `@layer reset, base, tokens, recipes, utilities;` in the app CSS.
 
 ## 1. Snapshot generated output (before)
 
 From the app that runs Panda:
 
 ```bash
-panda codegen --clean
+bun run panda codegen --clean
 ```
 
 Save, outside the working tree or in a throwaway directory:
@@ -200,10 +200,10 @@ If the app already has Playwright or visual tests, note that baseline. Do not co
 In **every** workspace package that mentions Panda:
 
 ```bash
-bun add -d @pandacss/dev@^2.4.0 @pandacss/types@^2.4.0
+bun add -d @pandacss/dev@^2.8.0 @pandacss/types@^2.8.0
 ```
 
-Add `@pandacss/preset-base@^2.4.0` only for a token-only config that still lists the string `'@pandacss/preset-base'`, or for a vendored preset. `designSystem` apps do not.
+Add `@pandacss/preset-base@^2.8.0` only for a token-only config that still lists the string `'@pandacss/preset-base'`, or for a vendored preset. `designSystem` apps do not.
 
 Also bump any integration to the **same** 2.x line: `@pandacss/postcss`, `@pandacss/vite`, `@pandacss/webpack`, `@pandacss/rollup`, `@pandacss/bun`.
 
@@ -216,15 +216,15 @@ bun remove @pandacss/studio
 Reinstall and **prove the lockfile is not mixed**:
 
 ```bash
-rg '@pandacss/' bun.lock | rg '1\.[0-9]'
-# must print nothing. Every @pandacss/* should be 2.4.x (or another single 2.x).
+rg '"@pandacss/[^"]+@1\.' bun.lock
+# must print nothing. Every @pandacss/* should be on the same version satisfying ^2.8.0.
 ```
 
 If any `1.x` remains, find the dependent (`bun why @pandacss/studio`, `bun why @pandacss/dev`) and remove or upgrade it. Then reinstall.
 
 ## 3. Upgrade @webflare/ui
 
-**npm consumer:** install the latest `@webflare/ui`. Then apply [Switch to designSystem](#switch-to-designsystem). Remove a direct `@pandacss/preset-base` dependency that was only there so the preset could resolve.
+**Published package.** Follow the [1.0.0 upgrade guide](../ui-sdk-migration/SKILL.md#required-peers) to install Webflare UI and the exact SDK pair with Bun. Then apply [Switch to designSystem](#switch-to-designsystem). Remove a direct `@pandacss/preset-base` dependency that was only there so the preset could resolve.
 
 **Vendored preset:** see [Vendored copy of the preset](#vendored-copy-of-the-preset). Copy source from the current `master`; do not leave a Panda 1 snapshot of `packages/preset/src`. If the app also uses **published** `@webflare/ui` components, the app still needs `designSystem: '@webflare/ui'` — vendoring the preset does not replace `panda lib`.
 
@@ -296,7 +296,7 @@ Update **package.json scripts**, CI, and docs.
 Always run the **first** v2 codegen with `--clean`:
 
 ```bash
-panda codegen --clean
+bun run panda codegen --clean
 ```
 
 v2 does not delete files it no longer generates. v1 wrote `.mjs`; v2 writes `.js`. Vite resolves `index.mjs` **before** `index.js`, so a leftover v1 file silently wins.
@@ -361,7 +361,7 @@ export const animationStyles: AnimationStyles = defineAnimationStyles({ /* ... *
 export const keyframes: CssKeyframes = defineKeyframes({ /* ... */ })
 ```
 
-Add `@pandacss/types` `^2.4.0` as a **devDependency and peerDependency** of the package that emits those `.d.ts` files.
+Add `@pandacss/types` `^2.8.0` as a **devDependency and peerDependency** of the package that emits those `.d.ts` files.
 
 This is only required for packages that **publish declaration files** for Panda objects. An app that only runs `panda codegen` does not need to annotate `defineConfig`.
 
@@ -404,7 +404,7 @@ Look for a local `definePreset` named `webflare-design-preset`, a `tokens/` tree
 3. Replace the vendored files with `packages/preset/src/**` from that commit. Do not copy `styled-system/` or other codegen folders.
 4. If the consumer applied local patches on top of the preset, **re-apply them** on the new tree.
 5. In the vendored `definePreset`, import `@pandacss/preset-base` and pass that module on `presets`. A string `'@pandacss/preset-base'` only works if the app installs the package. Keep `theme.extend.containers` (not `containerSizes`).
-6. Add `@pandacss/dev` and `@pandacss/types` `^2.4.0` to the package that owns `panda.config.ts`. `@pandacss/preset-base` is a dependency of the vendored preset (it imports the module); the app does not add it again.
+6. Add `@pandacss/dev` and `@pandacss/types` `^2.8.0` to the package that owns `panda.config.ts`. `@pandacss/preset-base` is a dependency of the vendored preset (it imports the module); the app does not add it again.
 7. If the app only needs tokens (no `@webflare/ui` Vue components), point `presets` at `[vendoredPreset]`.
 8. If the app still uses **published** `@webflare/ui` components, set `designSystem: '@webflare/ui'` and do **not** also list the vendored preset. Vendoring the preset does not replace `panda lib`.
 9. Rebuild the vendored package. Fix TS2742 with the annotations in section 8.
@@ -417,17 +417,17 @@ Do not publish customer-specific token overrides back to `webflare-sh/ui` from t
 After the edits:
 
 ```bash
-rg '@pandacss/' bun.lock | rg '1\.[0-9]'   # empty
+rg '"@pandacss/[^"]+@1\.' bun.lock   # empty
 
 rg "panda.buildinfo.json" -g '!node_modules'   # empty in app configs
 
-panda codegen --clean
+bun run panda codegen --clean
 find styled-system -name '*.mjs'   # empty (unless you set outExtension: 'mjs')
 
 bun run lint
 bun run build
 bun run test
-panda doctor
+bun run panda doctor
 ```
 
 ## Diff generated CSS and token names
@@ -444,17 +444,17 @@ Stop and fix before declaring done if token names disappeared, container queries
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `TS2742` on `preset` / `keyframes` during `tsup --dts` | Inferred type points at nested `@pandacss/types` | Annotate `Preset`, `CssKeyframes`, `AnimationStyles`; add `@pandacss/types` `^2.4` as a real dependency |
+| `TS2742` on `preset` / `keyframes` during `tsup --dts` | Inferred type points at nested `@pandacss/types` | Annotate `Preset`, `CssKeyframes`, `AnimationStyles`; add `@pandacss/types` `^2.8` as a real dependency |
 | `Cannot find module '@pandacss/types'` | Types came from a nested install only | Direct dep on `@pandacss/types` in the emitting package |
 | `unknown_condition` / missing `Flex` or other patterns | `preset-base` not listed / not installed (a vendored preset without the nested base module, or a string preset the app cannot resolve) | `presets: [preset]` with the current preset. For an old vendored copy: `presets: ['@pandacss/preset-base', preset]` and install the package in the app |
 | `preset_resolution_failed` for `@pandacss/preset-base` on a `designSystem` app | the app config adds a string preset next to `designSystem` | remove the string and the direct dependency. `designSystem` already brings the base preset |
-| Utilities exist in one package, gone in another | Mixed 1.x / 2.x lockfile, or a workspace package still on 1.x | Same `^2.4` everywhere |
+| Utilities exist in one package, gone in another | Mixed 1.x / 2.x lockfile, or a workspace package still on 1.x | Same `^2.8` everywhere |
 | Install pulls `@pandacss/dev@1.12` back | `@pandacss/studio` or another v1-only package | Remove `studio` and any `@pandacss/*@1` |
 | `panda: command not found: ship` | v2 dropped `ship` | Consumers: `designSystem`. Library authors: `panda lib` |
 | Component styles missing in the app | still on include/buildinfo, or `designSystem` missing | `designSystem: '@webflare/ui'`; do not include the package |
 | `design_system_in_include` | package listed in `include` | move it to `designSystem` |
 | `design_system_manifest_not_found` / `_not_exported` | the installed package has no `panda/lib.json` export | install the latest `@webflare/ui` and reinstall |
-| `design_system_peer_range_unsatisfied` | app Panda major ≠ library | `@pandacss/dev` `^2.4` in the app |
+| `design_system_peer_range_unsatisfied` | app Panda major ≠ library | `@pandacss/dev` `^2.8` in the app |
 | `design_system_buildinfo_stale` | malformed/old buildinfo; Panda re-extracts `files` | expected fallback; styles should remain. If utilities vanish, the installed JS is not importing `@webflare/ui/css` |
 | `Styles` is not exported from `styled-system/css` | v2 codegen | `import type { SystemStyleObject } from 'styled-system/types'` |
 | Runtime still loads old codegen | leftover `index.mjs` | `panda codegen --clean` |

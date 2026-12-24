@@ -1,32 +1,37 @@
 ---
 name: ui-sdk-migration
 description: >-
-  Migrate Vue and Nuxt apps from @webflare/ui 0.2.x to 0.3.0. Use for
+  Migrate Vue and Nuxt apps from @webflare/ui 0.2.x to 1.0.0. Use for
   removing reka-ui, installing UI SDK peers and CSS, async Button actions,
   Accordion and Tab navigation, Field and Switch selectors, form submission,
   Dialog slots, Flyout trigger bindings, popup placement, Progress styling
   and ARIA, Carousel paging, controls and the new useCarousel API.
 ---
 
-# Migrate a Webflare UI app to UI SDK
+# Upgrade Webflare UI from 0.2.x to 1.0.0
 
-Use these steps when upgrading from 0.2.x to 0.3.0. The published 0.2.0 package still uses Reka UI. Apply the new peer requirements with the 0.3.0 release.
+Start here for Vue and Nuxt. Update dependencies and global CSS, then review the components your app uses. The [1.0 public API reference](../webflare-ui-1.0-migration/SKILL.md) provides before-and-after examples for each rename, slot and event.
 
 ## ESM-only package imports
 
 Use ES module imports for all Webflare UI entry points. Convert CommonJS configuration files that load the resolver or preset to `.mjs` or use `"type": "module"`. For example, use `import WebflareResolver from '@webflare/ui/resolver'` and `export default` in the Vite config. Replace synchronous component loading with named imports such as `import { Button } from '@webflare/ui'`.
 
+Replace `@webflare/ui/components` with `@webflare/ui` and `@webflare/ui/preset` with `@webflare/ui/design-preset` for token-only apps. See [imports and composables](../webflare-ui-1.0-migration/SKILL.md#esm-imports-and-composables) for examples.
+
+- Replace `createInjectionKey` with a Vue `InjectionKey<T>` and a local symbol.
+- Replace `useFlyout`, its leaf entry and Nuxt auto-import with `FlyoutRoot` and the [trigger slot](#flyout). Remove `FlyoutOptions` and `FlyoutOpenReason`.
+- Rename `useFormData(form).getJson()` to `getValues()` and `FormJson` to `FormValues`. This keeps the last string or File for each name. Use `getFormData()` for repeated values.
+
 ## Required peers
 
-Keep Vue `^3.5.44` and `@pandacss/dev` `^2.8.0`. Install both required UI SDK peers at the exact versions below. Webflare UI no longer depends on Reka UI. Once you have replaced any direct imports in the app, uninstall it if nothing else needs it.
+Use Vue `^3.5.44` and update `@pandacss/dev` to `^2.8.0`. TypeScript is optional (`^5.9.3 || ^6.0.0`). Install both required UI SDK peers at the exact versions below. Webflare UI no longer depends on Reka UI.
 
 ```bash
-bun add @webflare/ui@0.3.0
+bun add @webflare/ui@1.0.0 @pandacss/dev@^2.8.0
 bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
-bun remove reka-ui
 ```
 
-In Nuxt, keep `@webflare/ui/nuxt` as the only UI module. Keep existing component imports or the Webflare resolver in plain Vue. Remove any `reka-ui` entries from transpile and dependency optimization settings when uninstalling it.
+In Nuxt, keep `@webflare/ui/nuxt` as the only UI module. Keep existing component imports or the Webflare resolver in plain Vue. When no code needs Reka UI, run `bun remove reka-ui`. Remove any `reka-ui` entries from transpile and dependency optimization settings when uninstalling it.
 
 ## Global CSS
 
@@ -40,9 +45,19 @@ Import the SDK foundation first in the app stylesheet. Keep the Panda configurat
 
 The Nuxt module loads the icons. In Vue, keep the separate `@webflare/ui/style.css` import for icons.
 
+## Content, slots and defaults
+
+Visible content props now render **trusted HTML**, including labels, option text and validation errors. Sanitize untrusted input before binding it or use Vue interpolation in the [matching slots](../webflare-ui-1.0-migration/SKILL.md#trusted-html-and-slots), for example `<WfButton>{{ userText }}</WfButton>`. Keep accessible names, attributes, placeholders and form values plain.
+
+Apply the [prop changes](../webflare-ui-1.0-migration/SKILL.md#component-props-and-behavior) and [slot and CSS changes](../webflare-ui-1.0-migration/SKILL.md#slot-names-style-targets-and-event-types) before checking SDK behavior.
+
+- Alert uses `borderRadius` in place of `borderSize`. The parent hides it on `dismiss`. The default `dismissLabel` is “Dismiss alert”.
+- ListItem shows a state icon by default. Pass `:icon="false"` to hide it.
+- Rename HeroLead and PricingCardHeader `#prepend` and `#append`, and CarouselRoot `#carousel-before` and `#carousel-after`, to `#before` and `#after`.
+
 ## Async Button actions
 
-Pass the action directly with `@click="save"`. It receives a MouseEvent and SDK source details. A returned Promise blocks further presses until it settles. If repeated presses are intentional, handle errors within the app and return synchronously. A Promise returned only by a form submit handler does not put Button into its pending state.
+Rename Button `to` to `href` for a native anchor. The default slot replaces the label and preserves the icon. Pass the action directly with `@click="save"`. It receives a MouseEvent and SDK source details. A returned Promise blocks further presses until it settles. If repeated presses are intentional, handle errors within the app and return synchronously. A Promise returned only by a form submit handler does not put Button into its pending state.
 
 ## Accordion
 
@@ -56,11 +71,13 @@ Arrow keys still wrap in the direction set by `orientation`. Home and End focus 
 
 Replace `[data-state="active"]` with `[data-selected]`. In Panda overrides for the selected tab, change `_active` to `_selected`. Use `[aria-selected="false"]` for inactive tabs. Use `[aria-disabled="true"]` or `[data-disabled]` for disabled tabs. Arrow keys can focus them, but pressing them leaves the selection unchanged.
 
-Keep the existing `v-model`, `default-value` and `change` bindings. Omitting both initial values starts with no selection. The parent owns a bound selection. Direction is optional and follows DOM order. Use `css.list` for the tablist.
+Use `defaultValue` for local selection or `v-model` for two-way binding. With neither, selection starts empty. A bound `modelValue` stays selected until the parent accepts a request. Both `update:modelValue` and `change` report the request. The latter emits `{ value, direction? }` with direction based on DOM order. Use `css.list` and pass `aria-label` or `aria-labelledby` to name the tablist.
 
 ## Field and Switch
 
-Keep the existing Field components, models and feedback. Webflare still supplies the Field context and validation. Give Select and RadioGroup a visible `label` so their accessible names are present during SSR. Native attributes such as `maxlength` reach the input or textarea.
+Use `Field.*` or `WfField*`. Native attributes, classes, listeners and ARIA attributes reach the control. Check selectors that expected them on a wrapper. Give Select and RadioGroup a visible label. Field links labels, messages and errors before hydration and merges external ARIA references without duplicates. A present `#error` slot marks the field invalid, so put `v-if` on the slot itself.
+
+For a custom control inside `Field.Base`, disable attribute inheritance, call `const { controlAttrs } = useField()` in setup and apply `v-bind="controlAttrs($attrs)"` to the input. Wrap CSS overrides in `css.raw()`. Use `css.root` for the outer field, `css.control` for the control and `css.group` for the inner FieldSwitch or FieldUrl wrapper. Check background and spacing overrides in both modes because equivalent properties now replace recipe defaults.
 
 For checkbox, radio and switch styles, replace `[data-state="checked"]` and `[data-state="unchecked"]` with `[data-checked]` and `[data-unchecked]`. Use `'&[data-checked]'` in Panda overrides for both the switch track and the thumb. Replace the old thumb selector `'[data-state="checked"] &'` because the thumb now carries its own state.
 
@@ -86,7 +103,7 @@ Replace Reka variables on the positioned content. Read `--available-height` ther
 
 Use `FormData` or `useFormData()` and read by name. Checkbox and Switch render a button and a visually hidden native checkbox. Each radio has a hidden native radio. Select replaces the hidden native select with a visually hidden textarea. These SDK elements have inline hiding styles and may exist even without a name. Target the visible controls by role and label in tests.
 
-Checked checkboxes and switches submit `on`. Unchecked ones submit nothing. Select submits the selected string or an empty string for the placeholder. Disabled fields are omitted, including the hidden full value of FieldUrl, which previously submitted even when disabled. To reset controlled choices, set their models explicitly. FormPrompt emits a native `SubmitEvent`. Use `@submit.prevent` for local handling. It keeps its native form and its uncontrolled textarea named `message`. Enter inserts a newline.
+Checked checkboxes and switches submit `on`. Unchecked ones submit nothing. Select submits the selected string or an empty string for the placeholder. Disabled fields are omitted, including the hidden full value of FieldUrl, which previously submitted even when disabled. To reset controlled choices, set their models explicitly. FormPrompt now submits by default and emits a native `SubmitEvent` in place of the form element. Read `event.currentTarget` during the handler. Use `@submit.prevent` for local handling. It keeps its native form and its uncontrolled textarea named `message`. Enter inserts a newline.
 
 ## Dialog
 
@@ -118,7 +135,7 @@ The `#trigger` slot now exposes `{ open, toggle, triggerProps }`. Bind `triggerP
 
 Mouse hover opens immediately without moving focus. Leaving the trigger and panel starts a 150 ms close delay. Press the trigger during a preview to pin it. Touch and pen require a press. Clicking or using the keyboard to open a closed panel moves focus inside. Escape returns focus to the trigger.
 
-Flyout prefers the bottom edge with logical `align="start"` or `align="end"`. It now flips or shifts near viewport edges. Read `data-side` and `data-align` on the panel for actual placement. Replace `--reka-popover-trigger-width` with `--anchor-width` and `--reka-popover-content-available-height` with `--available-height`.
+Replace `direction="left"` and `direction="right"` with logical `align="start"` (default) and `align="end"` on FlyoutRoot and FlyoutDropdown. Use bare icon names. The visible trigger supplies the accessible name unless you pass `ariaLabel`. Flyout prefers the bottom edge and flips or shifts near viewport edges. Read `data-side` and `data-align` on the panel for actual placement. Replace `--reka-popover-trigger-width` with `--anchor-width` and `--reka-popover-content-available-height` with `--available-height`.
 
 ## Overlay styles and DOM placement
 
@@ -128,7 +145,7 @@ Dialog and Flyout normally render in place in the browser's top layer, with a bo
 
 ## Progress
 
-Use the read-only `value` and `max` bindings, sizes, colors, `showValue`, `class`, CSS keys and both slots. The outer `root` is now the SDK `role="progressbar"` element. It contains the optional `value` span followed by `track`, with `indicator` and the default slot inside the track. Move role and range selectors from the track to the root. Keep interactive elements outside the progressbar.
+Rename the read-only `modelValue` prop and slot field to `value`. Invalid maxima become 100. The outer `root` is now the SDK `role="progressbar"` element. It contains the optional `value` span followed by `track`, with `indicator` and the default slot inside the track. Move role and range selectors from the track to the root. Keep interactive elements outside the progressbar.
 
 - `null` or an omitted value means indeterminate. There is no `aria-valuenow` in this state. Numeric readings clamp to the range from zero to max.
 - `getValueLabel(value, max)` still sets the accessible name via `aria-label`. It defaults to a whole percentage or “Progress” when indeterminate. Prefer a task name such as “Copying files”.
@@ -140,7 +157,7 @@ Use the read-only `value` and `max` bindings, sizes, colors, `showValue`, `class
 
 Keep `CarouselRoot`, `CarouselItem` and `CarouselNavigation` and remove assumptions about list markup. Use the `before` and `after` slots for headings and controls. The root is a named region containing a viewport div, a content div and slide divs with group semantics. Give the region an `aria-label`. Slides outside the view become inert once focus leaves them.
 
-| In 0.2.x | In 0.3.0 |
+| In 0.2.x | In 1.0.0 |
 | --- | --- |
 | `scrollMode="item"` | Omit the prop or set `:slides-per-page="1"` |
 | `scrollMode="viewport"` | Use `slides-per-page="auto"` to group slides by measured width |
@@ -152,7 +169,7 @@ Keep `CarouselRoot`, `CarouselItem` and `CarouselNavigation` and remove assumpti
 
 Pages start at 1. Bind `v-model:page` or set `defaultPage`. A number for `slidesPerPage` sets the group size. The default item fills the viewport. Existing `flex: '0 0 …'` overrides still work. For two equal slides with the default 16px gap, set each item’s `css.root` to `css.raw({ flex: '0 0 calc(50% - 8px)' })` and use `:slides-per-page="2"`. Pages with identical snap positions merge. Let UI SDK manage overflow, snap points and CSS order in loops.
 
-Configure `loop`, `align`, `orientation`, `drag`, `dragFree`, `skipSnaps` and `disabled` on the root. Set a viewport height for vertical scrolling. Set `defaultPlaying` and `interval` in milliseconds for autoplay or use `v-model:playing` to control it. The uncontrolled default respects reduced motion. Listen for `page-change` and `playing-change` with the proposed value and SDK details. Call `details.cancel()` to prevent the change. Use `page-change-complete` for the settled page.
+Configure `loop`, `align`, `orientation`, `drag`, `dragFree`, `skipSnaps` and `disabled` on the root. Set a viewport height for vertical scrolling. Set `defaultPlaying` and `interval` in milliseconds for autoplay or use `v-model:playing` to control it. The uncontrolled default respects reduced motion. Listen for `page-change` and `playing-change` with the proposed value and a second argument typed as `CarouselPageChangeDetails` or `CarouselPlayingChangeDetails` from `@webflare/ui`. Call `details.cancel()` to prevent the change. Use `page-change-complete` for the settled page.
 
 Add `CarouselIndicators` for automatic dots after measurement or supply `CarouselIndicator` children with one-based `page` and descriptive labels. Style the selected tab with `[data-selected]`. Put `CarouselPlayToggle` before rotating slides. Its default slot receives `{ playing, paused }`.
 
