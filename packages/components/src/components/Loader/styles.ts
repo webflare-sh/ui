@@ -15,7 +15,7 @@ export const loaderStyles = cva({
     animationDuration: '1000ms',
     animationTimingFunction: 'linear',
     animationIterationCount: 'infinite',
-    animationName: 'spin',
+    animationName: 'wfSpin',
   },
   variants: {
     size: {

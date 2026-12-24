@@ -8,14 +8,65 @@ import { checkContrast, contrastPairs, contrastRatio, parseColor } from '../../.
 import { CHECKED_SOURCES, checkCss, generateCss } from '../../../scripts/colors/css-check.ts'
 import { flattenPreset } from '../../../scripts/tokens.ts'
 
-describe('CSS color check', () => {
+describe('generated CSS check', () => {
   it('passes on the generated CSS', () => {
     const css = generateCss()
     expect(css).toContain('--colors-primary:')
+    expect(css).toMatch(/\.anim-n_wfSpin\s*\{\s*animation-name: wfSpin;/)
+    expect(css).toMatch(/@keyframes wfSpin\s*\{\s*0% \{\s*transform: rotate\(0deg\);\s*\}\s*100% \{\s*transform: rotate\(360deg\);/)
     // Only the docs carousel uses black/17.5 at rest, so
     // this class is missing when the docs app drops out of the check.
     expect(css).toContain('.bg_black\\/17\\.5')
     expect(checkCss(css)).toEqual([])
+  })
+
+  it.each([
+    ['border-radius', 'full'],
+    ['border-top-right-radius', 'pill'],
+    ['border-end-start-radius', '2xl'],
+    ['box-shadow', 'lg'],
+    ['box-shadow', 'inset 0 0 md currentColor'],
+    ['box-shadow', '0 1px 2px black, card'],
+    ['width', 'lg'],
+    ['height', 'lg'],
+    ['min-width', 'md'],
+    ['min-height', 'sm'],
+    ['max-width', 'container'],
+    ['max-height', 'prose'],
+  ])('rejects a raw token in %s: %s', (property, value) => {
+    expect(checkCss(`.item { ${property}: ${value} !important }`)).toEqual([
+      { kind: 'raw-token-name', detail: expect.stringContaining(`${property}: ${value}`) },
+    ])
+  })
+
+  it('accepts CSS keywords, dimensions, functions and shadow colors', () => {
+    expect(checkCss(`
+      .a { width: auto; height: stretch; min-width: min-content; max-width: max-content; }
+      .b { width: fit-content; max-height: none; height: calc(100% - var(--offset, 1rem)); }
+      .c { border-radius: 0 50% / 2px 3rem; border-bottom-left-radius: inherit; width: revert-layer; }
+      .d { box-shadow: inset 0 0 2px red, 0 1px 3px rgb(1, 2, 3), var(--shadow); }
+      .e { box-shadow: none; border-radius: var(--radius); min-height: 0; }
+    `)).toEqual([])
+  })
+
+  it('checks static animation names in lists and shorthands against the entire sheet', () => {
+    expect(checkCss(`
+      .a { animation-name: slideIn, none, "two words"; animation: 1s linear infinite slideIn; }
+      .b { animation: 2s steps(2, end) -1s 2 reverse both paused slideIn, fade .2s cubic-bezier(0, 0, 1, 1); }
+      .c { animation: none; animation-name: inherit; animation: var(--animation, none); }
+      @keyframes slideIn {}
+      @keyframes "two words" {}
+      @keyframes fade {}
+    `)).toEqual([])
+    expect(checkCss(`
+      /* @keyframes absent {} */
+      @keyframes move {}
+      .a { animation-name: move, absent; }
+      .b { animation: move 1s, 2s ease-out Move }
+    `)).toEqual([
+      { kind: 'missing-keyframes', detail: expect.stringContaining('missing @keyframes absent') },
+      { kind: 'missing-keyframes', detail: expect.stringContaining('missing @keyframes Move') },
+    ])
   })
 
   it('reads the docs app, playground and components', () => {
@@ -125,6 +176,11 @@ describe('contrast check', () => {
       'light odd: Cannot parse color: oklch(0.7 0.1 30)',
       'dark odd: Cannot parse color: oklch(0.3 0.1 30)',
     ])
+  })
+
+  it.each(['field error text', 'active tab label', 'pricing badge label'])('keeps %s readable in both modes', (label) => {
+    expect(ratio('light', label)).toBeGreaterThanOrEqual(4.5)
+    expect(ratio('dark', label)).toBeGreaterThanOrEqual(4.5)
   })
 
   it('reports the known warnings and does not change colors to silence them', () => {

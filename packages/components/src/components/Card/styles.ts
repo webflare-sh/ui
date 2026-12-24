@@ -19,6 +19,10 @@ export const cardStyles = sva({
       'backdropBlur': '8px',
       'backdropFilter': 'auto',
       'boxShadow': 'var(--card-shadow)',
+      // Reset inherited values on nested cards. Only the last background layer can be a color.
+      '--card-shadow': 'none',
+      '--card-border-color': 'transparent',
+      '--card-bg': 'none',
       '--card-bg-overlay': 'linear-gradient(transparent)',
     },
     header: {
@@ -60,12 +64,7 @@ export const cardStyles = sva({
       },
     },
     color: {
-      'none': {
-        root: {
-          '--card-bg': 'transparent',
-          '--card-border-color': 'transparent',
-        },
-      },
+      'none': {},
       'default': {
         root: {
           '--card-bg': 'linear-gradient(token(colors.surface.raised))',

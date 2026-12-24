@@ -25,6 +25,10 @@ export const animationStyles: AnimationStyles = defineAnimationStyles({
 })
 
 export const keyframes: CssKeyframes = defineKeyframes({
+  wfSpin: {
+    '0%': { transform: 'rotate(0deg)' },
+    '100%': { transform: 'rotate(360deg)' },
+  },
   slideDown: {
     '0%': {
       height: '0',

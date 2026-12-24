@@ -64,7 +64,7 @@ export const pricingCardStyles = sva({
       translateY: '1/2',
       display: 'inline-flex',
       bg: 'primary',
-      color: 'neutral.inverse',
+      color: 'grey.800',
       borderRadius: 'pill',
       paddingBlock: '2xs',
       paddingInline: 'md',

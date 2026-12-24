@@ -55,7 +55,7 @@ export const tabStyles = sva({
       },
       _selected: {
         anchorName: '--active-tab',
-        color: 'neutral.inverse',
+        color: 'grey.800',
         _hover: {
           bgColor: 'transparent',
         },
