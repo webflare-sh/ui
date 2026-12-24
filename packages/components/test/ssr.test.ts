@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import SsrAll from './ssr-all.vue'
+import AccordionRoot from '../src/components/Accordion/AccordionRoot.vue'
 import Button from '../src/components/Button/Button.vue'
 import CardBody from '../src/components/Card/CardBody.vue'
 import CardHeader from '../src/components/Card/CardHeader.vue'
@@ -10,6 +11,7 @@ import FieldInput from '../src/components/Field/FieldInput.vue'
 import FormPrompt from '../src/components/Form/FormPrompt.vue'
 import Loader from '../src/components/Loader/Loader.vue'
 import ProgressRoot from '../src/components/Progress/ProgressRoot.vue'
+import TabRoot from '../src/components/Tab/TabRoot.vue'
 
 function styleAttributeValues(html: string): string[] {
   return [...html.matchAll(/\sstyle=(["'])(.*?)\1/g)].map(match => match[2] ?? '')
@@ -42,6 +44,44 @@ describe('SSR', () => {
     for (const style of styleAttributeValues(html)) {
       expect(style, `unexpected inline style="${style}"`).toSatisfy(isThirdPartyPrimitiveStyle)
     }
+  })
+
+  it('renders stable Accordion IDs and labelled regions before client registration', async () => {
+    const items = [{ id: 'one', title: 'One', content: 'First' }]
+    const closed = await renderToString(h(AccordionRoot, { items }))
+    expect(closed).toContain('aria-expanded="false"')
+    expect(closed).toContain('data-closed')
+    expect(closed).not.toContain('role="region"')
+
+    // Pass the SDK an initial value through attrs to exercise an open panel on the server.
+    const open = await renderToString(h(AccordionRoot, { items, defaultValue: ['one'] }))
+    const container = document.createElement('div')
+    container.innerHTML = open
+    const trigger = container.querySelector('button')!
+    const panel = container.querySelector('[role="region"]')!
+    expect(trigger.id).toBeTruthy()
+    expect(closed).toContain(`id="${trigger.id}"`)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(panel.id).toBeTruthy()
+    expect(panel.getAttribute('aria-labelledby')).toBe(trigger.id)
+    // The SDK adds aria-controls only after the panel registers on the client.
+    expect(open + closed).not.toContain('aria-controls')
+    expect(styleAttributeValues(open + closed)).toEqual([])
+  })
+
+  it('renders Tab selection on the server only when supplied', async () => {
+    const items = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]
+    const empty = await renderToString(h(TabRoot, { items }))
+    expect(empty).toContain('role="tablist"')
+    expect(empty.match(/aria-selected="false"/g)).toHaveLength(2)
+    expect(empty).not.toContain('data-selected')
+
+    const selected = await renderToString(h(TabRoot, { items, defaultValue: 'two' }))
+    const container = document.createElement('div')
+    container.innerHTML = selected
+    expect(container.querySelector('[role="tab"][aria-selected="true"][data-selected]')?.textContent).toBe('Two')
+    expect(container.querySelector('[role="tab"][aria-selected="false"]')?.textContent).toBe('One')
+    expect(styleAttributeValues(empty + selected)).toEqual([])
   })
 
   it('renders Button link semantics before the SDK binds to the DOM', async () => {

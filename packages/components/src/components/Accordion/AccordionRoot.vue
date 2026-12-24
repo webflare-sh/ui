@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { AccordionContent, AccordionHeader, AccordionItem, AccordionRoot as AccordionPrimitive, AccordionTrigger } from 'reka-ui'
+import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger, createAccordionController } from '@ui-sdk/vue/accordion'
 import { accordionStyles } from './styles'
 import { withCss } from '../../internal/css'
 import type { AccordionCss, AccordionItem as AccordionItemData } from './types'
@@ -17,26 +17,55 @@ const props = withDefaults(defineProps<{
   size: 'md',
 })
 
+const controller = createAccordionController()
+const multiple = computed(() => props.type === 'multiple')
 const styles = computed(() => accordionStyles.raw({
   orientation: props.orientation,
   size: props.size,
 }))
+
+// The SDK leaves directional navigation to the app.
+function handleKeydown(event: KeyboardEvent, index: number) {
+  const { key } = event
+  const count = props.items.length
+  let next: number
+  if (key === 'Home') next = 0
+  else if (key === 'End') next = count - 1
+  else if (props.orientation === 'vertical' && (key === 'ArrowUp' || key === 'ArrowDown')) {
+    next = index + (key === 'ArrowDown' ? 1 : -1)
+  }
+  else if (props.orientation === 'horizontal' && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+    const trigger = event.currentTarget as HTMLElement
+    const rtl = trigger.closest<HTMLElement>('[dir]')?.dir === 'rtl' || getComputedStyle(trigger).direction === 'rtl'
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight'
+    next = index + (key === forward ? 1 : -1)
+  }
+  else return
+
+  event.preventDefault()
+  const target = props.items[(next + count) % count]
+  if (target) controller.focus(target.id)
+}
 </script>
 
 <template>
-  <AccordionPrimitive
-    :type="type"
-    :orientation="orientation"
+  <Accordion
+    :controller="controller"
+    :multiple="multiple"
+    :collapsible="multiple"
     :class="withCss(styles.root, props.css?.root)"
   >
     <AccordionItem
-      v-for="item in items"
+      v-for="(item, index) in items"
       :key="item.id"
       :value="item.id"
       :class="withCss(styles.item, props.css?.item)"
     >
       <AccordionHeader>
-        <AccordionTrigger :class="withCss(styles.trigger, props.css?.trigger)">
+        <AccordionTrigger
+          :class="withCss(styles.trigger, props.css?.trigger)"
+          @keydown.self="handleKeydown($event, index)"
+        >
           <slot
             name="icon"
             :item="item"
@@ -59,7 +88,7 @@ const styles = computed(() => accordionStyles.raw({
         </AccordionTrigger>
       </AccordionHeader>
 
-      <AccordionContent :class="withCss(styles.content, props.css?.content)">
+      <AccordionPanel :class="withCss(styles.content, props.css?.content)">
         <slot
           name="content"
           :item="item"
@@ -68,7 +97,7 @@ const styles = computed(() => accordionStyles.raw({
             v-html="item.content"
           />
         </slot>
-      </AccordionContent>
+      </AccordionPanel>
     </AccordionItem>
-  </AccordionPrimitive>
+  </Accordion>
 </template>

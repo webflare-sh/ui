@@ -166,8 +166,8 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
       :items="[{ value: 'one', label: 'One' }]"
     >
       <TabItem
-        value="one"
-        label="One"
+        value="two"
+        label="Two"
       />
     </TabRoot>
   </div>

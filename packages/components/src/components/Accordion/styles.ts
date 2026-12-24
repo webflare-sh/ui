@@ -52,7 +52,6 @@ export const accordionStyles = sva({
     },
     indicator: {},
     content: {
-      display: 'block !important',
       interpolateSize: 'allow-keywords',
       overflow: 'clip',
       lineHeight: '1.75',

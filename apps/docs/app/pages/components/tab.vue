@@ -20,7 +20,7 @@ const sections = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
-      <p>Set the initial value with <code>default-value</code>. Keyboard navigation skips disabled items.</p>
+      <p>Set the initial selection with <code>default-value</code> or <code>v-model</code>. Omit both to start with no tab selected.</p>
       <DocDemo :code="usageCode">
         <TabBasic />
       </DocDemo>
@@ -44,7 +44,7 @@ const sections = {
       <DocApiSection :parts="tab" />
     </template>
     <template #accessibility>
-      <p>Use Left and Right for horizontal triggers or Up and Down for vertical ones. Keep labels short and unique. Sanitize untrusted label HTML or use text in the default slot. When building panels, associate each with its trigger and hide inactive content.</p>
+      <p>Use Left and Right for horizontal triggers or Up and Down for vertical ones. Arrow keys can focus a disabled tab, but it cannot be selected. Keep labels short and unique. Sanitize untrusted label HTML or use text in the default slot. When building panels, associate each with its trigger and hide inactive content.</p>
     </template>
   </DocArticle>
 </template>

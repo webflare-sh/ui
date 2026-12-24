@@ -53,7 +53,7 @@ export const tabStyles = sva({
       _hover: {
         bgColor: 'border.card',
       },
-      _active: {
+      _selected: {
         anchorName: '--active-tab',
         color: 'neutral.inverse',
         _hover: {
