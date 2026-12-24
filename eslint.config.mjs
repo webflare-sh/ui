@@ -25,6 +25,7 @@ export default createConfigForNuxt({
       '**/*.d.ts',
       'packages/components/src/vue/**',
       'packages/nuxt/test/fixtures/**',
+      'test/fixtures/**',
     ],
   })
   .append({

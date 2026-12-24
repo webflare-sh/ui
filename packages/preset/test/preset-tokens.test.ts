@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import presetBase from '@pandacss/preset-base'
-import { preset } from '../../preset/src/index.ts'
-import { colors as baseColors } from '../../preset/src/tokens/colors.ts'
-import { fonts } from '../../preset/src/tokens/typography.ts'
-import { colors, fonts as semanticFonts, opacity, shadows } from '../../preset/src/tokens/semantic-tokens.ts'
+import { preset } from '../src/index.ts'
+import { colors as baseColors } from '../src/tokens/colors.ts'
+import { fonts } from '../src/tokens/typography.ts'
+import { colors, fonts as semanticFonts, opacity, shadows } from '../src/tokens/semantic-tokens.ts'
 import { flattenPreset } from '../../../scripts/tokens.ts'
 
 const removed = (JSON.parse(readFileSync(new URL('./fixtures/tokens/removed-colors.json', import.meta.url), 'utf8')) as {

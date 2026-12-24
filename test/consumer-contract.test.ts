@@ -7,10 +7,10 @@ import ts from 'typescript'
 import { afterAll, beforeAll, inject, describe, it, expect } from 'vitest'
 import { installConsumer } from './installConsumer'
 
-const styleCssPath = fileURLToPath(new URL('../../../dist/style.css', import.meta.url))
-const pandaLibPath = fileURLToPath(new URL('../../../dist/panda/lib.json', import.meta.url))
-const pandaBuildinfoPath = fileURLToPath(new URL('../../../dist/panda/buildinfo.json', import.meta.url))
-const rootDir = fileURLToPath(new URL('../../..', import.meta.url))
+const styleCssPath = fileURLToPath(new URL('../dist/style.css', import.meta.url))
+const pandaLibPath = fileURLToPath(new URL('../dist/panda/lib.json', import.meta.url))
+const pandaBuildinfoPath = fileURLToPath(new URL('../dist/panda/buildinfo.json', import.meta.url))
+const rootDir = fileURLToPath(new URL('..', import.meta.url))
 const rootPackagePath = join(rootDir, 'package.json')
 const fixtures = fileURLToPath(new URL('./fixtures', import.meta.url))
 const consumerFixture = join(fixtures, 'consumer')
@@ -149,7 +149,6 @@ describe('published package contract', () => {
       ['packages/components', 'peerDependencies'],
       ['packages/nuxt', 'peerDependencies'],
       ['apps/docs', 'dependencies'],
-      ['packages/nuxt/playground', 'devDependencies'],
       ['packages/nuxt/test/fixtures/basic', 'dependencies'],
     ] as const) {
       const manifest = JSON.parse(readFileSync(join(rootDir, dir, 'package.json'), 'utf8'))
@@ -160,8 +159,8 @@ describe('published package contract', () => {
           expect(manifest.dependencies?.[peer], dir).toBeUndefined()
         }
       }
-      // The playground and basic fixture are outside Bun's workspaces.
-      if (!dir.startsWith('packages/nuxt/')) expect(lock.workspaces[dir]?.[section], dir).toMatchObject(pair)
+      // The basic fixture is outside Bun's workspaces.
+      if (dir !== 'packages/nuxt/test/fixtures/basic') expect(lock.workspaces[dir]?.[section], dir).toMatchObject(pair)
     }
     for (const peer of Object.keys(pair)) {
       const resolutions = Object.values(lock.packages).map(([id]) => id).filter(id => id.startsWith(`${peer}@`))
@@ -192,21 +191,8 @@ describe('published package contract', () => {
     expect(nuxtPkg.dependencies?.['@webflare/ui-components']).toBeUndefined()
   })
 
-  it('playground dogfoods designSystem: \'@webflare/ui\'', () => {
-    const pandaConfig = readFileSync(
-      join(rootDir, 'packages/nuxt/playground/panda.config.ts'),
-      'utf8',
-    )
+  it('builds the root Panda runtime from the local preset', () => {
     const rootPandaConfig = readFileSync(join(rootDir, 'panda.config.ts'), 'utf8')
-
-    expect(pandaConfig).toContain('designSystem: \'@webflare/ui\'')
-    expect(pandaConfig).not.toContain('presets:')
-    expect(pandaConfig).not.toContain('@webflare/ui/panda.buildinfo.json')
-    expect(pandaConfig).not.toContain('@webflare/ui/design-preset')
-    expect(pandaConfig).not.toContain('require.resolve')
-    expect(pandaConfig).not.toContain('@webflare/design-preset')
-    expect(pandaConfig).not.toContain('node_modules/@webflare/ui/dist/panda.buildinfo.json')
-
     expect(rootPandaConfig).toContain('outdir: \'dist/styled-system\'')
     expect(rootPandaConfig).toContain('./packages/preset/src/index.ts')
     expect(rootPandaConfig).not.toContain('designSystem:')
@@ -219,6 +205,8 @@ describe('published package contract', () => {
     expect(read('nuxt.config.ts')).toContain('\'@webflare/ui/nuxt\'')
     const panda = read('panda.config.ts')
     expect(panda).toContain('designSystem: \'@webflare/ui\'')
+    expect(panda).not.toContain('@webflare/design-preset')
+    expect(panda).not.toContain('require.resolve')
     expect(panda).toContain('osDark: \'.dark &, .dark&\'')
     expect(panda).not.toMatch(/presets:|buildinfo|@webflare\/ui\//)
   })

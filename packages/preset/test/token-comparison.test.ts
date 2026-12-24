@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { preset } from '../../preset/src/index.ts'
+import { preset } from '../src/index.ts'
 import { flattenPreset, normalizeValue, type FlatTokens } from '../../../scripts/tokens.ts'
 
 const fixture = <T>(name: string) => JSON.parse(readFileSync(new URL(`./fixtures/tokens/${name}`, import.meta.url), 'utf8')) as T

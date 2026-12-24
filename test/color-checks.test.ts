@@ -2,11 +2,11 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { preset } from '../../preset/src/index.ts'
-import type { ContrastResult } from '../../../scripts/colors/contrast.ts'
-import { checkContrast, contrastPairs, contrastRatio, parseColor } from '../../../scripts/colors/contrast.ts'
-import { CHECKED_SOURCES, checkCss, generateCss } from '../../../scripts/colors/css-check.ts'
-import { flattenPreset } from '../../../scripts/tokens.ts'
+import { preset } from '../packages/preset/src/index.ts'
+import type { ContrastResult } from '../scripts/colors/contrast.ts'
+import { checkContrast, contrastPairs, contrastRatio, parseColor } from '../scripts/colors/contrast.ts'
+import { CHECKED_SOURCES, checkCss, generateCss } from '../scripts/colors/css-check.ts'
+import { flattenPreset } from '../scripts/tokens.ts'
 
 describe('generated CSS check', () => {
   it('passes on the generated CSS', () => {
@@ -69,12 +69,10 @@ describe('generated CSS check', () => {
     ])
   })
 
-  it('reads the docs app, playground and components', () => {
+  it('reads the docs app and components', () => {
     expect(CHECKED_SOURCES).toEqual(expect.arrayContaining([
       'apps/docs/app/**/*.{js,ts,vue}',
       'packages/components/src/**/*.{js,ts,vue}',
-      'packages/nuxt/playground/app.vue',
-      'packages/nuxt/playground/{components,pages}/**/*.{js,ts,vue}',
     ]))
   })
 
@@ -82,7 +80,6 @@ describe('generated CSS check', () => {
     const dir = mkdtempSync(join(tmpdir(), 'webflare-ui-stale-page-'))
     try {
       const page = join(dir, 'stale.vue')
-      // `lucid.300` is the removed token a playground page used on master.
       writeFileSync(page, `<script setup lang="ts">
 import { css } from 'styled-system/css'
 </script>

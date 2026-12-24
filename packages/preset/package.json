@@ -28,6 +28,7 @@
     "README.md"
   ],
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
     "build": "bun run typecheck && tsup src/index.ts --format esm --dts --clean",
     "watch": "tsup src/index.ts --format esm --dts --watch"
