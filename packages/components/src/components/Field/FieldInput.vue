@@ -32,6 +32,7 @@ const model = defineModel<string | null>()
   >
     <FieldLabel
       v-if="label"
+      :disabled="disabled"
       :label="label"
       :required="required"
       size="sm"

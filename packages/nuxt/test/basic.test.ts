@@ -26,6 +26,13 @@ describe('ssr', async () => {
     expect(html).not.toContain('<wf-card-root')
   })
 
+  it('renders the selected label and form value of WfFieldSelect before hydration', async () => {
+    const html = await $fetch('/')
+    expect(html).toMatch(/<label [^>]*for="topic"[^>]*>Topic/)
+    expect(html).toMatch(/<span [^>]*data-slot="select-value"[^>]*>Support<\/span>/)
+    expect(html).toMatch(/<textarea [^>]*name="topic"[^>]*>help<\/textarea>/)
+  })
+
   it('does not inject compiled Panda CSS from the library', async () => {
     const html = await $fetch('/')
     expect(html).not.toContain('@layer reset')

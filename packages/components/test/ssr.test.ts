@@ -8,6 +8,7 @@ import CardBody from '../src/components/Card/CardBody.vue'
 import CardHeader from '../src/components/Card/CardHeader.vue'
 import CardRoot from '../src/components/Card/CardRoot.vue'
 import FieldInput from '../src/components/Field/FieldInput.vue'
+import FieldSelect from '../src/components/Field/FieldSelect.vue'
 import FormPrompt from '../src/components/Form/FormPrompt.vue'
 import Loader from '../src/components/Loader/Loader.vue'
 import ProgressRoot from '../src/components/Progress/ProgressRoot.vue'
@@ -17,16 +18,13 @@ function styleAttributeValues(html: string): string[] {
   return [...html.matchAll(/\sstyle=(["'])(.*?)\1/g)].map(match => match[2] ?? '')
 }
 
-function isThirdPartyPrimitiveStyle(style: string): boolean {
-  const normalized = style.replace(/\s+/g, '')
-  return (
-    style.includes('--reka-')
-    || style.includes('clip:rect(0, 0, 0, 0)')
-    || style.includes('clip-path:inset(50%)')
-    || normalized === 'outline:none;'
-    || normalized === 'pointer-events:none;'
-  )
-}
+const hiddenControl = [
+  'input[type="checkbox"][data-slot="checkbox-input"]',
+  'input[type="checkbox"][data-slot="switch-input"]',
+  'input[type="radio"][data-slot="radio-input"]',
+  'textarea[data-slot="select-form-input"]',
+].join(', ')
+const hiddenStyle = 'position:absolute;inset:0;width:1px;height:1px;margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none;'
 
 describe('SSR', () => {
   it('renders public components without library-owned inline styles', async () => {
@@ -41,9 +39,50 @@ describe('SSR', () => {
     expect(html).not.toContain('--loader-size')
     expect(html).not.toContain('--progress-value')
 
-    for (const style of styleAttributeValues(html)) {
-      expect(style, `unexpected inline style="${style}"`).toSatisfy(isThirdPartyPrimitiveStyle)
+    const container = document.createElement('div')
+    container.innerHTML = html
+    for (const element of container.querySelectorAll('[style]')) {
+      expect(element.matches(hiddenControl), element.outerHTML).toBe(true)
+      expect(element.getAttribute('aria-hidden')).toBe('true')
+      expect(element.getAttribute('tabindex')).toBe('-1')
+      expect(element.getAttribute('style')).toBe(hiddenStyle)
     }
+  })
+
+  it('links Field labels and descriptions before hydration and renders native form state', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(createSSRApp(SsrAll))
+
+    for (const label of container.querySelectorAll('label[for]')) {
+      expect(container.querySelector(`#${label.htmlFor}`), label.outerHTML).toBeTruthy()
+    }
+    const input = container.querySelector('input[name="email"]')!
+    expect(input.id).toMatch(/^field-/)
+    expect(container.querySelector(`label[for="${input.id}"]`)?.textContent?.trim()).toBe('Email')
+
+    for (const id of ['ssr-topic', 'ssr-choice']) {
+      const label = container.querySelector(`label[for="${id}"]`)!
+      expect(label.id).toBeTruthy()
+      expect(container.querySelector(`#${id}`)?.getAttribute('aria-labelledby')).toBe(label.id)
+    }
+    const trigger = container.querySelector('#ssr-topic[role="combobox"]')!
+    expect(trigger.textContent).toBe('A')
+    expect(trigger.getAttribute('aria-invalid')).toBe('true')
+    expect(trigger.getAttribute('aria-describedby')).toBe('ssr-topic-error ssr-topic-message')
+    expect(container.querySelector('#ssr-topic-error[role="alert"]')?.textContent).toBe('Try again')
+    expect(container.querySelector('#ssr-topic-message')?.textContent).toBe('Choose a topic')
+    expect(container.querySelector('textarea[name="topic"]')?.textContent).toBe('a')
+    expect(container.querySelector('#ssr-choice[role="radiogroup"]')).toBeTruthy()
+    for (const name of ['terms', 'alerts']) {
+      expect(container.querySelector(`input[name="${name}"][type="checkbox"][disabled]`)).toBeTruthy()
+    }
+  })
+
+  it('references the displayed Select value when there is no separate label', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(h(FieldSelect, { placeholder: 'Choose a topic' }))
+    const id = container.querySelector('[role="combobox"]')?.getAttribute('aria-labelledby')
+    expect(container.querySelector(`#${id}`)?.textContent).toBe('Choose a topic')
   })
 
   it('renders stable Accordion IDs and labelled regions before client registration', async () => {

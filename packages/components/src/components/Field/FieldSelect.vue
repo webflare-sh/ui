@@ -3,6 +3,7 @@
  * @component FieldSelect
  * @description Select with label, helper text, and error.
  */
+import { useId } from 'vue'
 import FieldBase from './FieldBase.vue'
 import FieldLabel from './FieldLabel.vue'
 import FieldFooter from './FieldFooter.vue'
@@ -19,6 +20,7 @@ const props = withDefaults(defineProps<FieldSharedProps & {
 })
 
 const model = defineModel<string | null>()
+const labelId = useId()
 </script>
 
 <template>
@@ -29,6 +31,8 @@ const model = defineModel<string | null>()
   >
     <FieldLabel
       v-if="label"
+      :id="labelId"
+      :disabled="disabled"
       :label="label"
       :required="required"
       size="sm"
@@ -36,6 +40,7 @@ const model = defineModel<string | null>()
 
     <ControlSelect
       v-model="model"
+      :labelled-by="label ? labelId : undefined"
       :placeholder="placeholder"
       :options="options"
       :name="name"

@@ -34,7 +34,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #track>
-      <p>Set the checked background for both color modes and keep the thumb visible.</p>
+      <p>Use <code>&amp;[data-checked]</code> on the track or the thumb. Set the checked background for both color modes and keep the thumb visible.</p>
       <DocDemo :code="trackCode">
         <SwitchCustom />
       </DocDemo>
@@ -52,7 +52,7 @@ const sections = {
       <DocApiSection :parts="switchRoot" />
     </template>
     <template #accessibility>
-      <p>Give the switch a stable label that describes the setting in either state. Tab moves focus to the control and Space toggles it. The checked state is exposed to assistive technology.</p>
+      <p>Give the switch a stable label that describes the setting in either state. Tab moves focus to the control and Space toggles it. Enter used to toggle the switch in Reka UI. It now submits the surrounding form without changing the switch.</p>
     </template>
   </DocArticle>
 </template>

@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import FormPrompt from '../src/components/Form/FormPrompt.vue'
+import { useFormData } from '../src/composables/form'
+
+enableAutoUnmount(afterEach)
+
+const props = { action: '/send', name: 'contact', id: 'prompt', ariaLabel: 'Contact us', placeholder: 'Type here' }
+
+describe('FormPrompt', () => {
+  it('submits the native form with an uncontrolled message and resets it', async () => {
+    const wrapper = mount(FormPrompt, {
+      attachTo: document.body,
+      props,
+      slots: {
+        alert: '<p>Draft</p>',
+        parameter: '<input type="hidden" name="topic" value="help">',
+        footer: '<button type="submit">Send</button>',
+      },
+    })
+    expect(wrapper.get('p').text()).toBe('Draft')
+    const form = wrapper.get('form')
+    expect(form.attributes()).toMatchObject({
+      'id': 'prompt', 'name': 'contact', 'action': '/send', 'method': 'post', 'aria-label': 'Contact us',
+    })
+    const textarea = form.get('textarea')
+    expect(textarea.attributes()).toMatchObject({ name: 'message', placeholder: 'Type here' })
+    await textarea.setValue('Hello')
+    await textarea.trigger('keydown', { key: 'Enter', ctrlKey: true })
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    await wrapper.setProps({ placeholder: 'New hint' })
+    await form.get('button').trigger('click')
+    expect(wrapper.emitted('submit')).toEqual([[form.element]])
+    expect(useFormData(form.element).getJson()).toEqual({ message: 'Hello', topic: 'help' })
+    form.element.reset()
+    expect(textarea.element.value).toBe('')
+  })
+
+  it('honors native validation in the replacement textarea slot', async () => {
+    const wrapper = mount(FormPrompt, {
+      attachTo: document.body,
+      props: { ...props, method: 'get' },
+      slots: { textarea: '<textarea name="custom" required />', footer: '<button type="submit">Send</button>' },
+    })
+    const form = wrapper.get('form')
+    expect(form.attributes('method')).toBe('get')
+    await form.get('button').trigger('click')
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    await form.get('textarea').setValue('Valid')
+    await form.get('button').trigger('click')
+    expect(wrapper.emitted('submit')).toEqual([[form.element]])
+    expect(useFormData(form.element).getJson()).toEqual({ custom: 'Valid' })
+  })
+})

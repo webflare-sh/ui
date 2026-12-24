@@ -3,6 +3,7 @@
  * @component FieldRadioGroup
  * @description Radio group with label, helper text, and error.
  */
+import { useId } from 'vue'
 import FieldBase from './FieldBase.vue'
 import FieldLabel from './FieldLabel.vue'
 import FieldFooter from './FieldFooter.vue'
@@ -18,6 +19,7 @@ const props = withDefaults(defineProps<FieldSharedProps & {
 })
 
 const model = defineModel<string | null>()
+const labelId = useId()
 </script>
 
 <template>
@@ -28,6 +30,8 @@ const model = defineModel<string | null>()
   >
     <FieldLabel
       v-if="label"
+      :id="labelId"
+      :disabled="disabled"
       :label="label"
       :required="required"
       size="sm"
@@ -35,6 +39,7 @@ const model = defineModel<string | null>()
 
     <ControlRadioGroup
       v-model="model"
+      :aria-labelledby="label ? labelId : undefined"
       :options="options"
       :name="name"
       :disabled="disabled"

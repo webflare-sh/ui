@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Textarea } from '@ui-sdk/vue/textarea'
 import { formPromptStyles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
@@ -56,7 +57,7 @@ const handleSubmit = (event: Event) => {
     >
       <slot name="parameter" />
       <slot name="textarea">
-        <textarea
+        <Textarea
           name="message"
           :class="withCss(styles.textarea, props.css?.textarea)"
           :placeholder="placeholder"

@@ -3,6 +3,7 @@
  * @component ControlTextarea
  * @description Textarea. Reads id, ARIA links, and validity from Field.Base.
  */
+import { Textarea } from '@ui-sdk/vue/textarea'
 import { controlStyles } from './controlStyles'
 import { useFieldControl } from './useFieldControl'
 import type { ControlSize, ControlValid } from './types'
@@ -26,14 +27,10 @@ const props = withDefaults(defineProps<{
 const model = defineModel<string | null>()
 
 const { id, describedBy, valid, invalid } = useFieldControl(props)
-
-const handleInput = (event: Event) => {
-  model.value = (event.target as HTMLTextAreaElement).value
-}
 </script>
 
 <template>
-  <textarea
+  <Textarea
     :id="id"
     :name="name || undefined"
     :class="[controlStyles({ element: 'textarea', size, valid }), props.class]"
@@ -44,6 +41,6 @@ const handleInput = (event: Event) => {
     :rows="rows"
     :aria-invalid="invalid"
     :aria-describedby="describedBy"
-    @input="handleInput"
+    @update:value="model = $event"
   />
 </template>

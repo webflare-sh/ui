@@ -3,7 +3,8 @@ name: ui-sdk-migration
 description: >-
   Update a Vue or Nuxt consumer of @webflare/ui for the UI SDK migration
   targeting 0.3.0. Use for SDK peer conflicts, global CSS layer setup, async
-  Button actions, and Accordion and Tab selectors and keyboard navigation.
+  Button actions, Accordion and Tab navigation, Field and Switch selectors,
+  Select placement, keyboard behavior and form submission.
 ---
 
 # Migrate a Webflare UI app to UI SDK
@@ -12,7 +13,7 @@ These steps apply to the upcoming 0.3.0 release. The published 0.2.0 release pre
 
 ## Required peers
 
-Keep Vue, Panda CSS and Reka UI. Accordion, Button and Tab use UI SDK. Other controls still use Reka. Pin both SDK packages to the same tested beta.
+Keep Vue, Panda CSS and Reka UI. Accordion, Button, Field controls and labels, the default FormPrompt textarea, Switch and Tab use UI SDK. Dialog, Flyout and Progress still use Reka. Pin both SDK packages to the same tested beta.
 
 ```bash
 bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
@@ -50,6 +51,36 @@ Replace `[data-state="active"]` with `[data-selected]`. In Panda overrides for t
 
 Keep the existing `v-model`, `default-value` and `change` bindings. Omitting both initial values still starts with no selection.
 
+## Field and Switch
+
+Keep the existing Field components, models and feedback. Webflare still supplies the Field context and validation. Give Select and RadioGroup a visible `label` so their accessible names are present during SSR. Native attributes such as `maxlength` reach the input or textarea.
+
+For checkbox, radio and switch styles, replace `[data-state="checked"]` and `[data-state="unchecked"]` with `[data-checked]` and `[data-unchecked]`. Use `'&[data-checked]'` in Panda overrides for both the switch track and the thumb. Replace the old thumb selector `'[data-state="checked"] &'` because the thumb now carries its own state.
+
+Space toggles a switch. Enter used to toggle it in Reka UI. Enter now requests form submission without changing the switch. Checkbox and radio controls also support Enter to submit. Check submit handlers and native validation before deploying.
+
+## Select
+
+Use a nonempty string for each option value. Both `null` and `''` show the placeholder. The selected label renders before the menu opens, including during SSR.
+
+Target `[data-open]` or `[data-closed]` on the trigger and content, `[data-selected]` on chosen options and `[data-highlighted]` on the active option. The listbox scrolls on the content itself. Remove selectors that assume a Reka portal, popper wrapper or viewport. The SDK uses the browser top layer in place, with a body portal fallback where the top layer is unavailable. The modal popup locks scrolling and makes the rest of the page inert. It opens at bottom/start with a 4px offset when space permits. Arrow keys stop at the ends.
+
+Replace Reka variables on the positioned content. Read `--available-height` there because it may not inherit.
+
+| Old variable | New variable |
+| --- | --- |
+| `--reka-select-trigger-width` | `--anchor-width` |
+| `--reka-select-trigger-height` | `--anchor-height` |
+| `--reka-select-content-available-height` | `--available-height` |
+| `--reka-select-content-available-width` | `--available-width` |
+| `--reka-select-content-transform-origin` | `--transform-origin` |
+
+## Form submission
+
+Use `FormData` or `useFormData()` and read by name. Checkbox and Switch render a button and a visually hidden native checkbox. Each radio has a hidden native radio. Select replaces the hidden native select with a visually hidden textarea. These SDK elements have inline hiding styles and may exist even without a name. Target the visible controls by role and label in tests.
+
+Checked checkboxes and switches submit `on`. Unchecked ones submit nothing. Select submits the selected string or an empty string for the placeholder. Disabled fields are omitted, including the hidden full value of FieldUrl, which previously submitted even when disabled. To reset controlled choices, set their models explicitly. FormPrompt keeps its native form and its uncontrolled textarea named `message`. Enter inserts a newline.
+
 ## Planned changes
 
 These areas still use Reka. Wait for the corresponding component migration before changing an app.
@@ -62,10 +93,6 @@ Review custom triggers for new binding requirements and check whether title and 
 
 Inventory overrides that depend on Reka state attributes, positioning variables or portal locations. Check popup placement and form nesting after each overlay migrates.
 
-### Keyboard behavior and form markup
-
-Review keyboard navigation in Switch and choice controls. Test form serialization and check any selectors that query hidden native inputs.
-
 ## Verify
 
 - Check the installed peer versions and the global CSS import order.
@@ -73,4 +100,5 @@ Review keyboard navigation in Switch and choice controls. Test form serializatio
 - Press an async Button twice, confirm one action runs, then retry after settlement.
 - Check Accordion focus, panel animations and custom selectors in both orientations.
 - Arrow through a disabled tab and confirm the selected tab stays highlighted until another enabled tab receives focus.
+- Check the switch thumb in both color modes, Select positioning and keyboard focus, and the submitted values of named, unnamed and disabled fields.
 - Run the app's typecheck, production build and SSR tests. Exercise any CommonJS imports on the deployment Node version because UI SDK ships ES modules.

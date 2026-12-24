@@ -9,6 +9,8 @@ import FieldFooter from './FieldFooter.vue'
 import ControlTextarea from '../../internal/controls/ControlTextarea.vue'
 import type { FieldSharedProps } from './types'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<FieldSharedProps & {
   placeholder?: string | null
   rows?: number
@@ -28,6 +30,7 @@ const model = defineModel<string | null>()
   >
     <FieldLabel
       v-if="label"
+      :disabled="disabled"
       :label="label"
       :required="required"
       size="sm"
@@ -35,6 +38,7 @@ const model = defineModel<string | null>()
 
     <ControlTextarea
       v-model="model"
+      v-bind="$attrs"
       :placeholder="placeholder"
       :rows="rows"
       :name="name"

@@ -35,7 +35,7 @@ export const checkboxStyles = sva({
       },
       'borderRadius': 'sm',
       'color': 'neutral',
-      '&[data-state="checked"]': {
+      '&[data-checked]': {
         backgroundColor: 'primary',
         borderColor: 'primary',
         color: 'grey.800',
@@ -132,7 +132,7 @@ export const radioGroupStyles = sva({
       '_invalid': {
         borderColor: 'danger.subtle',
       },
-      '&[data-state="checked"]': {
+      '&[data-checked]': {
         borderColor: 'primary',
       },
       'borderRadius': 'full',
