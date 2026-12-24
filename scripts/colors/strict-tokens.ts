@@ -8,6 +8,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { ensureVueEntryModules } from '../../packages/components/write-vue-entry-modules.ts'
 import { rootDir } from './css-check'
 
 export interface StrictTokensFinding {
@@ -30,8 +31,7 @@ export function runStrictTokens(): StrictTokensFinding[] {
   const componentsDir = join(rootDir, 'packages/components')
   const codegen = run(join(rootDir, 'node_modules/.bin/panda'), ['codegen', '--config', 'panda.strict-tokens.config.ts', '--clean', '--log-level', 'error'], componentsDir)
   if (codegen.status !== 0) throw new Error(`strictTokens codegen failed:\n${codegen.stderr}`)
-  const entries = run('bun', ['write-vue-entry-modules.ts'], componentsDir)
-  if (entries.status !== 0) throw new Error(`Vue entry generation failed:\n${entries.stderr}`)
+  ensureVueEntryModules()
   const tsc = run(join(rootDir, 'node_modules/.bin/vue-tsc'), ['-p', 'tsconfig.strict-tokens.json', '--noEmit'], componentsDir)
 
   const findings: StrictTokensFinding[] = []

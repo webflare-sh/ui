@@ -32,21 +32,27 @@ packages/
 ## Build Commands
 
 ```bash
-bun run build              # Clean root dist, link @webflare/ui, build preset/components/nuxt, assemble dist, panda lib
-bun run build:preset        # Panda CSS preset
-bun run build:components    # Vue components + root dist exports
-bun run build:nuxt          # Nuxt module (prepack only; does not build playground)
-bun run panda:lib           # panda codegen + panda lib (manifest under dist/panda/, syncs generated exports)
-bun run link:package        # Symlink the root package to node_modules/@webflare/ui (dev only)
-bun run watch:preset        # Preset watch mode
-bun run dev:components      # Components dev server
-bun run dev:nuxt            # Link @webflare/ui, panda lib, then Nuxt module playground
-bun run dev:nuxt:prepare    # Link @webflare/ui, panda lib, then stub/prepare the Nuxt module + playground
-bun run dev:nuxt:build      # Link @webflare/ui, then build the Nuxt playground (dev check, not publish)
-bun run typecheck           # tsc on the preset, vue-tsc on the components
-bun run clean               # Clean all dist folders
-bun run changelog           # Add the CHANGELOG entry for the package.json version (from the previous X.Y.Z tag)
+bun run build              # Clean, link, build all three workspaces, assemble once, then run panda:lib
+bun run build:preset       # Typecheck and build only the preset
+bun run build:components   # Generate entries and Panda code, build Vue ESM and check declarations
+bun run build:nuxt         # Prepare and build only the module (run link:package first for version lookup)
+bun run panda:lib          # Generate the Panda runtime and manifest in an assembled dist, sync exports
+bun run link:package       # Symlink the root package at node_modules/@webflare/ui
+bun run watch:preset       # Watch and rebuild the workspace preset
+bun run dev:components     # Generate local Panda code and Vue entries, then serve the library with Vite
+bun run dev:nuxt           # Build the package, prepare the playground, then start Nuxt
+bun run dev:nuxt:prepare   # Build the package and generate playground Nuxt types and Panda code
+bun run dev:nuxt:build     # Run dev:nuxt:prepare and build the playground
+bun run dev:docs           # Start docs after bun run build
+bun run typecheck          # Check preset and components without building dist
+bun run typecheck:scripts  # Check root TypeScript scripts
+bun run clean              # Remove root and workspace dist directories
+bun run changelog          # Add the CHANGELOG entry for the package.json version (from the previous X.Y.Z tag)
 ```
+
+Only `bun run build` assembles root `dist/`. Repeat it after workspace-only builds to refresh package consumers. Nuxt module preparation loads the module before assembly, so warnings about missing icons, entries and the Panda manifest are expected during prepack. The playground loads the module source directly and uses the built package for components and styles.
+
+The Cursor bootstrap in `.cursor/install.sh` runs the frozen install and `dev:nuxt:prepare`. To start the prepared playground without rebuilding, run `cd packages/nuxt/playground && bun run dev`.
 
 ## Lint Commands
 
@@ -61,13 +67,14 @@ bun run --filter='@webflare/ui-nuxt' lint   # Lint specific package
 `@webflare/ui-components` has Vitest unit/SSR tests. `@webflare/ui-nuxt` has Vitest tests with `@nuxt/test-utils` (needs a prior `bun run build` for dist + `panda lib` artifacts).
 
 ```bash
-bun run test                              # Link @webflare/ui, then run all tests
+bun run test                              # After build, run component and Nuxt tests including strict consumer declarations
 bun run --filter='@webflare/ui-components' test   # Component unit + SSR tests
-bun run --filter='@webflare/ui-nuxt' test    # Nuxt package tests (needs `bun run link:package`)
+bun run --filter='@webflare/ui-nuxt' test    # Nuxt package tests after build
 bun run --filter='@webflare/ui-nuxt' test:watch   # Watch mode
 bun run --filter='@webflare/ui-nuxt' test -- basic.test.ts   # Single file
 bun run --filter='@webflare/ui-nuxt' test -t "test name"    # By name
-bun run --filter='@webflare/ui-nuxt' test:types             # Type checking
+bun run --filter='@webflare/ui-nuxt' typecheck   # Check module and tests after build
+bun run --filter='@webflare/ui-nuxt' test:types  # Check module, tests and playground after dev:nuxt:prepare
 ```
 
 `bun run check:colors` runs the color checks (CI runs it after the tests):
