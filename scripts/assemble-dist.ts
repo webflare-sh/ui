@@ -1,4 +1,4 @@
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, globSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -50,7 +50,20 @@ function removeMatching(dir: string, shouldRemove: (name: string, absolutePath: 
   }
 }
 
-copyDirContents(join(rootDir, 'packages/components/dist'), distDir)
+const componentsDir = join(rootDir, 'packages/components/dist')
+copyDirContents(componentsDir, distDir)
+
+// Inferred recipe types point back to the component workspace's Panda output.
+// Vite maps runtime imports only, so map the declaration imports here as well.
+for (const file of globSync('**/*.d.ts', { cwd: componentsDir })) {
+  const path = join(distDir, file)
+  const source = readFileSync(path, 'utf8')
+  const published = source.replace(/import\((['"])(?:\.\.\/)+styled-system\/types\1\)/g, 'import("@webflare/ui/types")')
+  if (published !== source) {
+    writeFileSync(path, published)
+  }
+}
+
 copyDirContents(join(rootDir, 'packages/preset/dist'), join(distDir, 'preset'))
 
 const nuxtDist = join(rootDir, 'packages/nuxt/dist')

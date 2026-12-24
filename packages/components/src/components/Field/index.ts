@@ -29,7 +29,20 @@ export {
 export type { FieldOption, UrlCss } from '../../internal/controls/types'
 export type { FieldSharedProps } from './types'
 
-export default {
+const Field: {
+  Input: typeof FieldInput
+  Textarea: typeof FieldTextarea
+  Select: typeof FieldSelect
+  Checkbox: typeof FieldCheckbox
+  RadioGroup: typeof FieldRadioGroup
+  Switch: typeof FieldSwitch
+  Url: typeof FieldUrl
+  Base: typeof FieldBase
+  Label: typeof FieldLabel
+  Error: typeof FieldError
+  Message: typeof FieldMessage
+  Required: typeof FieldRequired
+} = {
   Input: FieldInput,
   Textarea: FieldTextarea,
   Select: FieldSelect,
@@ -43,3 +56,5 @@ export default {
   Message: FieldMessage,
   Required: FieldRequired,
 }
+
+export default Field

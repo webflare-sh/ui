@@ -5,7 +5,12 @@ export { FlyoutRoot, FlyoutDropdown }
 
 export type { FlyoutRootCss, FlyoutDropdownCss } from './types'
 
-export default {
+const Flyout: {
+  Root: typeof FlyoutRoot
+  Dropdown: typeof FlyoutDropdown
+} = {
   Root: FlyoutRoot,
   Dropdown: FlyoutDropdown,
 }
+
+export default Flyout

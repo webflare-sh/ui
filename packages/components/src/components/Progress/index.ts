@@ -8,6 +8,10 @@ export type {
   ProgressSize,
 } from './types'
 
-export default {
+const Progress: {
+  Root: typeof ProgressRoot
+} = {
   Root: ProgressRoot,
 }
+
+export default Progress

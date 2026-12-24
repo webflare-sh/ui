@@ -87,14 +87,7 @@ bun run --filter='@webflare/ui-nuxt' test:types             # Type checking
 - `moduleResolution: bundler` - Modern import behavior
 - `noUnusedLocals: true`, `noUnusedParameters: true`
 
-**Path Aliases:**
-```json
-{
-  "@webflare/ui/*": "./packages/*/src/index.ts",
-  "@webflare/design-preset": "./packages/preset/src/index.ts",
-  "@webflare/ui-components": "./packages/components/src/index.ts"
-}
-```
+Use relative imports for workspace source access. Keep the root configuration free of source aliases so consumer checks resolve the built package exports. Only the component configurations map `@webflare/ui/types` and `styled-system/*` to their respective local Panda output.
 
 ### Import Conventions
 
@@ -181,7 +174,8 @@ const styles = computed(() => badgeStyles.raw({ size: props.size }))
 import BadgeRoot from './BadgeRoot.vue'
 export { BadgeRoot }
 export type { BadgeCss } from './BadgeRoot.vue'
-export default { Root: BadgeRoot }
+const Badge: { Root: typeof BadgeRoot } = { Root: BadgeRoot }
+export default Badge
 ```
 
 Register the entry in `vue-entries.ts` (`vueLibEntries`; `nuxtComponents` is derived) and the named export in `vue-components.ts`. `Button` / `Loader` export the SFC by those names and do not use a `{ Root }` namespace.

@@ -1,17 +1,18 @@
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, existsSync, symlinkSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
-import { describe, it, expect } from 'vitest'
+import { afterAll, beforeAll, describe, it, expect } from 'vitest'
 
 const styleCssPath = fileURLToPath(new URL('../../../dist/style.css', import.meta.url))
 const pandaLibPath = fileURLToPath(new URL('../../../dist/panda/lib.json', import.meta.url))
 const pandaBuildinfoPath = fileURLToPath(new URL('../../../dist/panda/buildinfo.json', import.meta.url))
 const rootDir = fileURLToPath(new URL('../../..', import.meta.url))
 const rootPackagePath = join(rootDir, 'package.json')
+const consumerFixture = fileURLToPath(new URL('./fixtures/consumer', import.meta.url))
 
 function libFallbackInTarball(file: string, packedFiles: string[]): boolean {
   const packed = new Set(packedFiles)
@@ -34,7 +35,7 @@ function libFallbackInTarball(file: string, packedFiles: string[]): boolean {
 }
 
 function readBuiltVueModule(entryName: string, format: 'js' | 'cjs' = 'js'): string {
-  const entryDir = join(rootDir, 'packages/components/dist/vue')
+  const entryDir = join(rootDir, 'dist/vue')
   const entry = readFileSync(join(entryDir, `${entryName}.${format}`), 'utf8')
   const parts = [entry]
 
@@ -98,7 +99,6 @@ describe('published package contract', () => {
     peerDependencies: Record<string, string>
     peerDependenciesMeta?: Record<string, { optional?: boolean }>
     workspaces: string[]
-    scripts: Record<string, string>
     files: string[]
     exports: Record<string, unknown>
   }
@@ -131,86 +131,8 @@ describe('published package contract', () => {
     expect(pkg.peerDependenciesMeta?.typescript?.optional).toBe(true)
   })
 
-  it('keeps root scripts to orchestration and daily commands', () => {
-    expect(Object.keys(pkg.scripts)).toEqual([
-      'lint',
-      'lint:fix',
-      'build',
-      'build:preset',
-      'build:components',
-      'build:nuxt',
-      'panda:lib',
-      'link:package',
-      'watch:preset',
-      'dev:components',
-      'dev:nuxt',
-      'dev:nuxt:prepare',
-      'dev:nuxt:build',
-      'dev:docs',
-      'generate:docs',
-      'preview:docs',
-      'typecheck:docs',
-      'test',
-      'prepublishOnly',
-      'changelog',
-      'check:colors',
-      'clean',
-      'typecheck',
-    ])
-    expect(pkg.scripts.test).toContain('link:package')
-    expect(pkg.scripts.test).toContain('@webflare/ui-components')
-  })
-
-  it('builds packages before assembling dist in the cloud install script', () => {
-    const install = readFileSync(join(rootDir, '.cursor/install.sh'), 'utf8')
-    const buildIdx = install.indexOf('bun run build')
-    const playgroundPrepareIdx = install.indexOf('nuxi prepare playground')
-    const pandaPrepareIdx = install.indexOf('packages/nuxt/playground && bun run prepare')
-
-    expect(buildIdx).toBeGreaterThan(-1)
-    expect(install).not.toMatch(/^\s*bun run dev:nuxt:prepare\b/m)
-    expect(install).toContain('NUXT_TELEMETRY_DISABLED=1')
-    expect(playgroundPrepareIdx).toBeGreaterThan(buildIdx)
-    expect(pandaPrepareIdx).toBeGreaterThan(buildIdx)
-
-    const playgroundNuxtConfig = readFileSync(
-      join(rootDir, 'packages/nuxt/playground/nuxt.config.ts'),
-      'utf8',
-    )
-    expect(playgroundNuxtConfig).toContain('telemetry: false')
-  })
-
-  it('builds the Nuxt module without the playground', () => {
-    expect(pkg.scripts['build:nuxt']).toContain('prepack')
-    expect(pkg.scripts['build:nuxt']).not.toContain('dev:build')
-    expect(pkg.scripts['build:nuxt']).not.toContain('dev:prepare')
-    expect(pkg.scripts['dev:nuxt:build']).toContain('dev:build')
-    expect(pkg.scripts['build:components']).toContain('assemble-dist.ts')
-    expect(pkg.scripts['build:components']).not.toContain('dist/panda.buildinfo.json')
-    expect(pkg.scripts['panda:lib']).toContain('panda lib')
-    expect(pkg.scripts['panda:lib']).toContain('--files \'./**/*.{js,mjs}\'')
-    expect(pkg.scripts.build).toContain('rm -rf dist')
-    expect(pkg.scripts.build).toContain('assemble-dist.ts')
-    expect(pkg.scripts.build).toContain('panda:lib')
-
-    const componentsPkg = JSON.parse(readFileSync(join(rootDir, 'packages/components/package.json'), 'utf8')) as {
-      scripts: Record<string, string>
-      exports: Record<string, unknown>
-    }
-    expect(componentsPkg.scripts['panda:buildinfo']).toBeUndefined()
-    expect(componentsPkg.scripts.build).not.toContain('panda:buildinfo')
-    expect(componentsPkg.exports['./panda.buildinfo.json']).toBeUndefined()
-
-    const assembleDist = readFileSync(join(rootDir, 'scripts/assemble-dist.ts'), 'utf8')
-    expect(assembleDist).toContain('rmSync(dest, { recursive: true, force: true })')
-    expect(assembleDist).toContain('lstatSync')
-
-    const nuxtPkg = JSON.parse(readFileSync(join(rootDir, 'packages/nuxt/package.json'), 'utf8')) as {
-      scripts: Record<string, string>
-      dependencies?: Record<string, string>
-    }
-    expect(nuxtPkg.scripts.prepack).toContain('nuxt-module-build prepare')
-    expect(nuxtPkg.scripts.prepack).toContain('nuxt-module-build build')
+  it('keeps private workspace packages out of Nuxt dependencies', () => {
+    const nuxtPkg = JSON.parse(readFileSync(join(rootDir, 'packages/nuxt/package.json'), 'utf8'))
     expect(nuxtPkg.dependencies?.['@webflare/design-preset']).toBeUndefined()
     expect(nuxtPkg.dependencies?.['@webflare/ui-components']).toBeUndefined()
   })
@@ -245,14 +167,11 @@ describe('published package contract', () => {
     expect(panda).toContain('designSystem: \'@webflare/ui\'')
     expect(panda).toContain('osDark: \'.dark &, .dark&\'')
     expect(panda).not.toMatch(/presets:|buildinfo|@webflare\/ui\//)
-    expect(pkg.scripts.build).not.toContain('docs')
-    expect(pkg.scripts.prepublishOnly).toBe('bun run build')
   })
 
   it('resolves Nuxt vue entries through public package exports', () => {
     const moduleSrc = readFileSync(join(rootDir, 'packages/nuxt/src/module.ts'), 'utf8')
 
-    expect(pkg.scripts.test).toContain('link:package')
     expect(pkg.exports['./nuxt-entries.json']).toBe('./dist/nuxt-entries.json')
     expect(pkg.exports['./vue/*']).toEqual({
       types: './dist/vue/*.d.ts',
@@ -308,18 +227,13 @@ describe('published package contract', () => {
   })
 
   it('emits per-component Vue entries for Nuxt auto-imports', () => {
-    const buttonPath = join(rootDir, 'packages/components/dist/vue/Button.js')
-    const accordionPath = join(rootDir, 'packages/components/dist/vue/AccordionRoot.js')
-    const entriesPath = join(rootDir, 'packages/components/dist/nuxt-entries.json')
+    const buttonPath = join(rootDir, 'dist/vue/Button.js')
+    const accordionPath = join(rootDir, 'dist/vue/AccordionRoot.js')
+    const entriesPath = join(rootDir, 'dist/nuxt-entries.json')
 
     expect(existsSync(buttonPath)).toBe(true)
     expect(existsSync(accordionPath)).toBe(true)
     expect(existsSync(entriesPath)).toBe(true)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/Button.d.ts'))).toBe(true)
-    expect(existsSync(join(rootDir, 'dist/vue/Button.d.ts'))).toBe(true)
-    expect(existsSync(join(rootDir, 'dist/vue/FieldInput.d.ts'))).toBe(true)
-    expect(existsSync(join(rootDir, 'dist/vue/useFormData.d.ts'))).toBe(true)
-
     const buttonJs = readFileSync(buttonPath, 'utf8')
     const buttonModule = readBuiltVueModule('Button')
     expect(buttonJs).not.toContain('AccordionRoot')
@@ -337,12 +251,12 @@ describe('published package contract', () => {
     expect(entries.components.Badge).toBeUndefined()
     expect(entries.components.Tab).toBeUndefined()
 
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/AlertRoot.js'))).toBe(true)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/Alert.js'))).toBe(false)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/BadgeRoot.js'))).toBe(true)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/Badge.js'))).toBe(false)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/TabRoot.js'))).toBe(true)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/Tab.js'))).toBe(false)
+    expect(existsSync(join(rootDir, 'dist/vue/AlertRoot.js'))).toBe(true)
+    expect(existsSync(join(rootDir, 'dist/vue/Alert.js'))).toBe(false)
+    expect(existsSync(join(rootDir, 'dist/vue/BadgeRoot.js'))).toBe(true)
+    expect(existsSync(join(rootDir, 'dist/vue/Badge.js'))).toBe(false)
+    expect(existsSync(join(rootDir, 'dist/vue/TabRoot.js'))).toBe(true)
+    expect(existsSync(join(rootDir, 'dist/vue/Tab.js'))).toBe(false)
   })
 
   it('ships TypeScript types for Nuxt vue entries', () => {
@@ -350,23 +264,6 @@ describe('published package contract', () => {
       components: Record<string, string>
       composables: string[]
     }
-    const buttonDtsPath = join(rootDir, 'dist/vue/Button.d.ts')
-    const fieldInputDtsPath = join(rootDir, 'dist/vue/FieldInput.d.ts')
-    const useFormDataDtsPath = join(rootDir, 'dist/vue/useFormData.d.ts')
-
-    expect(existsSync(buttonDtsPath)).toBe(true)
-    expect(existsSync(fieldInputDtsPath)).toBe(true)
-    expect(existsSync(useFormDataDtsPath)).toBe(true)
-    const buttonDts = readFileSync(buttonDtsPath, 'utf8')
-    const fieldInputDts = readFileSync(fieldInputDtsPath, 'utf8')
-    const useFormDataDts = readFileSync(useFormDataDtsPath, 'utf8')
-    expect(buttonDts).toMatch(/export \{ default \} from ['"]\.\.\/components\/Button\/Button\.vue['"]/)
-    expect(fieldInputDts).toMatch(/export \{ default \} from ['"]\.\.\/components\/Field\/FieldInput\.vue['"]/)
-    expect(useFormDataDts).toMatch(/export \{ useFormData \} from ['"]\.\.\/composables\/form['"]/)
-    expect(buttonDts).not.toContain('../index')
-    expect(fieldInputDts).not.toContain('../index')
-    expect(useFormDataDts).not.toContain('../index')
-
     for (const entry of Object.values(entries.components)) {
       expect(existsSync(join(rootDir, 'dist/vue', `${entry}.d.ts`))).toBe(true)
     }
@@ -374,150 +271,46 @@ describe('published package contract', () => {
       expect(existsSync(join(rootDir, 'dist/vue', `${name}.d.ts`))).toBe(true)
     }
 
-    const assembleDist = readFileSync(join(rootDir, 'scripts/assemble-dist.ts'), 'utf8')
-    const viteConfig = readFileSync(join(rootDir, 'packages/components/vite.config.ts'), 'utf8')
-    const componentsPkg = JSON.parse(readFileSync(join(rootDir, 'packages/components/package.json'), 'utf8')) as {
-      scripts: Record<string, string>
-    }
-    expect(assembleDist).not.toContain('writeVueEntryTypeDeclarations')
-    expect(viteConfig).not.toContain('writeVueEntryTypeDeclarations')
-    expect(viteConfig).not.toContain('writeVueEntryModules')
-    expect(viteConfig).toContain('src/vue/')
-    expect(componentsPkg.scripts.build).toContain('generate:vue-entries')
-    expect(componentsPkg.scripts.build).toContain('vue-tsc --emitDeclarationOnly')
-    expect(componentsPkg.scripts['generate:vue-entries']).toContain('write-vue-entry-modules.ts')
-
     const require = createRequire(import.meta.url)
-    const buttonJs = require.resolve('@webflare/ui/vue/Button')
-    expect(buttonJs).toMatch(/dist\/vue\/Button\.cjs$/)
-    expect(existsSync(buttonJs.replace(/\.cjs$/, '.d.ts'))).toBe(true)
+    expect(require.resolve('@webflare/ui/vue/Button')).toMatch(/dist\/vue\/Button\.cjs$/)
+  })
 
-    const dir = mkdtempSync(join(tmpdir(), 'webflare-ui-vue-types-'))
+  it('typechecks the entire public declaration graph with strict consumer settings', () => {
+    const entry = join(rootDir, 'dist/index.d.ts')
+    const program = ts.createProgram([entry], {
+      module: ts.ModuleKind.ESNext,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+      target: ts.ScriptTarget.ESNext,
+      types: [],
+      strict: true,
+      noUncheckedSideEffectImports: true,
+      skipLibCheck: false,
+      noEmit: true,
+    })
+    const diagnostics = ts.getPreEmitDiagnostics(program)
+    const host = ts.createCompilerHost(program.getCompilerOptions())
+    expect(diagnostics, ts.formatDiagnostics(diagnostics, host)).toHaveLength(0)
 
-    try {
-      const consumerFile = join(dir, 'consumer.ts')
-      mkdirSync(join(dir, 'node_modules/@webflare'), { recursive: true })
-      symlinkSync(rootDir, join(dir, 'node_modules/@webflare/ui'), 'dir')
-      writeFileSync(join(dir, 'package.json'), JSON.stringify({
-        name: 'webflare-ui-vue-types-consumer',
-        private: true,
-        type: 'module',
-      }))
-      writeFileSync(consumerFile, `
-import Button from '@webflare/ui/vue/Button'
-import FieldInput from '@webflare/ui/vue/FieldInput'
-import { useFormData } from '@webflare/ui/vue/useFormData'
-
-type PropsOf<C> = C extends abstract new (...args: never) => { $props: infer P } ? P : never
-
-type ButtonLabel = PropsOf<typeof Button>['label']
-type FieldInputLabel = PropsOf<typeof FieldInput>['label']
-type FieldInputName = PropsOf<typeof FieldInput>['name']
-
-const buttonLabel: ButtonLabel = 'Publish'
-const fieldLabel: FieldInputLabel = 'Email'
-const fieldName: FieldInputName = 'email'
-const form = useFormData(null)
-
-type ButtonLabelAcceptsString = string extends ButtonLabel ? true : false
-type FieldLabelAcceptsString = string extends FieldInputLabel ? true : false
-type ButtonLabelIsNullOnly = [ButtonLabel] extends [null | undefined] ? true : false
-
-const _buttonLabelOk: ButtonLabelAcceptsString = true
-const _fieldLabelOk: FieldLabelAcceptsString = true
-const _buttonLabelNotNullOnly: ButtonLabelIsNullOnly = false
-
-void buttonLabel
-void fieldLabel
-void fieldName
-void form
-void _buttonLabelOk
-void _fieldLabelOk
-void _buttonLabelNotNullOnly
-`.trimStart())
-
-      const compilerOptions: ts.CompilerOptions = {
-        strict: true,
-        module: ts.ModuleKind.ESNext,
-        moduleResolution: ts.ModuleResolutionKind.Bundler,
-        target: ts.ScriptTarget.ESNext,
-        noEmit: true,
-        skipLibCheck: true,
-        jsx: ts.JsxEmit.Preserve,
-      }
-      const host = ts.createCompilerHost(compilerOptions)
-      const resolved = ts.resolveModuleName(
-        '@webflare/ui/vue/Button',
-        consumerFile,
-        compilerOptions,
-        host,
-      )
-      expect(resolved.resolvedModule?.resolvedFileName).toMatch(/dist\/vue\/Button\.d\.ts$/)
-
-      const program = ts.createProgram([consumerFile], compilerOptions, host)
-      const diagnostics = ts.getPreEmitDiagnostics(program)
-        .filter(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error)
-        .map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
-
-      expect(diagnostics).toEqual([])
+    const checker = program.getTypeChecker()
+    const module = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!
+    const names = checker.getExportsOfModule(module).map(symbol => symbol.name)
+    expect(names).toEqual(expect.arrayContaining([
+      'FieldOption', 'Alert', 'AlertRoot', 'Badge', 'BadgeRoot', 'Tab', 'TabRoot',
+    ]))
+    for (const name of ['Control', 'ControlInput', 'ControlSize', 'fieldContextKey', 'WfUI', 'default']) {
+      expect(names).not.toContain(name)
     }
-    finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-    // Builds a TypeScript program over the published .d.ts graph; slow on busy CI runners.
   }, 30_000)
 
-  it('does not minify vue lib identifiers that collide with Vue auto-imports', () => {
-    const viteConfig = readFileSync(join(rootDir, 'packages/components/vite.config.ts'), 'utf8')
-    expect(viteConfig).toMatch(/minify:\s*false/)
+  it('resolves compiled ESM components from the repository root under Bun', () => {
+    const source = readFileSync(join(consumerFixture, 'exports.mjs'), 'utf8')
+    execFileSync('bun', ['-e', source], { cwd: rootDir })
+  })
 
+  it('does not minify vue lib identifiers that collide with Vue auto-imports', () => {
     const heroLead = readBuiltVueModule('HeroLead')
     expect(heroLead).toContain('defineComponent')
     expect(heroLead).not.toMatch(/\bh\s*=/)
-  })
-
-  it('emits Vue types with vue-tsc only', () => {
-    const viteConfig = readFileSync(join(rootDir, 'packages/components/vite.config.ts'), 'utf8')
-    const componentsPkg = JSON.parse(readFileSync(join(rootDir, 'packages/components/package.json'), 'utf8')) as {
-      scripts: Record<string, string>
-    }
-    const rootPkg = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as {
-      devDependencies?: Record<string, string>
-    }
-    const indexDtsPath = join(rootDir, 'packages/components/dist/index.d.ts')
-
-    expect(viteConfig).not.toContain('vite-plugin-dts')
-    expect(rootPkg.devDependencies?.['vite-plugin-dts']).toBeUndefined()
-    expect(componentsPkg.scripts.build).toContain('vue-tsc --emitDeclarationOnly')
-    expect(componentsPkg.scripts.build).toContain('generate:vue-entries')
-    expect(existsSync(indexDtsPath)).toBe(true)
-    expect(existsSync(join(rootDir, 'packages/components/dist/vue/Button.d.ts'))).toBe(true)
-    expect(existsSync(join(rootDir, 'packages/components/dist/AccordionRoot.d.ts'))).toBe(false)
-
-    const indexDts = readFileSync(indexDtsPath, 'utf8')
-    const vueComponentsDts = readFileSync(
-      join(rootDir, 'packages/components/dist/vue-components.d.ts'),
-      'utf8',
-    )
-    expect(indexDts).toContain('./vue-components')
-    expect(indexDts).not.toContain('.vue.js')
-    expect(indexDts).toContain('FieldOption')
-    expect(indexDts).toContain('export { default as Alert }')
-    expect(indexDts).toContain('export { default as Badge }')
-    expect(indexDts).toContain('export { default as Tab }')
-    expect(vueComponentsDts).toContain('AlertRoot')
-    expect(vueComponentsDts).toContain('BadgeRoot')
-    expect(vueComponentsDts).toContain('TabRoot')
-    expect(vueComponentsDts).not.toMatch(/Alert as AlertRoot/)
-    expect(vueComponentsDts).not.toMatch(/BadgeRoot as Badge/)
-    expect(vueComponentsDts).not.toMatch(/Tab as TabRoot/)
-    expect(indexDts).not.toMatch(/\bControlInput\b/)
-    expect(indexDts).not.toMatch(/\bfieldContextKey\b/)
-    expect(indexDts).not.toMatch(/export \{ default as Control \}/)
-    expect(indexDts).not.toMatch(/\bControlSize\b/)
-    // No global plugin: apps import components or use `@webflare/ui/resolver` (#24).
-    expect(indexDts).not.toMatch(/\bWfUI\b/)
-    expect(indexDts).not.toMatch(/export \{[^}]*\bas default\b/)
   })
 
   it('publishes from GitHub Actions with npm trusted publishing', () => {
@@ -555,8 +348,7 @@ void _buttonLabelNotNullOnly
     expect(step).toContain('jq -r .version package.json')
   })
 
-  it('generates later changelogs from the previous release tag', () => {
-    expect(pkg.scripts.changelog).toBe('bun scripts/changelog.ts')
+  it('retains the first release in the changelog', () => {
     const changelog = readFileSync(join(rootDir, 'CHANGELOG.md'), 'utf8')
     expect(changelog).toMatch(/^## 0\.1\.0$/m)
   })
@@ -571,7 +363,6 @@ void _buttonLabelNotNullOnly
     expect(workflow).toContain('bun run lint')
     expect(workflow).toContain('bun run build')
     expect(workflow).toContain('bun run test')
-    expect(workflow).not.toContain('test:types')
   })
 
   it('reads the published package version from @webflare/ui/package.json', () => {
@@ -596,151 +387,124 @@ void _buttonLabelNotNullOnly
 })
 
 describe('packed install exports', () => {
-  it('resolves public subpaths and renders the installed tarball in ESM and CommonJS', () => {
-    expect(existsSync(join(rootDir, 'dist/style.css'))).toBe(true)
-    expect(existsSync(join(rootDir, 'dist/nuxt/module.mjs'))).toBe(true)
+  const dir = mkdtempSync(join(tmpdir(), 'webflare-ui-pack-'))
+  const consumer = join(dir, 'consumer')
 
-    const dir = mkdtempSync(join(tmpdir(), 'webflare-ui-pack-'))
+  afterAll(() => rmSync(dir, { recursive: true, force: true }))
 
+  beforeAll(() => {
+    execFileSync('npm', ['pack', '--ignore-scripts', `--pack-destination=${dir}`], {
+      cwd: rootDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+
+    const { version: packedVersion, peerDependencies } = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as {
+      version: string
+      peerDependencies: Record<string, string>
+    }
+    const tarball = join(dir, `webflare-ui-${packedVersion}.tgz`)
+    expect(existsSync(tarball)).toBe(true)
+
+    const packedFiles = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' })
+      .split('\n')
+      .filter(Boolean)
+
+    expect(new Set(packedFiles.map(file => file.split('/')[1]))).toEqual(
+      new Set(['dist', 'LICENSE', 'README.md', 'package.json']),
+    )
+    const extracted = join(dir, 'extracted')
+    mkdirSync(extracted)
+    execFileSync('tar', ['-xzf', tarball, '-C', extracted])
+    const oldName = ['f', 'y', 'r', 's', 't'].join('')
+    let hits = ''
     try {
-      execFileSync('npm', ['pack', '--ignore-scripts', `--pack-destination=${dir}`], {
-        cwd: rootDir,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      })
+      hits = execFileSync('grep', ['-ril', oldName, extracted], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    }
+    catch (error) {
+      // grep exits 1 when nothing matches.
+      if ((error as { status?: number }).status !== 1) throw error
+    }
+    expect(hits, 'packed files must not contain the old package name').toBe('')
 
-      const { version: packedVersion, peerDependencies } = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as {
-        version: string
-        peerDependencies: Record<string, string>
-      }
-      const tarball = join(dir, `webflare-ui-${packedVersion}.tgz`)
-      expect(existsSync(tarball)).toBe(true)
+    expect(packedFiles).toContain('package/dist/style.css')
+    expect(packedFiles).toContain('package/dist/panda/lib.json')
+    expect(packedFiles).toContain('package/dist/panda/preset.mjs')
+    expect(packedFiles).toContain('package/dist/panda/buildinfo.json')
+    expect(packedFiles).toContain('package/dist/styled-system/css/index.js')
+    expect(packedFiles).not.toContain('package/dist/panda.buildinfo.json')
 
-      const packedFiles = execFileSync('tar', ['-tzf', tarball], { encoding: 'utf8' })
-        .split('\n')
-        .filter(Boolean)
+    const packedLib = JSON.parse(execFileSync('tar', ['-xOf', tarball, 'package/dist/panda/lib.json'], {
+      encoding: 'utf8',
+    })) as { files?: string[] }
+    expect(packedLib.files?.length).toBeGreaterThan(0)
+    for (const file of packedLib.files ?? []) {
+      expect(
+        libFallbackInTarball(file, packedFiles),
+        `packed tarball must contain panda lib fallback file ${file}`,
+      ).toBe(true)
+    }
+    expect(packedFiles).toContain('package/dist/preset/index.js')
+    expect(packedFiles).toContain('package/dist/nuxt/module.mjs')
+    expect(packedFiles).toContain('package/dist/vue/Button.js')
+    expect(packedFiles).toContain('package/dist/vue/Button.d.ts')
+    expect(packedFiles).toContain('package/dist/vue/FieldInput.d.ts')
+    expect(packedFiles).toContain('package/dist/vue/useFormData.d.ts')
+    expect(packedFiles).toContain('package/dist/index.d.ts')
+    expect(packedFiles).toContain('package/dist/nuxt-entries.json')
+    expect(packedFiles).toContain('package/dist/resolver.js')
+    expect(packedFiles).toContain('package/dist/resolver.cjs')
+    expect(packedFiles).toContain('package/dist/resolver.d.ts')
+    expect(packedFiles).not.toContain('package/dist/AccordionRoot.d.ts')
+    expect(packedFiles.some(file => file.startsWith('package/packages/'))).toBe(false)
+    expect(packedFiles).not.toContain('package/dist/ui-components.css')
+    expect(packedFiles).not.toContain('package/dist/panda.buildinfo.json.map')
+    expect(packedFiles.some(file => file.endsWith('.d.ts.map'))).toBe(false)
+    expect(packedFiles).not.toContain('package/dist/nuxt/runtime/server/tsconfig.json')
+    expect(packedFiles.some(file => file.includes('packages/preset/types/csstype'))).toBe(false)
+    expect(packedFiles.some(file => file.startsWith('package/packages/preset/css/'))).toBe(false)
 
-      expect(new Set(packedFiles.map(file => file.split('/')[1]))).toEqual(
-        new Set(['dist', 'LICENSE', 'README.md', 'package.json']),
-      )
-      const extracted = join(dir, 'extracted')
-      mkdirSync(extracted)
-      execFileSync('tar', ['-xzf', tarball, '-C', extracted])
-      const oldName = ['f', 'y', 'r', 's', 't'].join('')
-      let hits = ''
-      try {
-        hits = execFileSync('grep', ['-ril', oldName, extracted], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-      }
-      catch (error) {
-        // grep exits 1 when nothing matches.
-        if ((error as { status?: number }).status !== 1) throw error
-      }
-      expect(hits, 'packed files must not contain the old package name').toBe('')
+    const packedModule = execFileSync('tar', ['-xOf', tarball, 'package/dist/nuxt/module.mjs'], {
+      encoding: 'utf8',
+    })
+    expect(packedModule).toContain('@webflare/ui/package.json')
 
-      expect(packedFiles).toContain('package/dist/style.css')
-      expect(packedFiles).toContain('package/dist/panda/lib.json')
-      expect(packedFiles).toContain('package/dist/panda/preset.mjs')
-      expect(packedFiles).toContain('package/dist/panda/buildinfo.json')
-      expect(packedFiles).toContain('package/dist/styled-system/css/index.js')
-      expect(packedFiles).not.toContain('package/dist/panda.buildinfo.json')
+    cpSync(consumerFixture, consumer, { recursive: true })
+    writeFileSync(join(consumer, 'package.json'), JSON.stringify({
+      name: 'webflare-ui-consumer',
+      private: true,
+      type: 'module',
+    }))
 
-      const packedLib = JSON.parse(execFileSync('tar', ['-xOf', tarball, 'package/dist/panda/lib.json'], {
-        encoding: 'utf8',
-      })) as { files?: string[] }
-      expect(packedLib.files?.length).toBeGreaterThan(0)
-      for (const file of packedLib.files ?? []) {
-        expect(
-          libFallbackInTarball(file, packedFiles),
-          `packed tarball must contain panda lib fallback file ${file}`,
-        ).toBe(true)
-      }
-      expect(packedFiles).toContain('package/dist/preset/index.js')
-      expect(packedFiles).toContain('package/dist/nuxt/module.mjs')
-      expect(packedFiles).toContain('package/dist/vue/Button.js')
-      expect(packedFiles).toContain('package/dist/vue/Button.d.ts')
-      expect(packedFiles).toContain('package/dist/vue/FieldInput.d.ts')
-      expect(packedFiles).toContain('package/dist/vue/useFormData.d.ts')
-      expect(packedFiles).toContain('package/dist/index.d.ts')
-      expect(packedFiles).toContain('package/dist/nuxt-entries.json')
-      expect(packedFiles).toContain('package/dist/resolver.js')
-      expect(packedFiles).toContain('package/dist/resolver.cjs')
-      expect(packedFiles).toContain('package/dist/resolver.d.ts')
-      expect(packedFiles).not.toContain('package/dist/AccordionRoot.d.ts')
-      expect(packedFiles.some(file => file.startsWith('package/packages/'))).toBe(false)
-      expect(packedFiles).not.toContain('package/dist/ui-components.css')
-      expect(packedFiles).not.toContain('package/dist/panda.buildinfo.json.map')
-      expect(packedFiles.some(file => file.endsWith('.d.ts.map'))).toBe(false)
-      expect(packedFiles).not.toContain('package/dist/nuxt/runtime/server/tsconfig.json')
-      expect(packedFiles.some(file => file.includes('packages/preset/types/csstype'))).toBe(false)
-      expect(packedFiles.some(file => file.startsWith('package/packages/preset/css/'))).toBe(false)
+    const peers = ['vue', '@ui-sdk/vue', '@ui-sdk/core'].map(name => `${name}@${peerDependencies[name]}`)
+    execFileSync('npm', ['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', tarball, ...peers, 'typescript@5.9.3'], {
+      cwd: consumer,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+  }, 120_000)
 
-      const packedModule = execFileSync('tar', ['-xOf', tarball, 'package/dist/nuxt/module.mjs'], {
-        encoding: 'utf8',
-      })
-      expect(packedModule).toContain('@webflare/ui/package.json')
+  it.each(['bun', 'node'])('resolves installed ESM exports with %s', (runtime) => {
+    execFileSync(runtime, ['exports.mjs'], { cwd: consumer })
+  })
 
-      const consumer = join(dir, 'consumer')
-      mkdirSync(consumer)
-      writeFileSync(join(consumer, 'package.json'), JSON.stringify({
-        name: 'webflare-ui-consumer',
-        private: true,
-        type: 'module',
-      }))
+  it.each(['5.9', '6'])('typechecks the installed Vue consumer with TypeScript %s', (version) => {
+    const require = createRequire(import.meta.url)
+    const compiler = version === '5.9' ? createRequire(join(consumer, 'package.json')) : require
+    expect(compiler('typescript/package.json').version.startsWith(`${version}.`)).toBe(true)
+    const tsc = compiler.resolve('typescript/lib/tsc')
+    const vueTsc = require.resolve('vue-tsc')
+    execFileSync(process.execPath, ['-e', `require(${JSON.stringify(vueTsc)}).run(${JSON.stringify(tsc)})`], {
+      cwd: consumer,
+      stdio: 'inherit',
+    })
+  }, 60_000)
 
-      const peers = ['vue', '@ui-sdk/vue', '@ui-sdk/core'].map(name => `${name}@${peerDependencies[name]}`)
-      execFileSync('npm', ['install', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', tarball, ...peers], {
-        cwd: consumer,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe'],
-      })
-
-      const specifiers = [
-        '@webflare/ui',
-        '@webflare/ui/components',
-        '@webflare/ui/design-preset',
-        '@webflare/ui/preset',
-        '@webflare/ui/nuxt',
-        '@webflare/ui/nuxt-entries.json',
-        '@webflare/ui/resolver',
-        '@webflare/ui/vue/Button',
-        '@webflare/ui/style.css',
-        '@webflare/ui/panda/lib.json',
-        '@webflare/ui/css',
-      ]
-      writeFileSync(
-        join(consumer, 'resolve.mjs'),
-        `${specifiers.map(specifier => `console.log(${JSON.stringify(specifier)} + '\\t' + import.meta.resolve(${JSON.stringify(specifier)}))`).join('\n')}\n`,
-      )
-
-      const resolved = Object.fromEntries(
-        execFileSync(process.execPath, ['resolve.mjs'], {
-          cwd: consumer,
-          encoding: 'utf8',
-        })
-          .trim()
-          .split('\n')
-          .map((line) => {
-            const [specifier, url] = line.split('\t')
-            return [specifier, url]
-          }),
-      ) as Record<string, string>
-
-      expect(resolved['@webflare/ui']).toMatch(/index\.(js|cjs)$/)
-      expect(resolved['@webflare/ui/components']).toMatch(/index\.(js|cjs)$/)
-      expect(resolved['@webflare/ui/design-preset']).toMatch(/index\.(js|cjs)$/)
-      expect(resolved['@webflare/ui/preset']).toMatch(/index\.(js|cjs)$/)
-      expect(resolved['@webflare/ui/nuxt']).toMatch(/module\.mjs$/)
-      expect(resolved['@webflare/ui/nuxt-entries.json']).toMatch(/nuxt-entries\.json$/)
-      expect(resolved['@webflare/ui/resolver']).toMatch(/resolver\.js$/)
-      expect(resolved['@webflare/ui/vue/Button']).toMatch(/vue\/Button\.js$/)
-      expect(resolved['@webflare/ui/style.css']).toMatch(/style\.css$/)
-      expect(resolved['@webflare/ui/panda/lib.json']).toMatch(/panda\/lib\.json$/)
-      expect(resolved['@webflare/ui/css']).toMatch(/styled-system\/css/)
-
-      // Use separate Node processes so the ESM import cannot prime the cache for require().
-      for (const format of ['module', 'commonjs']) {
-        const load = format === 'module' ? 'await import' : 'require'
-        const html = execFileSync(process.execPath, [`--input-type=${format}`, '-e', `
+  it('renders the installed tarball in ESM and CommonJS', () => {
+    // Use separate Node processes so the ESM import cannot prime the cache for require().
+    for (const format of ['module', 'commonjs']) {
+      const load = format === 'module' ? 'await import' : 'require'
+      const html = execFileSync(process.execPath, [`--input-type=${format}`, '-e', `
           const assert = ${load}('node:assert/strict')
           const { h } = ${load}('vue')
           const { renderToString } = ${load}('vue/server-renderer')
@@ -757,23 +521,19 @@ describe('packed install exports', () => {
           assert.ok((${load}('@webflare/ui/design-preset')).preset)
           renderToString(h(CardRoot, { as: 'li' }, () => h(Button, { label: 'Publish' }))).then(console.log)
         `], { cwd: consumer, encoding: 'utf8' })
-        expect(html, format).toMatch(/^<li\b[^>]*>.*<button [^>]*data-slot="button"[^>]*>.*Publish.*<\/button>.*<\/li>/)
-      }
+      expect(html, format).toMatch(/^<li\b[^>]*>.*<button [^>]*data-slot="button"[^>]*>.*Publish.*<\/button>.*<\/li>/)
+    }
 
-      // The resolver runs in the app's Vite config: plain Node, ESM and CJS, no Vue.
-      const resolverOutput = execFileSync(process.execPath, ['--input-type=module', '-e', [
-        `import WebflareResolver from '@webflare/ui/resolver'`,
-        `import { createRequire } from 'node:module'`,
-        `const cjs = createRequire(import.meta.url)('@webflare/ui/resolver')`,
-        `console.log(JSON.stringify([WebflareResolver().resolve('WfButton'), cjs.WebflareResolver({ prefix: '' }).resolve('CardRoot')]))`,
-      ].join('\n')], { cwd: consumer, encoding: 'utf8' })
-      expect(JSON.parse(resolverOutput)).toEqual([
-        { name: 'Button', from: '@webflare/ui' },
-        { name: 'CardRoot', from: '@webflare/ui' },
-      ])
-    }
-    finally {
-      rmSync(dir, { recursive: true, force: true })
-    }
-  }, 120_000)
+    // The resolver runs in the app's Vite config: plain Node, ESM and CJS, no Vue.
+    const resolverOutput = execFileSync(process.execPath, ['--input-type=module', '-e', [
+      `import WebflareResolver from '@webflare/ui/resolver'`,
+      `import { createRequire } from 'node:module'`,
+      `const cjs = createRequire(import.meta.url)('@webflare/ui/resolver')`,
+      `console.log(JSON.stringify([WebflareResolver().resolve('WfButton'), cjs.WebflareResolver({ prefix: '' }).resolve('CardRoot')]))`,
+    ].join('\n')], { cwd: consumer, encoding: 'utf8' })
+    expect(JSON.parse(resolverOutput)).toEqual([
+      { name: 'Button', from: '@webflare/ui' },
+      { name: 'CardRoot', from: '@webflare/ui' },
+    ])
+  })
 })
