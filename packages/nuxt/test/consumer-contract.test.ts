@@ -110,7 +110,7 @@ describe('published package contract', () => {
     expect(pkg.peerDependencies['reka-ui']).toBeDefined()
     expect(pkg.peerDependencies['@pandacss/dev']).toBeDefined()
     expect(pkg.peerDependencies['@pandacss/preset-base']).toBeUndefined()
-    expect(pkg.dependencies?.['@pandacss/preset-base']).toMatch(/^\^2\.4/)
+    expect(pkg.dependencies?.['@pandacss/preset-base']).toMatch(/^\^2\.8/)
     expect(pkg.peerDependenciesMeta?.vue?.optional).toBeUndefined()
     expect(pkg.peerDependenciesMeta?.['reka-ui']?.optional).toBeUndefined()
   })

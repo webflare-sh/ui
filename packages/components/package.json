@@ -53,7 +53,7 @@
         "@iconify/json": "^2.2.548",
         "@iconify/types": "^2.0.0",
         "@iconify/utils": "^3.1.7",
-        "@pandacss/dev": "^2.4.0",
+        "@pandacss/dev": "^2.8.0",
         "@vitejs/plugin-vue": "^6.0.10",
         "@vue/test-utils": "^2.5.1",
         "happy-dom": "^21.0.4",
