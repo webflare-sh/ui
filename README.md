@@ -258,12 +258,15 @@ Internal package names (`@webflare/design-preset`, `@webflare/ui-components`, `@
 ```bash
 bun install --frozen-lockfile
 bun run build
-bun run typecheck
 bun run test
-bun run dev:nuxt
 ```
 
-`bun run build` and `bun run dev:nuxt` link the root package at `node_modules/@webflare/ui` and run `panda lib`, so the playground can set `designSystem: '@webflare/ui'` the same way consumers do.
+`bun run build` links the root package at `node_modules/@webflare/ui`, builds the preset, components and Nuxt module, assembles a clean `dist/` once, then runs `panda:lib`. The build checks preset and component types. Use `bun run typecheck` for those checks alone and `bun run typecheck:scripts` for the root scripts.
+
+- `build:preset`, `build:components` and `build:nuxt` update only their workspace outputs. Run `bun run link:package` before a standalone Nuxt build so it can read the package version.
+- `bun run watch:preset` and `bun run dev:components` work after install. The latter serves library modules with Vite. Use the Nuxt playground for an interactive example.
+- `bun run dev:nuxt`, `bun run dev:nuxt:prepare` and `bun run dev:nuxt:build` each build the package and prepare the playground. They start the server, stop after preparation or build the playground, respectively. The playground imports the module source directly.
+- Run `bun run build` before `bun run dev:docs` and after workspace changes to refresh the package used by docs.
 
 See `AGENTS.md` for lint, test, and package scripts.
 
