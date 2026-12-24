@@ -1,21 +1,21 @@
-<script lang="ts" setup>
+<script setup lang="ts">
 /**
  * @component FlyoutRoot
- * @description Dropdown panel built on reka-ui Popover. Opens on mouse hover and on click;
+ * @description Dropdown panel built on UI SDK Popover. Opens on mouse hover and on click.
  * Escape and an outside click close it. A click while it is hover-open pins it open.
  *
- * @slot trigger - Replaces the trigger button. Render exactly one element; it becomes
- * the Popover trigger. Slot props: `{ open, toggle }`.
+ * @slot trigger - Replaces the trigger button. Bind `triggerProps` to a single button.
+ * Slot props: `{ open, toggle, triggerProps }`.
  * @slot trigger-label - Replaces the label inside the default trigger.
  * @slot trigger-icon - Appended inside the default trigger. Slot props: `{ open }`.
  * @slot dropdown - Replaces the default `Flyout.Dropdown`. Keep the panel inside a
  * `Flyout.Dropdown` so Escape, outside clicks, and positioning still work.
  * @slot default - Panel content.
  */
-import { computed, provide, toRef, useId, useSlots } from 'vue'
-import { PopoverRoot, PopoverTrigger } from 'reka-ui'
+import type { ChangeDetails } from '@ui-sdk/core'
+import { Popover, PopoverTrigger, type PopoverOpenChangeReason } from '@ui-sdk/vue/popover'
+import { provide, shallowRef, toRef } from 'vue'
 import { flyoutStyles } from './styles'
-import { useFlyout } from '../../composables/flyout'
 import { withCss } from '../../internal/css'
 import FlyoutDropdown from './FlyoutDropdown.vue'
 import { FlyoutContextKey, type FlyoutRootCss } from './types'
@@ -37,65 +37,46 @@ const props = withDefaults(defineProps<Props>(), {
   openOnHover: true,
 })
 
-const slots = useSlots()
-
-const { open, openedBy, setOpen, toggle, pin, onPointerEnter, onPointerLeave } = useFlyout({
-  openOnHover: () => props.openOnHover,
-})
-
-provide(FlyoutContextKey, {
-  openedBy,
-  direction: toRef(props, 'direction'),
-})
-
-const triggerId = useId()
-let clickOnTrigger = false
-
-/** Runs before PopoverTrigger's own click handler toggles the popover. */
-const onClickCapture = (event: MouseEvent) => {
-  const target = event.target as Element | null
-  clickOnTrigger = Boolean(target?.closest?.(`[data-flyout-trigger="${triggerId}"]`))
+const open = shallowRef(false)
+const toggle = () => {
+  open.value = !open.value
 }
 
-const onOpenChange = (value: boolean) => {
-  const fromTrigger = clickOnTrigger
-  clickOnTrigger = false
-  if (!value && fromTrigger && openedBy.value === 'hover') {
-    pin()
-    return
+provide(FlyoutContextKey, { direction: toRef(props, 'direction') })
+
+// The SDK ignores touch hover but also opens for a hovering pen.
+function onOpenChange(next: boolean, details: ChangeDetails<PopoverOpenChangeReason>) {
+  if (next && details.reason === 'trigger-hover' && details.event?.pointerType !== 'mouse') {
+    details.cancel()
   }
-  setOpen(value, 'click')
 }
 
-const styles = computed(() => flyoutStyles.raw())
-const hasCustomTrigger = computed(() => Boolean(slots.trigger))
+const styles = flyoutStyles.raw()
 </script>
 
 <template>
-  <PopoverRoot
-    :open="open"
-    @update:open="onOpenChange"
+  <Popover
+    v-model:open="open"
+    :open-on-hover="props.openOnHover"
+    :delay="0"
+    :close-delay="150"
+    :modal="false"
+    presentation="popover"
+    @open-change="onOpenChange"
   >
-    <div
-      :class="withCss(styles.root, props.css?.root)"
-      @pointerenter="onPointerEnter"
-      @pointerleave="onPointerLeave"
-      @click.capture="onClickCapture"
-    >
-      <PopoverTrigger
-        v-if="hasCustomTrigger"
-        as-child
-        :data-flyout-trigger="triggerId"
-      >
-        <slot
-          name="trigger"
-          :open="open"
-          :toggle="toggle"
-        />
+    <div :class="withCss(styles.root, props.css?.root)">
+      <PopoverTrigger v-if="$slots.trigger">
+        <template #render="{ props: triggerProps }">
+          <slot
+            name="trigger"
+            :open="open"
+            :toggle="toggle"
+            :trigger-props="triggerProps"
+          />
+        </template>
       </PopoverTrigger>
       <PopoverTrigger
         v-else
-        :data-flyout-trigger="triggerId"
         :class="[withCss(styles.trigger, props.css?.trigger), open ? 'active' : null]"
         :aria-label="ariaLabel || label"
       >
@@ -105,9 +86,7 @@ const hasCustomTrigger = computed(() => Boolean(slots.trigger))
           aria-hidden="true"
         />
         <slot name="trigger-label">
-          <span
-            v-html="label"
-          />
+          <span v-html="label" />
         </slot>
         <slot
           name="trigger-icon"
@@ -124,5 +103,5 @@ const hasCustomTrigger = computed(() => Boolean(slots.trigger))
         </FlyoutDropdown>
       </slot>
     </div>
-  </PopoverRoot>
+  </Popover>
 </template>

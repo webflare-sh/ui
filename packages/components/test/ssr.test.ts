@@ -1,3 +1,5 @@
+// @vitest-environment node
+import { Window } from 'happy-dom'
 import { describe, it, expect } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -7,12 +9,16 @@ import Button from '../src/components/Button/Button.vue'
 import CardBody from '../src/components/Card/CardBody.vue'
 import CardHeader from '../src/components/Card/CardHeader.vue'
 import CardRoot from '../src/components/Card/CardRoot.vue'
+import DialogRoot from '../src/components/Dialog/DialogRoot.vue'
 import FieldInput from '../src/components/Field/FieldInput.vue'
 import FieldSelect from '../src/components/Field/FieldSelect.vue'
 import FormPrompt from '../src/components/Form/FormPrompt.vue'
 import Loader from '../src/components/Loader/Loader.vue'
 import ProgressRoot from '../src/components/Progress/ProgressRoot.vue'
 import TabRoot from '../src/components/Tab/TabRoot.vue'
+
+// Parse the output separately so the SDK renders without a browser or portal target.
+const { document } = new Window()
 
 function styleAttributeValues(html: string): string[] {
   return [...html.matchAll(/\sstyle=(["'])(.*?)\1/g)].map(match => match[2] ?? '')
@@ -47,6 +53,30 @@ describe('SSR', () => {
       expect(element.getAttribute('tabindex')).toBe('-1')
       expect(element.getAttribute('style')).toBe(hiddenStyle)
     }
+  })
+
+  it('omits closed overlays and links the initially open Dialog to its title', async () => {
+    const closed = await renderToString(h(DialogRoot, { title: 'Closed' }))
+    expect(closed).not.toContain('dialog-content')
+    expect(closed).not.toContain('dialog-backdrop')
+    expect(closed).not.toContain('Closed')
+
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(createSSRApp(SsrAll))
+    const trigger = container.querySelector('button[data-slot="popover-trigger"]')!
+    expect(trigger.textContent).toBe('Menu')
+    expect(trigger.getAttribute('aria-haspopup')).toBe('dialog')
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+    expect(trigger.hasAttribute('data-closed')).toBe(true)
+    expect(trigger.hasAttribute('aria-controls')).toBe(false)
+    expect(container.querySelector('[data-slot="popover-content"]')).toBeNull()
+
+    expect(container.querySelector('[data-slot="dialog-backdrop"][data-open]')).toBeTruthy()
+    const content = container.querySelector('[role="dialog"][data-open]')!
+    expect(content.getAttribute('aria-modal')).toBe('true')
+    expect(content.querySelector(`#${content.getAttribute('aria-labelledby')}`)?.textContent).toBe('Dialog')
+    // The SDK links the description when it registers on the client.
+    expect(content.querySelector('[data-slot="dialog-description"]')?.textContent).toBe('Details')
   })
 
   it('links Field labels and descriptions before hydration and renders native form state', async () => {

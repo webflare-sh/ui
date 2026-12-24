@@ -4,7 +4,8 @@ description: >-
   Update a Vue or Nuxt consumer of @webflare/ui for the UI SDK migration
   targeting 0.3.0. Use for SDK peer conflicts, global CSS layer setup, async
   Button actions, Accordion and Tab navigation, Field and Switch selectors,
-  Select placement, keyboard behavior and form submission.
+  Dialog slots, Flyout trigger bindings, popup placement, keyboard behavior
+  and form submission.
 ---
 
 # Migrate a Webflare UI app to UI SDK
@@ -13,7 +14,7 @@ These steps apply to the upcoming 0.3.0 release. The published 0.2.0 release pre
 
 ## Required peers
 
-Keep Vue, Panda CSS and Reka UI. Accordion, Button, Field controls and labels, the default FormPrompt textarea, Switch and Tab use UI SDK. Dialog, Flyout and Progress still use Reka. Pin both SDK packages to the same tested beta.
+Keep Vue, Panda CSS and Reka UI. Accordion, Button, Dialog, Field controls and labels, Flyout, the default FormPrompt textarea, Switch and Tab use UI SDK. Only Progress still uses Reka. Pin both SDK packages to the same tested beta.
 
 ```bash
 bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
@@ -81,17 +82,43 @@ Use `FormData` or `useFormData()` and read by name. Checkbox and Switch render a
 
 Checked checkboxes and switches submit `on`. Unchecked ones submit nothing. Select submits the selected string or an empty string for the placeholder. Disabled fields are omitted, including the hidden full value of FieldUrl, which previously submitted even when disabled. To reset controlled choices, set their models explicitly. FormPrompt keeps its native form and its uncontrolled textarea named `message`. Enter inserts a newline.
 
-## Planned changes
+## Dialog
 
-These areas still use Reka. Wait for the corresponding component migration before changing an app.
+Keep `v-model:open` and the external button that sets it. Opening moves focus into the modal, traps Tab and locks page scrolling. The close button, Escape and a backdrop press return focus to the previously focused element when it is still available.
 
-### Flyout triggers and Dialog slots
+Remove Reka's `DialogTitle` and `DialogDescription` from `#title` and `#description`. Webflare now renders the title and description elements around the slot content. The props still render escaped text.
 
-Review custom triggers for new binding requirements and check whether title and description slots still need their own Reka elements.
+```vue
+<WfDialogRoot v-model:open="open">
+  <template #title>Archive draft?</template>
+  <template #description>You can <strong>restore</strong> it later.</template>
+</WfDialogRoot>
+```
 
-### CSS selectors and overlay placement
+`#header` still replaces the entire header. If you use it, include `DialogTitle`, an optional `DialogDescription` and a visible `DialogClose` from `@ui-sdk/vue/dialog` yourself.
 
-Inventory overrides that depend on Reka state attributes, positioning variables or portal locations. Check popup placement and form nesting after each overlay migrates.
+## Flyout
+
+The `#trigger` slot now exposes `{ open, toggle, triggerProps }`. Bind `triggerProps` to a single native button or WfButton. It supplies click, keyboard and hover handling, `aria-haspopup`, `aria-expanded`, `aria-controls` while the panel is mounted, and the element reference for positioning and focus return. Do not also attach `@click="toggle"`. A WfButton keeps `data-slot="button"`, so target your own class for custom trigger styles.
+
+```vue
+<WfFlyoutRoot>
+  <template #trigger="{ open, triggerProps }">
+    <WfButton v-bind="triggerProps" :label="open ? 'Close details' : 'View details'" />
+  </template>
+  <p>Project details</p>
+</WfFlyoutRoot>
+```
+
+Mouse hover opens immediately without moving focus. Leaving the trigger and panel starts a 150 ms close delay. Press the trigger during a preview to pin it. Touch and pen require a press. Clicking or using the keyboard to open a closed panel moves focus inside. Escape returns focus to the trigger. Keep `useFlyout` for standalone custom markup.
+
+Flyout prefers the bottom edge with `left` mapped to start and `right` to end. It now flips or shifts near viewport edges. Read `data-side` and `data-align` on the panel for actual placement. Replace `--reka-popover-trigger-width` with `--anchor-width` and `--reka-popover-content-available-height` with `--available-height`.
+
+## Overlay styles and DOM placement
+
+On Dialog content and backdrop and on Flyout trigger and content, replace `[data-state="open"]` and `[data-state="closed"]` with `[data-open]` and `[data-closed]`. Use `'&[data-open]'` and `'&[data-ending-style]'` in Flyout content overrides to match the recipe. Put exit animations on `[data-ending-style]` so they finish before unmount.
+
+Dialog and Flyout normally render in place in the browser's top layer, with a body portal fallback. Remove assumptions about body children and Reka popper wrappers. Check inherited styles, ancestor selectors and bubbling click handlers. If a layout rule such as `& > *` overrides panel sizing, scope it to `& > :not([popover])`. Keep dialogs and popup forms outside surrounding forms. Top-layer order takes precedence over ordinary page z-index.
 
 ## Verify
 
@@ -101,4 +128,6 @@ Inventory overrides that depend on Reka state attributes, positioning variables 
 - Check Accordion focus, panel animations and custom selectors in both orientations.
 - Arrow through a disabled tab and confirm the selected tab stays highlighted until another enabled tab receives focus.
 - Check the switch thumb in both color modes, Select positioning and keyboard focus, and the submitted values of named, unnamed and disabled fields.
+- Open a Dialog from an external button. Check Tab, Shift+Tab, Escape, backdrop dismissal and focus return. Escape in a nested Select or Flyout should close just that popup.
+- Check custom Flyout triggers with a mouse, keyboard and touch. Verify pinning, focus return and placement near viewport edges.
 - Run the app's typecheck, production build and SSR tests. Exercise any CommonJS imports on the deployment Node version because UI SDK ships ES modules.

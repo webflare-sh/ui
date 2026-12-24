@@ -26,6 +26,17 @@ describe('ssr', async () => {
     expect(html).not.toContain('<wf-card-root')
   })
 
+  it('renders an open WfDialogRoot and only the trigger of a closed WfFlyoutRoot', async () => {
+    const html = await $fetch('/')
+    expect(html).toContain('data-slot="dialog-content"')
+    expect(html).toContain('aria-modal="true"')
+    expect(html).toContain('Review draft')
+    const trigger = html.match(/<button [^>]*data-slot="popover-trigger"[^>]*>/)?.[0]
+    expect(trigger).toContain('aria-haspopup="dialog"')
+    expect(trigger).toContain('aria-expanded="false"')
+    expect(html).not.toContain('data-slot="popover-content"')
+  })
+
   it('renders the selected label and form value of WfFieldSelect before hydration', async () => {
     const html = await $fetch('/')
     expect(html).toMatch(/<label [^>]*for="topic"[^>]*>Topic/)

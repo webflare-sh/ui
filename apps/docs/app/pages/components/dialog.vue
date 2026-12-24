@@ -22,6 +22,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #actions>
+      <p>The <code>title</code> and <code>description</code> props render escaped text. For custom markup, put the content directly in <code>#title</code> and <code>#description</code>. Webflare supplies both elements and links them to the dialog. Remove any Reka wrappers from these slots.</p>
       <p>Cancel leaves the draft unchanged. Confirm updates the parent and closes the panel. The close-icon slot keeps the built-in close button.</p>
       <DocDemo :code="actionsCode">
         <DialogActions />
@@ -29,12 +30,14 @@ const sections = {
     </template>
     <template #composition>
       <p>Import <code>Dialog</code> and render <code>Dialog.Root</code>, or import <code>DialogRoot</code> directly from <code>@webflare/ui</code>. In Nuxt, pair a <NuxtLink to="/components/button">Button</NuxtLink> with <code>WfDialogRoot</code>. Bind <code>v-model:open</code> and put actions in the default slot. Set the model to false to dismiss programmatically.</p>
+      <p>The modal displays in the browser’s top layer and stays where you placed it in the DOM. Keep it outside surrounding forms so its fields do not submit with them.</p>
     </template>
     <template #api>
       <DocApiSection :parts="dialog" />
     </template>
     <template #accessibility>
-      <p>Provide a title and description. Tab and Shift+Tab move within the modal. Escape dismisses it. Keep a visible close action and return focus to the opener when the task ends. If replacing the header, supply the accessible title, description and close control yourself.</p>
+      <p>Focus moves into the dialog when it opens. Tab and Shift+Tab stay inside, and the page cannot scroll. The close button, Escape and a backdrop press dismiss the dialog and return focus to the previously focused element.</p>
+      <p>Use <code>#header</code> only to replace the entire header. Include <code>DialogTitle</code>, an optional <code>DialogDescription</code> and a visible <code>DialogClose</code> from <code>@ui-sdk/vue/dialog</code> to preserve the accessible name and close action.</p>
     </template>
   </DocArticle>
 </template>

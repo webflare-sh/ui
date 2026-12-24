@@ -2,7 +2,7 @@ import type { Reference } from './types'
 
 export const dialog = [{
   name: 'DialogRoot',
-  description: 'Renders a modal through a portal. Target content to style the panel. There is no root CSS key.',
+  description: 'Renders a modal in the browser’s top layer. Style the panel with content and the backdrop with overlay.',
   props: {
     open: ['boolean', 'false', 'Control visibility with v-model:open.'],
     title: ['string', '—', 'Accessible title rendered as text.'],
@@ -14,8 +14,8 @@ export const dialog = [{
   slots: {
     'default': 'Body content and actions.',
     'header': 'Replaces the entire header, including the close button.',
-    'title': 'Replaces the title element. Include a Reka DialogTitle.',
-    'description': 'Replaces the description element. Include a Reka DialogDescription.',
+    'title': 'Content inside the built-in title element. Overrides the title prop.',
+    'description': 'Content inside the built-in description element. Overrides the description prop.',
     'close-icon': 'Replaces the icon inside the close button.',
   },
   css: ['overlay', 'content', 'header', 'titleWrap', 'title', 'description', 'close', 'body'],

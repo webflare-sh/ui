@@ -131,9 +131,9 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
       label="Website"
     />
     <FlyoutRoot label="Menu">
-      <FlyoutDropdown>
-        Item
-      </FlyoutDropdown>
+      <template #dropdown>
+        <FlyoutDropdown>Item</FlyoutDropdown>
+      </template>
     </FlyoutRoot>
     <FormPrompt
       id="prompt"

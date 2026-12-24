@@ -9,6 +9,13 @@
         disabled
       />
     </WfCardRoot>
+    <WfDialogRoot
+      :open="true"
+      title="Review draft"
+    />
+    <WfFlyoutRoot label="Options">
+      Details
+    </WfFlyoutRoot>
     <WfFieldSelect
       id="topic"
       label="Topic"

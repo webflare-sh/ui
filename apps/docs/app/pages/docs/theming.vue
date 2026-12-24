@@ -18,6 +18,7 @@ const sections = { roles: 'Semantic colors', overrides: 'Style overrides', modes
       <DocDemo :code="snippet">
         <ButtonCustom />
       </DocDemo>
+      <p>For Dialog and Flyout, replace <code>[data-state="open"]</code> and <code>[data-state="closed"]</code> with <code>[data-open]</code> and <code>[data-closed]</code>. Use <code>&amp;[data-ending-style]</code> in Panda overrides for the exit animation. Flyout reports its placement with <code>data-side</code> and <code>data-align</code>.</p>
       <p>Button accepts root. Dialog uses content for the panel. Among composed Field controls only Switch and Url accept css.</p>
     </template>
     <template #modes>
@@ -27,7 +28,7 @@ const sections = { roles: 'Semantic colors', overrides: 'Style overrides', modes
         label="panda.config.ts · inside defineConfig"
         :code="theme"
       />
-      <p>Set the class on <code>document.documentElement</code> before first paint so portaled menus and dialogs inherit it. Restore the saved choice or fall back to the system preference. Remove dark to return to light.</p>
+      <p>Dialog, Flyout and Select normally render in place in the browser’s top layer. Their content inherits local styles and matches ancestor selectors. Use <code>&amp; &gt; :not([popover])</code> to exclude these panels from direct child layout rules. Set the class on <code>document.documentElement</code> before first paint so it also reaches the body portal fallback. Restore the saved choice or fall back to the system preference. Remove dark to return to light.</p>
       <p>When a semantic token cannot express a difference, put matching <code>_dark</code> and <code>_osDark</code> values inside the property with its base value.</p>
     </template>
     <template #typography>
