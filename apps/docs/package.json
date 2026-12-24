@@ -6,6 +6,7 @@
     "setup": "nuxt prepare && panda codegen --clean && bun scripts/generateTokens.ts",
     "dev": "bun run setup && nuxt dev",
     "generate": "bun run setup && nuxt generate",
+    "verify": "bun run setup && nuxt typecheck && nuxt generate",
     "preview": "bun scripts/preview.ts",
     "typecheck": "bun run setup && nuxt typecheck"
   },

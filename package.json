@@ -110,6 +110,7 @@
     "generate:docs": "bun run link:package && bun run --filter='@webflare/ui-docs' generate",
     "preview:docs": "bun run --filter='@webflare/ui-docs' preview",
     "typecheck:docs": "bun run link:package && bun run --filter='@webflare/ui-docs' typecheck",
+    "verify:docs": "bun run link:package && bun run --filter='@webflare/ui-docs' verify",
     "test": "bun run link:package && bun run --filter='@webflare/ui-components' test && bun run --filter='@webflare/design-preset' test && bun run test:repo && bun run --filter='@webflare/ui-nuxt' test",
     "test:repo": "vitest run",
     "prepublishOnly": "bun run build",

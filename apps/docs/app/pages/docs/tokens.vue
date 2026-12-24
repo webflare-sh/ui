@@ -7,11 +7,11 @@ const sections = {
   radii: 'Radii', shadows: 'Shadows', motion: 'Motion', breakpoints: 'Breakpoints', containers: 'Container queries',
 }
 const categories = {
-  colors: ['colors', 'opacity'], palettes: ['colors'],
+  colors: ['colors', 'opacity'], palettes: ['palettes'],
   typography: ['fonts', 'fontSizes', 'fontWeights', 'lineHeights', 'letterSpacings'],
   spacing: ['spacing', 'sizes'], radii: ['radii'], shadows: ['shadows'],
   motion: ['durations', 'easings'], breakpoints: ['breakpoints'], containers: ['containers'],
-}
+} as const
 </script>
 
 <template>
@@ -32,7 +32,6 @@ const categories = {
     >
       <TokenGallery
         :categories="kinds"
-        :palette="section === 'palettes'"
         :query="query"
       />
     </template>
