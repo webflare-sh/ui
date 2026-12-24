@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1
+
+[compare changes](https://github.com/webflare-sh/ui/compare/1.0.0...1.0.1)
+
+### Improvements
+
+- Simplified build orchestration: the root `dist/` is assembled once per build, development commands work on a fresh checkout, and CI typechecks the root scripts and the Nuxt module ([#49](https://github.com/webflare-sh/ui/pull/49)).
+- Retired the duplicate Nuxt playground and its second `bun.lock`. Preset, repository and Nuxt test suites are reorganized with full coverage preserved ([#50](https://github.com/webflare-sh/ui/pull/50)).
+- Replaced `@iconify/json` with `@iconify-json/ph` and made icon generation explicit with `bun run build:icons`. Static recipe results are shared, injection fallbacks are created lazily, and List, PricingCard, Carousel and Accordion allocate fewer objects. Consumer bundle and CSS size checks run in CI ([#51](https://github.com/webflare-sh/ui/pull/51)).
+- Simplified documentation maintenance: `verify:docs` prepares the docs once in CI and deployment, API validation now checks default values and required props, the metadata transpilation workaround is removed, and the token gallery is grouped ahead of time ([#53](https://github.com/webflare-sh/ui/pull/53)).
+
 ## 1.0.0
 
 [compare changes](https://github.com/webflare-sh/ui/compare/0.2.0...1.0.0)
