@@ -1,7 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import ts from 'typescript'
 import * as library from '@webflare/ui'
 import { families, pages } from '../../../apps/docs/app/navigation'
 import type { ApiPart, ComposableReference, Props } from '../../../apps/docs/app/api/types'
@@ -19,10 +21,17 @@ interface FamilyModule {
   [key: string]: ApiPart[] | Props | ComposableReference | undefined
 }
 
-const modules = import.meta.glob<FamilyModule>([
-  '../../../apps/docs/app/api/*.ts',
-  '!../../../apps/docs/app/api/types.ts',
-], { eager: true })
+// Transpile the metadata here instead of letting Vite load it, because Vite
+// resolves the docs tsconfig and fails on a clean checkout before `nuxt prepare`.
+const tempDir = mkdtempSync(join(tmpdir(), 'docs-contract-'))
+const modules: Record<string, FamilyModule> = {}
+const apiDir = join(app, 'api')
+for (const file of readdirSync(apiDir).filter(name => name.endsWith('.ts') && name !== 'types.ts').sort()) {
+  const output = join(tempDir, file.replace(/\.ts$/, '.mjs'))
+  writeFileSync(output, ts.transpileModule(readFileSync(join(apiDir, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext } }).outputText)
+  modules[file] = await import(pathToFileURL(output).href) as FamilyModule
+}
+rmSync(tempDir, { recursive: true, force: true })
 
 const references = Object.entries(modules).map(([file, metadata]) => {
   const slug = basename(file, '.ts')
