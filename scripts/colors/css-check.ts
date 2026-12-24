@@ -3,7 +3,7 @@
  *
  * The package ships no compiled CSS, so the CSS is generated first with
  * `panda cssgen` from a throwaway config that loads the preset, the
- * component sources, and the playground pages. Then:
+ * component sources, docs and playground pages. Then:
  *
  * - every `var(--colors-*)` must be declared somewhere in that CSS;
  * - a color property must not contain a raw token name such as `brand.pale`
@@ -23,7 +23,7 @@ export interface CssIssue {
 
 /**
  * Sources the check extracts styles from, relative to the repository root:
- * the components and the playground, which `bun run lint` and the build do
+ * the components, docs and playground, which `bun run lint` and the build do
  * not check for stale tokens.
  */
 export const CHECKED_SOURCES = [
@@ -49,7 +49,7 @@ export interface GenerateOptions {
   include?: string[]
 }
 
-/** Generate the full CSS of the preset plus every component and playground style. */
+/** Generate the full CSS of the preset plus component, docs and playground styles. */
 export function generateCss(options: GenerateOptions = {}): string {
   const workDir = join(rootDir, 'node_modules/.cache/color-checks', options.name ?? 'default')
   const include = options.include ?? CHECKED_SOURCES.map(source => join(rootDir, source))

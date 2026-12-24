@@ -1,0 +1,81 @@
+import type { Reference } from './types'
+
+export const pricingCard: Reference = [
+  {
+    name: 'PricingCardRoot',
+    description: 'Provides plan data and styles to its children. Add the parts you want to display.',
+    props: {
+      title: ['string', '—', 'Plan name.'],
+      titleTag: ['string', 'div', 'Title element.'],
+      subtitle: ['string', '—', 'Supporting text.'],
+      price: ['string', '—', 'Formatted price.'],
+      features: ['string[]', '[]', 'Feature descriptions as trusted HTML.'],
+      featuresState: ['\'default\' | \'primary\' | \'success\' | \'danger\' | \'info\'', 'success', 'ListState for feature markers.'],
+      featuresSize: ['\'sm\' | \'md\' | \'lg\'', 'md', 'ListSize for feature rows.'],
+      highlight: ['boolean', 'false', 'Emphasize the border and outline.'],
+      css: ['PricingCardRootCss', '—', 'Override the root styles.'],
+    },
+    slots: {
+      before: 'Before the plan content.',
+      default: 'Plan parts in display order.',
+      after: 'After the plan content.',
+    },
+    css: ['root'],
+  },
+  {
+    name: 'PricingCardHeader',
+    description: 'Displays the plan identity.',
+    props: {
+      title: ['string', 'context', 'Override the plan name.'],
+      titleTag: ['string', 'context', 'Override the title element. Falls back to div.'],
+      subtitle: ['string', 'context', 'Override the supporting text.'],
+      css: ['PricingCardHeaderCss', '—', 'Override individual parts.'],
+    },
+    slots: {
+      prepend: 'Before the title group.',
+      default: 'Replaces the title group.',
+      title: 'Replaces the title element.',
+      subtitle: 'Replaces the subtitle paragraph.',
+      append: 'After the title group, for example PricingCardPricing.',
+    },
+    css: ['root', 'headerPackage', 'title', 'subtitle'],
+  },
+  {
+    name: 'PricingCardPricing',
+    description: 'Displays a price and optional billing period.',
+    props: {
+      price: ['string', 'context', 'Override the formatted price.'],
+      css: ['PricingCardPricingCss', '—', 'Override individual parts.'],
+    },
+    slots: {
+      'default': 'Replaces both price and add-on.',
+      'price': 'Replaces the price text and wrapper.',
+      'pricing-addon': 'Content after the price.',
+    },
+    css: ['root', 'price'],
+  },
+  {
+    name: 'PricingCardBody',
+    description: 'Renders a List when features are available.',
+    props: {
+      features: ['string[]', 'context', 'Override the plan features. An empty array hides the list.'],
+      css: ['PricingCardBodyCss', '—', 'Override individual parts.'],
+    },
+    slots: {
+      default: 'Replaces the entire list.',
+    },
+    css: ['root', 'feature', 'featureIcon'],
+  },
+  {
+    name: 'PricingCardBadge',
+    description: 'Places a label on the top edge of the card.',
+    props: {
+      label: ['string', 'Featured', 'Badge text.'],
+      css: ['PricingCardBadgeCss', '—', 'Override the root styles.'],
+    },
+    slots: {
+      default: 'Replaces the label.',
+    },
+    css: ['root'],
+  },
+]

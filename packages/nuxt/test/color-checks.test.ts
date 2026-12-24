@@ -12,14 +12,15 @@ describe('CSS color check', () => {
   it('passes on the generated CSS', () => {
     const css = generateCss()
     expect(css).toContain('--colors-primary:')
-    // Only the playground uses black/17.5 at rest (the carousel slide), so
-    // this class is missing when the playground drops out of the check.
+    // Only the docs carousel uses black/17.5 at rest, so
+    // this class is missing when the docs app drops out of the check.
     expect(css).toContain('.bg_black\\/17\\.5')
     expect(checkCss(css)).toEqual([])
   })
 
-  it('reads the playground pages as well as the components', () => {
+  it('reads the docs app, playground and components', () => {
     expect(CHECKED_SOURCES).toEqual(expect.arrayContaining([
+      'apps/docs/app/**/*.{js,ts,vue}',
       'packages/components/src/**/*.{js,ts,vue}',
       'packages/nuxt/playground/app.vue',
       'packages/nuxt/playground/{components,pages}/**/*.{js,ts,vue}',
