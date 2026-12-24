@@ -3,8 +3,10 @@ import type { Reference } from './types'
 export const tab: Reference = [
   {
     name: 'TabRoot',
-    description: 'Manages selection and renders the list of triggers.',
+    description: 'Set aria-label or aria-labelledby on the tab list. The class attribute stays on the outer element and css.root styles the list.',
     props: {
+      ariaLabel: ['string', '—', 'Accessible name for the tab list.'],
+      ariaLabelledby: ['string', '—', 'IDs of elements that name the tab list.'],
       modelValue: ['string', '—', 'Selected value bound with v-model.'],
       defaultValue: ['string', '—', 'Initial selection when modelValue is absent. Omit both to start with no selection.'],
       orientation: ['\'horizontal\' | \'vertical\'', 'horizontal', 'Direction for keyboard navigation.'],

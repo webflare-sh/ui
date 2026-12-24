@@ -3,9 +3,8 @@
  * @component FieldTextarea
  * @description Textarea with label, helper text, and error.
  */
+import { fieldBaseProps } from './fieldBaseProps'
 import FieldBase from './FieldBase.vue'
-import FieldLabel from './FieldLabel.vue'
-import FieldFooter from './FieldFooter.vue'
 import ControlTextarea from '../../internal/controls/ControlTextarea.vue'
 import type { FieldSharedProps } from './types'
 
@@ -23,19 +22,7 @@ const model = defineModel<string | null>()
 </script>
 
 <template>
-  <FieldBase
-    :id="id || undefined"
-    :error="error"
-    :message="message"
-  >
-    <FieldLabel
-      v-if="label"
-      :disabled="disabled"
-      :label="label"
-      :required="required"
-      size="sm"
-    />
-
+  <FieldBase v-bind="fieldBaseProps(props)">
     <ControlTextarea
       v-model="model"
       v-bind="$attrs"
@@ -45,9 +32,8 @@ const model = defineModel<string | null>()
       :disabled="disabled"
       :required="required"
       :size="size"
+      :css="props.css"
       :class="props.class"
     />
-
-    <FieldFooter />
   </FieldBase>
 </template>

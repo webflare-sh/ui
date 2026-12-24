@@ -78,7 +78,7 @@ const styles = flyoutStyles.raw()
       <PopoverTrigger
         v-else
         :class="[withCss(styles.trigger, props.css?.trigger), open ? 'active' : null]"
-        :aria-label="ariaLabel || label"
+        :aria-label="ariaLabel"
       >
         <span
           v-if="props.icon"

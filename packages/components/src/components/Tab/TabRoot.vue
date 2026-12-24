@@ -6,7 +6,11 @@ import { withCss } from '../../internal/css'
 import TabItem from './TabItem.vue'
 import type { TabChangePayload, TabItemData, TabRootCss } from './types'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<{
+  ariaLabel?: string
+  ariaLabelledby?: string
   modelValue?: string
   defaultValue?: string
   orientation?: 'horizontal' | 'vertical'
@@ -49,12 +53,17 @@ const handleUpdate = (value: string | null) => {
 
 <template>
   <Tabs
+    v-bind="$attrs"
     :value="internalValue"
     :orientation="orientation"
     :loop="loop"
     @update:value="handleUpdate"
   >
-    <TabsList :class="withCss(styles.root, props.css?.root)">
+    <TabsList
+      :aria-label="ariaLabel"
+      :aria-labelledby="ariaLabelledby"
+      :class="withCss(styles.root, props.css?.root)"
+    >
       <TabItem
         v-for="item in items"
         :key="item.value"

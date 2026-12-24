@@ -59,6 +59,7 @@ const handleSubmit = (event: Event) => {
       <slot name="textarea">
         <Textarea
           name="message"
+          :aria-label="ariaLabel || placeholder || 'Message'"
           :class="withCss(styles.textarea, props.css?.textarea)"
           :placeholder="placeholder"
         />

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, onTestFinished, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import FieldSwitch from '../src/components/Field/FieldSwitch.vue'
 import SwitchRoot from '../src/components/Switch/SwitchRoot.vue'
@@ -33,6 +33,9 @@ describe('Switch', () => {
 
   it('toggles a nullable FieldSwitch by label, submits once and preserves Field validity', async () => {
     const form = document.createElement('form')
+    // Explicit label targets resolve through the document in happy-dom.
+    document.body.append(form)
+    onTestFinished(() => form.remove())
     const wrapper = mount(FieldSwitch, {
       attachTo: form,
       props: {

@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect } from 'vitest'
+import { afterEach, onTestFinished, describe, it, expect } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import FieldCheckbox from '../src/components/Field/FieldCheckbox.vue'
@@ -265,6 +265,9 @@ describe('FieldUrl', () => {
 describe('FieldCheckbox', () => {
   it('toggles once per label click and validates and submits one native checkbox', async () => {
     const form = document.createElement('form')
+    // Explicit label targets resolve through the document in happy-dom.
+    document.body.append(form)
+    onTestFinished(() => form.remove())
     const wrapper = mount(FieldCheckbox, {
       attachTo: form,
       props: { name: 'terms', label: 'Accept', modelValue: null, required: true },

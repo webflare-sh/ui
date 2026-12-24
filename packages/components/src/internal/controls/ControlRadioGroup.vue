@@ -2,8 +2,12 @@
 import { computed } from 'vue'
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/vue/radio'
 import { radioGroupStyles } from './choiceStyles'
+import { withCss } from '../css'
+import type { FieldCss } from '../../components/Field/types'
 import { useFieldControl } from './useFieldControl'
 import type { ControlSize, FieldOption } from './types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   id?: string
@@ -13,6 +17,7 @@ const props = withDefaults(defineProps<{
   required?: boolean
   size?: ControlSize
   class?: unknown
+  css?: FieldCss
 }>(), {
   options: () => [],
   size: 'md',
@@ -20,7 +25,7 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<string | null>()
 
-const { id, describedBy, invalid } = useFieldControl(props)
+const { invalid, controlAttrs } = useFieldControl(props, 'composite')
 
 // The SDK generates a form name to validate required radios as a group.
 // Once an unnamed group has a selection, drop that name from submission.
@@ -28,19 +33,26 @@ const nativeRequired = computed(() =>
   props.required && (!!props.name || !props.options.some(option => option.value === model.value)),
 )
 
-const classes = computed(() => radioGroupStyles({ size: props.size }))
+const classes = computed(() => {
+  const styles = radioGroupStyles.raw({ size: props.size })
+  return {
+    root: withCss(styles.root, props.css?.control),
+    item: withCss(styles.item),
+    control: withCss(styles.control),
+    indicator: withCss(styles.indicator),
+    label: withCss(styles.label),
+  }
+})
 </script>
 
 <template>
   <RadioGroup
-    :id="id"
+    v-bind="controlAttrs($attrs)"
     :name="name || undefined"
     :required="nativeRequired"
     :aria-required="required || undefined"
     :disabled="disabled"
     :value="model ?? null"
-    :aria-invalid="invalid"
-    :aria-describedby="describedBy"
     :class="[classes.root, props.class]"
     @update:value="model = $event"
   >

@@ -27,7 +27,8 @@ export {
 }
 
 export type { FieldOption, UrlCss } from '../../internal/controls/types'
-export type { FieldSharedProps } from './types'
+export { useField } from '../../composables/field'
+export type { FieldSharedProps, FieldPartCss, FieldBaseCss, FieldCss, FieldSwitchCss, FieldUrlCss } from './types'
 
 const Field: {
   Input: typeof FieldInput

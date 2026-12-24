@@ -3,13 +3,13 @@
  * @component FieldRadioGroup
  * @description Radio group with label, helper text, and error.
  */
-import { useId } from 'vue'
+import { fieldBaseProps } from './fieldBaseProps'
 import FieldBase from './FieldBase.vue'
-import FieldLabel from './FieldLabel.vue'
-import FieldFooter from './FieldFooter.vue'
 import ControlRadioGroup from '../../internal/controls/ControlRadioGroup.vue'
 import type { FieldSharedProps } from './types'
 import type { FieldOption } from '../../internal/controls/types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<FieldSharedProps & {
   options?: FieldOption[]
@@ -19,35 +19,20 @@ const props = withDefaults(defineProps<FieldSharedProps & {
 })
 
 const model = defineModel<string | null>()
-const labelId = useId()
 </script>
 
 <template>
-  <FieldBase
-    :id="id || undefined"
-    :error="error"
-    :message="message"
-  >
-    <FieldLabel
-      v-if="label"
-      :id="labelId"
-      :disabled="disabled"
-      :label="label"
-      :required="required"
-      size="sm"
-    />
-
+  <FieldBase v-bind="fieldBaseProps(props)">
     <ControlRadioGroup
       v-model="model"
-      :aria-labelledby="label ? labelId : undefined"
+      v-bind="$attrs"
       :options="options"
       :name="name"
       :disabled="disabled"
       :required="required"
       :size="size"
+      :css="props.css"
       :class="props.class"
     />
-
-    <FieldFooter />
   </FieldBase>
 </template>

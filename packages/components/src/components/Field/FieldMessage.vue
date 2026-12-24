@@ -4,31 +4,17 @@
  * @description Helper text. Reads the Field.Base context when `message` is omitted.
  * Rendered as HTML.
  */
-import { inject, computed } from 'vue'
-import { fieldStyles } from './styles'
-import { fieldContextKey } from '../../internal/controls/context'
+import { useFeedback, type FeedbackProps } from './useFeedback'
 
-const props = withDefaults(defineProps<{
-  message?: string | null
-  id?: string
-  class?: unknown
-}>(), {
-  message: null,
-})
-
-const fieldContext = inject(fieldContextKey, null)
-
-const displayMessage = computed(() => props.message || fieldContext?.message.value || null)
-const messageId = computed(() => props.id || fieldContext?.messageId.value || undefined)
-
-const classes = fieldStyles()
+const props = defineProps<FeedbackProps>()
+const { id, message, classes } = useFeedback(props, 'message')
 </script>
 
 <template>
   <span
-    v-if="displayMessage"
-    :id="messageId"
-    :class="[classes.message, props.class]"
-    v-html="displayMessage"
+    v-if="message"
+    :id="id"
+    :class="[classes, props.class]"
+    v-html="message"
   />
 </template>

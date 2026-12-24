@@ -4,32 +4,18 @@
  * @description Error text. Reads the Field.Base context when `message` is omitted.
  * Rendered as HTML.
  */
-import { inject, computed } from 'vue'
-import { fieldStyles } from './styles'
-import { fieldContextKey } from '../../internal/controls/context'
+import { useFeedback, type FeedbackProps } from './useFeedback'
 
-const props = withDefaults(defineProps<{
-  message?: string | null
-  id?: string
-  class?: unknown
-}>(), {
-  message: null,
-})
-
-const fieldContext = inject(fieldContextKey, null)
-
-const displayMessage = computed(() => props.message || fieldContext?.errorMessage.value || null)
-const errorId = computed(() => props.id || fieldContext?.errorId.value || undefined)
-
-const classes = fieldStyles()
+const props = defineProps<FeedbackProps>()
+const { id, message, classes } = useFeedback(props, 'error')
 </script>
 
 <template>
   <span
-    v-if="displayMessage"
-    :id="errorId"
-    :class="[classes.error, props.class]"
+    v-if="message"
+    :id="id"
+    :class="[classes, props.class]"
     role="alert"
-    v-html="displayMessage"
+    v-html="message"
   />
 </template>

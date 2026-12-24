@@ -47,7 +47,7 @@ const sections = {
       />
     </template>
     <template #accessibility>
-      <p>Give the form an accessible name and each control a visible label. The built-in textarea has a placeholder only. Use a labeled <NuxtLink to="/components/field#FieldTextarea">FieldTextarea</NuxtLink> for permanent instructions. Announce results with an output or alert.</p>
+      <p>Give the form an accessible name and each control a visible label. The built-in textarea uses ariaLabel, then the placeholder, then “Message” as its accessible name. Use a labeled <NuxtLink to="/components/field#FieldTextarea">FieldTextarea</NuxtLink> for permanent instructions. Announce results with an output or alert.</p>
     </template>
   </DocArticle>
 </template>

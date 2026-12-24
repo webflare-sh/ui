@@ -2,8 +2,13 @@
 import { computed } from 'vue'
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import { checkboxStyles } from './choiceStyles'
+import FieldRequired from '../../components/Field/FieldRequired.vue'
+import { withCss } from '../css'
+import type { FieldCss } from '../../components/Field/types'
 import { useFieldControl } from './useFieldControl'
 import type { ControlSize } from './types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   id?: string
@@ -13,34 +18,34 @@ const props = withDefaults(defineProps<{
   required?: boolean
   size?: ControlSize
   class?: unknown
+  css?: FieldCss
 }>(), {
   size: 'md',
 })
 
 const model = defineModel<boolean | null>({ default: false })
 
-const { id, describedBy, invalid } = useFieldControl(props)
+const { id, controlAttrs } = useFieldControl(props)
 
-const classes = computed(() => checkboxStyles({ size: props.size }))
+const styles = computed(() => checkboxStyles.raw({ size: props.size }))
 </script>
 
 <template>
   <label
-    :class="[classes.root, props.class]"
+    :for="id"
+    :class="withCss(styles.root)"
     :data-disabled="disabled ? '' : undefined"
   >
     <Checkbox
-      :id="id"
+      v-bind="controlAttrs($attrs)"
       :name="name || undefined"
       :required="required"
       :disabled="disabled"
       :checked="model === true"
-      :aria-invalid="invalid"
-      :aria-describedby="describedBy"
-      :class="classes.control"
+      :class="[withCss(styles.control, css?.control), props.class]"
       @update:checked="model = $event === true"
     >
-      <CheckboxIndicator :class="classes.indicator">
+      <CheckboxIndicator :class="withCss(styles.indicator)">
         <span
           class="icon icon-check-bold"
           aria-hidden="true"
@@ -49,7 +54,7 @@ const classes = computed(() => checkboxStyles({ size: props.size }))
     </Checkbox>
     <span
       v-if="label"
-      :class="classes.label"
-    >{{ label }}</span>
+      :class="withCss(styles.label, css?.label)"
+    >{{ label }}<FieldRequired v-if="required" /></span>
   </label>
 </template>

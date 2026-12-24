@@ -5,8 +5,12 @@
  */
 import { Input } from '@ui-sdk/vue/input'
 import { controlStyles } from './controlStyles'
+import { withCss } from '../css'
+import type { FieldCss } from '../../components/Field/types'
 import { useFieldControl } from './useFieldControl'
 import type { ControlInputType, ControlSize, ControlValid } from './types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   type?: ControlInputType
@@ -19,6 +23,7 @@ const props = withDefaults(defineProps<{
   size?: ControlSize
   valid?: ControlValid
   class?: unknown
+  css?: FieldCss
 }>(), {
   type: 'text',
   size: 'md',
@@ -27,22 +32,20 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<string | null>()
 
-const { id, describedBy, valid, invalid } = useFieldControl(props)
+const { valid, controlAttrs } = useFieldControl(props)
 </script>
 
 <template>
   <Input
-    :id="id"
+    v-bind="controlAttrs($attrs)"
     :name="name || undefined"
-    :class="[controlStyles({ size, valid }), props.class]"
+    :class="[withCss(controlStyles.raw({ size, valid }), props.css?.control), props.class]"
     :type="type"
     :placeholder="placeholder || undefined"
     :value="model ?? ''"
     :disabled="disabled"
     :required="required"
     :autocomplete="autocomplete || undefined"
-    :aria-invalid="invalid"
-    :aria-describedby="describedBy"
     @update:value="model = $event"
   />
 </template>

@@ -1,23 +1,16 @@
-import { computed, inject } from 'vue'
+import { computed, inject, useId, type AriaAttributes } from 'vue'
 import { fieldContextKey } from './context'
 import type { ControlValid } from './types'
 
-/**
- * Wiring every control shares with `FieldBase`: the element id, ARIA links to
- * the message and error, and the validity state.
- *
- * `valid` on the control wins. Otherwise an error on the surrounding field
- * marks the control invalid.
- */
-export function useFieldControl(props: { id?: string, valid?: ControlValid }) {
+function mergeIds(...lists: unknown[]) {
+  const ids = lists.flatMap(list => typeof list === 'string' ? list.split(/\s+/) : [])
+  return [...new Set(ids.filter(Boolean))].join(' ') || undefined
+}
+
+export function useFieldControl(props: { id?: string, valid?: ControlValid }, labelMode: 'native' | 'composite' = 'native') {
   const field = inject(fieldContextKey, null)
-
-  const id = computed(() => props.id || field?.fieldId.value || undefined)
-
-  const describedBy = computed(() => {
-    const ids = [field?.errorId.value, field?.messageId.value].filter(Boolean)
-    return ids.length > 0 ? ids.join(' ') : undefined
-  })
+  const autoId = field ? undefined : useId()
+  const id = computed(() => props.id || field?.fieldId.value || `field-${autoId}`)
 
   const valid = computed<ControlValid>(() => {
     if (props.valid === true || props.valid === false) {
@@ -25,13 +18,18 @@ export function useFieldControl(props: { id?: string, valid?: ControlValid }) {
     }
     return field?.hasError.value ? false : 'none'
   })
-
   const invalid = computed(() => valid.value === false)
 
-  return {
-    id,
-    describedBy,
-    valid,
-    invalid,
+  // Read fallthrough attributes during render so changes to them are reflected too.
+  function controlAttrs(attrs: Record<string, unknown> & Pick<AriaAttributes, 'aria-invalid'> = {}) {
+    return {
+      ...attrs,
+      'id': id.value,
+      'aria-invalid': invalid.value || attrs['aria-invalid'] || false,
+      'aria-describedby': mergeIds(field?.errorId.value, field?.messageId.value, attrs['aria-describedby']),
+      'aria-labelledby': mergeIds(labelMode === 'composite' && field?.labelId.value, attrs['aria-labelledby']),
+    }
   }
+
+  return { id, valid, invalid, controlAttrs }
 }

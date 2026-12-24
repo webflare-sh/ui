@@ -6,7 +6,7 @@ export const flyout: Reference = [
     description: 'Manages visibility internally. There is no open model.',
     props: {
       icon: ['string', '—', 'Full icon classes before the label.'],
-      label: ['string', '—', 'Trusted HTML for the trigger and fallback accessible name.'],
+      label: ['string', '—', 'Trusted HTML for the trigger. Its visible text provides the default accessible name.'],
       ariaLabel: ['string', '—', 'Plain accessible name for the built-in trigger.'],
       direction: ['\'left\' | \'right\'', 'left', 'Edge aligned with the trigger.'],
       openOnHover: ['boolean', 'true', 'Enable mouse hover in addition to click.'],

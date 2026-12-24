@@ -9,7 +9,7 @@ export const form: Reference = [
       id: ['string', '—', 'Unique form ID.', true],
       name: ['string', '—', 'Form name.', true],
       method: ['\'get\' | \'post\'', 'post', 'Native form method.'],
-      ariaLabel: ['string', '—', 'Accessible name for the form.'],
+      ariaLabel: ['string', '—', 'Accessible name for the form and the built-in textarea.'],
       placeholder: ['string', '—', 'Hint for the built-in textarea.'],
       css: ['FormPromptCss', '—', 'Override individual parts.'],
     },

@@ -4,6 +4,9 @@ import { describe, it, expect } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import SsrAll from './ssr-all.vue'
+import { controls, CustomInput } from './fieldCases'
+import Field from '../src/components/Field'
+import FlyoutRoot from '../src/components/Flyout/FlyoutRoot.vue'
 import AccordionRoot from '../src/components/Accordion/AccordionRoot.vue'
 import Button from '../src/components/Button/Button.vue'
 import CardBody from '../src/components/Card/CardBody.vue'
@@ -264,5 +267,99 @@ describe('SSR', () => {
     expect(html).toContain('anim-n_wfSpin')
     expect(html).toContain('autocomplete="current-password"')
     expect(styleAttributeValues(html)).toEqual([])
+  })
+})
+
+describe('Accessible names before hydration', () => {
+  it.each(controls)('$name renders the control attributes and label relationships', async ({ component, name, selector, composite }) => {
+    const container = document.createElement('div')
+    const feedback = name === 'SwitchRoot' ? {} : { message: 'Help', error: 'Invalid' }
+    container.innerHTML = await renderToString(h(component, {
+      ...feedback,
+      'id': 'item',
+      'label': 'Value',
+      'maxlength': '42',
+      'aria-labelledby': 'external external',
+      'aria-describedby': 'more more',
+      'css': { root: { color: 'primary' } },
+    }))
+    const control = container.querySelector(selector)!
+    expect(control.id).toBe('item')
+    expect(container.querySelector('label')?.htmlFor).toBe('item')
+    expect(control.getAttribute('aria-labelledby')).toBe(composite ? 'item-label external' : 'external')
+    if (composite) expect(container.querySelector('#item-label')?.textContent?.trim()).toBe('Value')
+    expect(control.getAttribute('aria-describedby')).toBe(name === 'SwitchRoot' ? 'more' : 'item-error item-message more')
+    expect(control.getAttribute('maxlength')).toBe('42')
+    expect(container.firstElementChild?.hasAttribute('maxlength')).toBe(false)
+    expect(container.firstElementChild?.classList.contains('c_primary')).toBe(true)
+
+    container.innerHTML = await renderToString(h(component, { 'aria-label': 'Only name' }))
+    const named = container.querySelector(selector)!
+    expect(named.getAttribute('aria-label')).toBe('Only name')
+    expect(named.hasAttribute('aria-labelledby')).toBe(false)
+  })
+
+  it('binds a custom control to its label and feedback', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(h(Field.Base, { message: 'Help', error: 'Invalid' }, {
+      default: () => [
+        h(Field.Label, { label: 'Value' }),
+        h(CustomInput, { 'aria-describedby': 'more' }),
+        h(Field.Message),
+        h(Field.Error),
+      ],
+    }))
+    const control = container.querySelector('input')!
+    expect(control.id).toBeTruthy()
+    expect(container.querySelector('label')?.htmlFor).toBe(control.id)
+    expect(control.getAttribute('aria-invalid')).toBe('true')
+    expect(control.getAttribute('aria-describedby')).toBe(`${control.id}-error ${control.id}-message more`)
+    expect(container.querySelector('#' + control.id + '-error')?.textContent).toBe('Invalid')
+    expect(container.querySelector('#' + control.id + '-message')?.textContent).toBe('Help')
+  })
+
+  it('gives an empty Select a name without referencing an empty span', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(h(FieldSelect))
+    const trigger = container.querySelector('[role="combobox"]')!
+    expect(trigger.getAttribute('aria-label')).toBe('Select an option')
+    expect(trigger.hasAttribute('aria-labelledby')).toBe(false)
+  })
+
+  it('names titleless dialogs and respects a custom header target', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(h(DialogRoot, { 'open': true, 'aria-label': 'Edit' }))
+    const dialog = container.querySelector('[role="dialog"]')!
+    expect(dialog.getAttribute('aria-label')).toBe('Edit')
+    expect(dialog.hasAttribute('aria-labelledby')).toBe(false)
+    expect(dialog.querySelector('button[aria-label="Close"]')).toBeTruthy()
+    container.innerHTML = await renderToString(h(DialogRoot, { 'open': true, 'aria-labelledby': 'heading' }, {
+      header: () => h('h2', { id: 'heading' }, 'My title'),
+    }))
+    expect(container.querySelector('[role="dialog"]')?.getAttribute('aria-labelledby')).toBe('heading')
+    expect(container.querySelector('#heading')?.textContent).toBe('My title')
+  })
+
+  it('places both forms of accessible name on the tablist', async () => {
+    const container = document.createElement('div')
+    for (const key of ['aria-label', 'aria-labelledby']) {
+      container.innerHTML = await renderToString(h(TabRoot, { [key]: 'sections' }))
+      expect(container.firstElementChild?.hasAttribute(key)).toBe(false)
+      expect(container.querySelector('[role="tablist"]')?.getAttribute(key)).toBe('sections')
+    }
+  })
+
+  it('uses rendered Flyout text or a plain name and explicitly names prompt textareas', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(h(FlyoutRoot, { label: '<b>Browse</b>' }))
+    expect(container.querySelector('button b')?.textContent).toBe('Browse')
+    expect(container.querySelector('button')?.hasAttribute('aria-label')).toBe(false)
+    container.innerHTML = await renderToString(h(FlyoutRoot, { ariaLabel: 'Browse' }))
+    expect(container.querySelector('button')?.getAttribute('aria-label')).toBe('Browse')
+    const props = { name: 'ask', id: 'ask', action: '/send' }
+    container.innerHTML = await renderToString(h(FormPrompt, { ...props, ariaLabel: 'Question' }))
+    expect(container.querySelector('textarea[name="message"]')?.getAttribute('aria-label')).toBe('Question')
+    container.innerHTML = await renderToString(h(FormPrompt, props))
+    expect(container.querySelector('textarea')?.getAttribute('aria-label')).toBe('Message')
   })
 })
