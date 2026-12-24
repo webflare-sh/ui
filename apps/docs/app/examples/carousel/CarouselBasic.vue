@@ -11,7 +11,7 @@ const page = shallowRef(1)
     v-model:page="page"
     aria-label="Project stages"
   >
-    <template #carousel-before>
+    <template #before>
       Stage {{ page }} of {{ stages.length }}
     </template>
     <WfCarouselItem
@@ -21,7 +21,7 @@ const page = shallowRef(1)
     >
       {{ name }}
     </WfCarouselItem>
-    <template #carousel-after>
+    <template #after>
       <WfCarouselNavigation prev-label="Previous" />
     </template>
   </WfCarouselRoot>

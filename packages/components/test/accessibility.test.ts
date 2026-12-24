@@ -70,20 +70,20 @@ describe('Field bindings', () => {
     expect(control.attributes('aria-invalid')).toBe('false')
   })
 
-  it('keeps legacy switch and URL overrides on the inner elements', () => {
+  it('keeps switch and URL groups separate from the field root', () => {
     const root = { color: 'primary' } as const
     const toggle = mount(Field.Switch, {
       props: { label: 'Alerts', css: { root, track: { color: 'black' }, thumb: { color: 'white' }, label: { color: 'neutral' } } },
     })
     expect(toggle.classes()).toContain('c_primary')
-    expect(toggle.get('label').classes()).toContain('c_primary')
+    expect(toggle.get('label').classes()).not.toContain('c_primary')
     expect(toggle.get('label .c_neutral').text()).toBe('Alerts')
     expect(toggle.get('button').classes()).toContain('c_black')
     expect(toggle.get('[data-slot="switch-thumb"]').classes()).toContain('c_white')
 
-    const url = mount(Field.Url, { props: { css: { root, protocol: { color: 'black' }, input: { color: 'white' } } } })
+    const url = mount(Field.Url, { props: { css: { root, group: { color: 'neutral' }, protocol: { color: 'black' }, input: { color: 'white' } } } })
     expect(url.classes()).toContain('c_primary')
-    expect(url.get('div.c_primary > div').classes()).toContain('c_primary')
+    expect(url.get('div.c_primary > div').classes()).toContain('c_neutral')
     expect(url.get('button').classes()).toContain('c_black')
     expect(url.get('input').classes()).toContain('c_white')
   })

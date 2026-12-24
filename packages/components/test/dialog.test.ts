@@ -71,13 +71,13 @@ describe('Dialog', () => {
     expect(content.querySelector('button[aria-label="Close"]')?.textContent).toBe('×')
   })
 
-  it('escapes title and description props', () => {
+  it('renders trusted title and description HTML', () => {
     mount(DialogRoot, {
       attachTo: document.body,
       props: { open: true, title: '<b>Draft</b>', description: '<i>Saved</i>' },
     })
-    expect(dialog()?.querySelector('h2')?.textContent).toBe('<b>Draft</b>')
-    expect(dialog()?.querySelector('p')?.textContent).toBe('<i>Saved</i>')
+    expect(dialog()?.querySelector('h2 b')?.textContent).toBe('Draft')
+    expect(dialog()?.querySelector('p i')?.textContent).toBe('Saved')
   })
 
   it('replaces the full header while keeping the body', () => {

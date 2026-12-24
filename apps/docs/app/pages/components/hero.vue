@@ -31,7 +31,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #slots>
-      <p>Nest the lead in a <NuxtLink to="/components/card">Card</NuxtLink>. The headline slot lets you control the element and its typography.</p>
+      <p>Use <code>#before</code> and <code>#after</code> around the content. Nest the lead in a <NuxtLink to="/components/card">Card</NuxtLink>. The headline slot lets you control the element and its typography.</p>
       <DocDemo :code="slotsCode">
         <HeroSlots />
       </DocDemo>

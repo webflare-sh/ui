@@ -162,7 +162,6 @@ describe('published package contract', () => {
     expect(pandaConfig).not.toContain('presets:')
     expect(pandaConfig).not.toContain('@webflare/ui/panda.buildinfo.json')
     expect(pandaConfig).not.toContain('@webflare/ui/design-preset')
-    expect(pandaConfig).not.toContain('@webflare/ui/preset')
     expect(pandaConfig).not.toContain('require.resolve')
     expect(pandaConfig).not.toContain('@webflare/design-preset')
     expect(pandaConfig).not.toContain('node_modules/@webflare/ui/dist/panda.buildinfo.json')
@@ -274,9 +273,10 @@ describe('published package contract', () => {
     const module = checker.getSymbolAtLocation(program.getSourceFile(entry)!)!
     const names = checker.getExportsOfModule(module).map(symbol => symbol.name)
     expect(names).toEqual(expect.arrayContaining([
+      'FormValues', 'CarouselPageChangeDetails', 'CarouselPlayingChangeDetails',
       'FieldOption', 'Alert', 'AlertRoot', 'Badge', 'BadgeRoot', 'Tab', 'TabRoot',
     ]))
-    for (const name of ['Control', 'ControlInput', 'ControlSize', 'fieldContextKey', 'WfUI', 'default']) {
+    for (const name of ['Control', 'ControlInput', 'ControlSize', 'fieldContextKey', 'WfUI', 'default', 'createInjectionKey', 'FlyoutOptions', 'FlyoutOpenReason', 'FormJson']) {
       expect(names).not.toContain(name)
     }
   }, 30_000)
@@ -459,8 +459,7 @@ describe('packed install exports', () => {
       import assert from 'node:assert/strict'
       import { h } from 'vue'
       import { renderToString } from 'vue/server-renderer'
-      import { Button, Card } from '@webflare/ui'
-      import { CardRoot } from '@webflare/ui/components'
+      import { Button, Card, CardRoot } from '@webflare/ui'
       import LeafButton from '@webflare/ui/vue/Button'
       import LeafCard from '@webflare/ui/vue/CardRoot'
       assert.equal(Button, LeafButton)

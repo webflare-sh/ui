@@ -20,7 +20,8 @@ const sections = { roles: 'Semantic colors', overrides: 'Style overrides', modes
       </DocDemo>
       <p>For Dialog and Flyout, replace <code>[data-state="open"]</code> and <code>[data-state="closed"]</code> with <code>[data-open]</code> and <code>[data-closed]</code>. Use <code>&amp;[data-ending-style]</code> in Panda overrides for the exit animation. Flyout reports its placement with <code>data-side</code> and <code>data-align</code>.</p>
       <p>UI SDK writes calculated styles inline for Progress and Carousel. Use <code>[data-indeterminate]</code> or <code>[data-complete]</code> for the progress indicator. On slides, <code>[data-active]</code> marks the current page and <code>[data-in-view]</code> marks visible items. Put slide spacing on the root’s <code>content</code> CSS key.</p>
-      <p>Button accepts root. Dialog uses content for the panel. Among composed Field controls only Switch and Url accept css.</p>
+      <p>Every visual component accepts a typed CSS map. Use <code>root</code> for its outer element and <code>list</code> for the inner tablist. Dialog has separate <code>overlay</code> and <code>content</code> surfaces. Composed fields use <code>control</code> for the input and <code>group</code> for the inner Switch or Url group.</p>
+      <p>Overrides replace matching recipe values across color modes, including equivalent keys such as bg and backgroundColor or px and paddingInline.</p>
     </template>
     <template #modes>
       <p>Light is the base. By default, dark styles apply when the system prefers dark or an element carries the dark class. A light class alone cannot override a dark system preference.</p>
@@ -41,7 +42,8 @@ const sections = { roles: 'Semantic colors', overrides: 'Style overrides', modes
       />
     </template>
     <template #html>
-      <p>Button labels, Card titles, Hero descriptions and Field messages and errors render HTML. A trusted label can include <code>&lt;strong&gt;Save&lt;/strong&gt;</code>. Sanitize external strings, including validation responses, before passing them to these props. Where available, use Vue interpolation inside slots like CardHeader’s title for escaped text.</p>
+      <p>All visible content props render trusted HTML. This includes labels, headings, descriptions, prices, features, options and validation messages. Your app must sanitize untrusted strings before passing them as content props. Use slots for reactive markup or Vue interpolation for escaped text, such as <code v-pre>&lt;WfButton&gt;{{ userText }}&lt;/WfButton&gt;</code>.</p>
+      <p>Use plain text for aria-label, placeholders, tooltips, Loader status and Progress accessibility callbacks. Form values and URL protocols remain data. Each component’s API lists its content slots.</p>
     </template>
   </DocArticle>
 </template>

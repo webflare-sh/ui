@@ -31,7 +31,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #markers>
-      <p>Explicit children inherit size and state. Pass <code>:icon="true"</code> for a state icon or use the marker slot for custom content.</p>
+      <p>Explicit children inherit size and state. State icons appear by default. Pass <code>:icon="false"</code> to hide one or use the marker slot for custom content.</p>
       <DocDemo :code="markersCode">
         <ListCustom />
       </DocDemo>

@@ -23,6 +23,5 @@ export interface FieldSharedProps {
 export type FieldPartCss = CssMap<'root'>
 export type FieldBaseCss = CssMap<'root' | 'label' | 'footer' | 'message' | 'error'>
 export type FieldCss = FieldBaseCss & CssMap<'control'>
-/** The legacy inner root inherits root unless group is provided. */
 export type FieldSwitchCss = FieldCss & SwitchCss & CssMap<'group'>
 export type FieldUrlCss = FieldCss & UrlCss & CssMap<'group'>

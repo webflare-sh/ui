@@ -15,7 +15,7 @@
  *   <Field.Error />
  * </Field.Base>
  */
-import { provide, computed, useId } from 'vue'
+import { provide, computed, useId, useSlots, shallowReactive, onBeforeUpdate } from 'vue'
 import { withCss } from '../../internal/css'
 import FieldLabel from './FieldLabel.vue'
 import FieldFooter from './FieldFooter.vue'
@@ -38,16 +38,22 @@ const props = withDefaults(defineProps<{
   message: null,
 })
 
+// Slot presence, including conditional slots, controls the same ARIA links as props.
+const slots = useSlots()
+const presence = () => ({ label: !!slots.label, message: !!slots.message, error: !!slots.error })
+const hasSlot = shallowReactive(presence())
+onBeforeUpdate(() => Object.assign(hasSlot, presence()))
+
 const autoId = useId()
 const fieldId = computed(() => props.id || `field-${autoId}`)
-const labelId = computed(() => props.label ? `${fieldId.value}-label` : undefined)
+const labelId = computed(() => props.label || hasSlot.label ? `${fieldId.value}-label` : undefined)
 
 provide(fieldContextKey, {
   labelId,
   fieldId,
-  errorId: computed(() => props.error ? `${fieldId.value}-error` : null),
-  messageId: computed(() => props.message ? `${fieldId.value}-message` : null),
-  hasError: computed(() => !!props.error),
+  errorId: computed(() => props.error || hasSlot.error ? `${fieldId.value}-error` : null),
+  messageId: computed(() => props.message || hasSlot.message ? `${fieldId.value}-message` : null),
+  hasError: computed(() => !!props.error || hasSlot.error),
   errorMessage: computed(() => props.error ?? null),
   message: computed(() => props.message ?? null),
 })
@@ -58,18 +64,38 @@ const styles = fieldStyles.raw()
 <template>
   <div :class="[withCss(styles.root, props.css?.root), props.class]">
     <FieldLabel
-      v-if="label"
+      v-if="label || $slots.label"
       :id="labelId"
       :label="label"
       :disabled="disabled"
       :required="required"
       :css="{ root: css?.label }"
       size="sm"
-    />
+    >
+      <template
+        v-if="$slots.label"
+        #default
+      >
+        <slot name="label" />
+      </template>
+    </FieldLabel>
     <slot />
     <FieldFooter
-      v-if="footer"
+      v-if="footer || $slots.message || $slots.error"
       :css="css"
-    />
+    >
+      <template
+        v-if="$slots.message"
+        #message
+      >
+        <slot name="message" />
+      </template>
+      <template
+        v-if="$slots.error"
+        #error
+      >
+        <slot name="error" />
+      </template>
+    </FieldFooter>
   </div>
 </template>

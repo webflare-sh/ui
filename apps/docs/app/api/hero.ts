@@ -15,11 +15,11 @@ export const hero = [
       css: ['HeroLeadCss', '—', 'Override individual parts.'],
     },
     slots: {
-      prepend: 'Before the headline.',
+      before: 'Before the headline.',
       headline: 'Replaces the whole heading element.',
       description: 'Replaces the description element.',
       actions: 'Primary and secondary actions.',
-      append: 'After the actions.',
+      after: 'After the actions.',
     },
     css: ['root', 'headline', 'description'],
   },

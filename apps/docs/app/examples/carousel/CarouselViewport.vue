@@ -18,7 +18,7 @@ const narrow = css.raw({ flex: '0 0 min(9rem, 100%)', bg: 'surface-muted', borde
     >
       {{ topic }}
     </WfCarouselItem>
-    <template #carousel-after>
+    <template #after>
       <WfCarouselIndicators />
       <WfCarouselNavigation />
     </template>

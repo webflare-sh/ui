@@ -8,7 +8,7 @@
       <WfButton
         label="Get started"
         color="primary"
-        to="/docs/introduction"
+        href="/docs/introduction"
       />
     </template>
   </WfHeroLead>

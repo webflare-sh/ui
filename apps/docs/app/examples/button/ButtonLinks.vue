@@ -1,18 +1,19 @@
 <template>
   <WfButton
-    to="/docs/installation"
-    label="Install"
+    href="/docs/installation"
     icon="package-bold"
-  />
+  >
+    Install
+  </WfButton>
   <WfButton
-    to="https://github.com/webflare-sh/ui"
+    href="https://github.com/webflare-sh/ui"
     external
     label="GitHub"
     icon="arrow-right"
     order="inverse"
   />
   <WfButton
-    to="/components"
+    href="/components"
     label="Unavailable"
     disabled
   />

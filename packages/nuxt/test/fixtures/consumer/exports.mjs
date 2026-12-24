@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import * as ui from '@webflare/ui'
-import * as components from '@webflare/ui/components'
 
 const packageUrl = import.meta.resolve('@webflare/ui/package.json')
 
@@ -12,9 +11,7 @@ function checkExport(specifier, file) {
 }
 
 checkExport('@webflare/ui', 'index.js')
-checkExport('@webflare/ui/components', 'index.js')
 checkExport('@webflare/ui/design-preset', 'preset/index.js')
-checkExport('@webflare/ui/preset', 'preset/index.js')
 checkExport('@webflare/ui/nuxt', 'nuxt/module.mjs')
 checkExport('@webflare/ui/nuxt-entries.json', 'nuxt-entries.json')
 checkExport('@webflare/ui/resolver', 'resolver.js')
@@ -34,15 +31,20 @@ for (const name of ['css', 'patterns']) {
 
 const { preset } = await import('@webflare/ui/design-preset')
 assert.ok(preset)
-assert.equal((await import('@webflare/ui/preset')).preset, preset)
+for (const path of ['@webflare/ui/components', '@webflare/ui/preset', '@webflare/ui/vue/useFlyout']) {
+  await assert.rejects(import(path), { code: /^(ERR_PACKAGE_PATH_NOT_EXPORTED|ERR_MODULE_NOT_FOUND|MODULE_NOT_FOUND)$/ })
+}
+assert.ok(!('useFlyout' in ui))
+assert.ok(!('createInjectionKey' in ui))
 
 const entries = JSON.parse(readFileSync(new URL(import.meta.resolve('@webflare/ui/nuxt-entries.json')), 'utf8'))
 assert.equal(entries.components.Button, 'Button')
+assert.equal(Object.keys(entries.components).length, 43)
+assert.deepEqual(entries.composables.toSorted(), ['useCarousel', 'useField', 'useFormData'])
 for (const [name, entry] of Object.entries(entries.components)) {
   const specifier = `@webflare/ui/vue/${entry}`
   checkExport(specifier, `vue/${entry}.js`)
-  assert.equal(typeof components[name], 'object', name)
-  assert.equal(components[name], ui[name], name)
+  assert.equal(typeof ui[name], 'object', name)
   assert.equal((await import(specifier)).default, ui[name], name)
 }
 

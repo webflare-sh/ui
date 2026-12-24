@@ -123,7 +123,7 @@ export const alertStyles = sva({
         },
       },
     },
-    borderSize: {
+    borderRadius: {
       md: {
         root: {
           borderRadius: 'md',
@@ -195,7 +195,7 @@ export const alertStyles = sva({
   defaultVariants: {
     variant: 'info',
     textSize: 'md',
-    borderSize: 'md',
+    borderRadius: 'md',
     spacing: 'md',
     iconSize: 'xl',
   },

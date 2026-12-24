@@ -27,7 +27,7 @@ import { css } from 'styled-system/css'
       <div :class="css({ px: 'xl', pb: 'xl' })">
         <WfButton
           label="Read the guide"
-          to="/docs/installation"
+          href="/docs/installation"
         />
       </div>
     </template>

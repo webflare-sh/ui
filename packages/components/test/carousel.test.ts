@@ -40,10 +40,10 @@ async function renderCarousel(props: InstanceType<typeof CarouselRoot>['$props']
     attrs: { 'aria-label': 'Latest articles' },
     props,
     slots: {
-      'default': slides,
-      'carousel-before': () => h(CarouselPlayToggle),
-      'carousel-after': () => [
-        h(CarouselNavigation, { prevLabel: 'Back' }, { 'action-next': () => 'Forward' }),
+      default: slides,
+      before: () => h(CarouselPlayToggle),
+      after: () => [
+        h(CarouselNavigation, { prevLabel: '<b>Back</b>' }, { 'action-next': () => 'Forward' }),
         h(CarouselIndicators),
       ],
     },
@@ -64,7 +64,8 @@ describe('Carousel', () => {
     expect(items[0]!.attributes('data-in-view')).toBe('')
     expect(items[1]!.attributes('inert')).toBe('')
     expect(items[1]!.attributes('aria-hidden')).toBe('true')
-    expect(wrapper.get(previous).text()).toBe('Back')
+    expect(wrapper.get(previous).get('b').text()).toBe('Back')
+    expect(wrapper.get(previous).attributes('aria-label')).toBe('Back')
     expect(wrapper.get(next).text()).toBe('Forward')
     const event = new WheelEvent('wheel', { deltaY: 100, cancelable: true })
     wrapper.get(viewport).element.dispatchEvent(event)

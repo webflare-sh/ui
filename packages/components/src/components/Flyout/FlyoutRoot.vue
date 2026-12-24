@@ -21,19 +21,19 @@ import FlyoutDropdown from './FlyoutDropdown.vue'
 import { FlyoutContextKey, type FlyoutRootCss } from './types'
 
 export interface Props {
-  /** Icon class(es) rendered before the label, e.g. `icon icon-caret-down`. */
+  /** Icon name rendered before the label, e.g. `caret-down`. */
   icon?: string
   label?: string
   ariaLabel?: string
-  /** Side the panel aligns to. @default 'left' */
-  direction?: 'left' | 'right'
+  /** Side the panel aligns to. @default 'start' */
+  align?: 'start' | 'end'
   /** Open while a mouse hovers the flyout. @default true */
   openOnHover?: boolean
   css?: FlyoutRootCss
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  direction: 'left',
+  align: 'start',
   openOnHover: true,
 })
 
@@ -42,7 +42,7 @@ const toggle = () => {
   open.value = !open.value
 }
 
-provide(FlyoutContextKey, { direction: toRef(props, 'direction') })
+provide(FlyoutContextKey, { align: toRef(props, 'align') })
 
 // The SDK ignores touch hover but also opens for a hovering pen.
 function onOpenChange(next: boolean, details: ChangeDetails<PopoverOpenChangeReason>) {
@@ -82,7 +82,7 @@ const styles = flyoutStyles.raw()
       >
         <span
           v-if="props.icon"
-          :class="props.icon"
+          :class="`icon icon-${props.icon}`"
           aria-hidden="true"
         />
         <slot name="trigger-label">

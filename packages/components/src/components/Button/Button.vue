@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
  * @component Button
- * @description Renders a `<button>`, or an `<a>` when `to` is set.
+ * @description Renders a `<button>`, or an `<a>` when `href` is set.
  *
- * @prop {string|null} label - Button text, rendered as HTML. Sanitize untrusted strings before passing them.
+ * @slot default - Replaces the visible label and keeps the optional icon.
+ * @prop {string|null} [label] - Button text, rendered as HTML. Sanitize untrusted strings before passing them.
  * @prop {string|null} [icon] - Icon name, rendered as `icon icon-<name>`.
- * @prop {string|null} [to] - Renders an anchor with this `href`.
+ * @prop {string|null} [href] - Renders an anchor with this `href`.
  * @prop {'button'|'submit'|'reset'|null} [type] - Button type. Defaults to `button`. Ignored for links.
  * @prop {'secondary'|'primary'|'transparent'} [color='secondary'] - Color scheme.
  * @prop {'sm'|'md'|'lg'} [size='md'] - Size.
@@ -17,11 +18,12 @@
  *
  * @example
  * <Button label="Click me" />
- * <Button label="Visit Site" to="https://example.com" external />
+ * <Button label="Visit Site" href="https://example.com" external />
  * <Button color="primary" size="lg" label="Large Primary Button" />
  */
 import { computed } from 'vue'
 import { Button as SdkButton } from '@ui-sdk/vue/button'
+import { contentText } from '../../internal/content'
 import { buttonStyles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
@@ -32,7 +34,7 @@ defineOptions({ name: 'WfButton' })
 const props = withDefaults(defineProps<{
   label?: string | null
   icon?: string | null
-  to?: string | null
+  href?: string | null
   type?: 'button' | 'submit' | 'reset' | null
   color?: 'secondary' | 'primary' | 'transparent'
   size?: 'sm' | 'md' | 'lg'
@@ -44,7 +46,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   label: null,
   icon: null,
-  to: null,
+  href: null,
   type: null,
   color: 'secondary',
   size: 'md',
@@ -52,7 +54,7 @@ const props = withDefaults(defineProps<{
 })
 
 /** `title` is an attribute, so an HTML label is reduced to its text. */
-const title = computed(() => props.label ? props.label.replace(/<[^>]*>/g, '').trim() : undefined)
+const title = computed(() => props.label ? contentText(props.label) : undefined)
 
 const linkAttrs = computed(() => {
   // The SDK assumes a button until it binds to the element after SSR.
@@ -60,7 +62,7 @@ const linkAttrs = computed(() => {
   if (props.disabled) {
     return { ...attrs, href: undefined, role: 'link' }
   }
-  const href = props.to ?? undefined
+  const href = props.href ?? undefined
   return props.external
     ? { ...attrs, href, target: '_blank', rel: 'noopener noreferrer' }
     : { ...attrs, href }
@@ -85,7 +87,7 @@ const buttonClass = computed(() => withCss(
     :title="title"
   >
     <template
-      v-if="props.to"
+      v-if="props.href"
       #render="{ props: link, children }"
     >
       <a v-bind="{ ...link, ...linkAttrs }">
@@ -103,10 +105,12 @@ const buttonClass = computed(() => withCss(
       aria-hidden="true"
     />
 
-    <span
-      v-if="props.label"
-      class="btn-label"
-      v-html="props.label"
-    />
+    <slot>
+      <span
+        v-if="props.label"
+        class="btn-label"
+        v-html="props.label"
+      />
+    </slot>
   </SdkButton>
 </template>

@@ -1,7 +1,8 @@
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import Button from '../src/components/Button/Button.vue'
+import FlyoutDropdown from '../src/components/Flyout/FlyoutDropdown.vue'
 import FlyoutRoot from '../src/components/Flyout/FlyoutRoot.vue'
 
 enableAutoUnmount(afterEach)
@@ -131,15 +132,30 @@ describe('Flyout', () => {
     expect(document.activeElement).toBe(trigger.element)
   })
 
-  it.each([['left', 'start'], ['right', 'end']])('aligns %s to %s', async (direction, align) => {
-    const trigger = mountFlyout({ direction }).get('button')
+  it.each(['start', 'end'] as const)('aligns to %s', async (align) => {
+    const trigger = mountFlyout({ align }).get('button')
     await trigger.trigger('click')
     await flushPromises()
     expect(panel()!.getAttribute('data-side')).toBe('bottom')
     expect(panel()!.getAttribute('data-align')).toBe(align)
   })
 
+  it('lets the dropdown override alignment and style its panel root', async () => {
+    const wrapper = mount(FlyoutRoot, {
+      props: { label: 'Menu', align: 'end' },
+      slots: { dropdown: () => h(FlyoutDropdown, { align: 'start', css: { root: { color: 'primary' } } }) },
+      attachTo: document.body,
+    })
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+    expect(panel()?.getAttribute('data-align')).toBe('start')
+    expect(panel()?.classList.contains('c_primary')).toBe(true)
+  })
+
   it('renders the label as HTML', () => {
-    expect(mountFlyout({ label: 'A <b>B</b>' }).find('b').exists()).toBe(true)
+    const trigger = mountFlyout({ label: 'A <b>B</b>', icon: 'check-bold' }).get('button')
+    expect(trigger.get('b').text()).toBe('B')
+    expect(trigger.get('.icon.icon-check-bold').attributes('aria-hidden')).toBe('true')
+    expect(trigger.attributes('aria-label')).toBeUndefined()
   })
 })

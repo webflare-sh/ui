@@ -6,7 +6,7 @@ import CarouselIndicator from './CarouselIndicator.vue'
 import CarouselPlayToggle from './CarouselPlayToggle.vue'
 
 export { CarouselRoot, CarouselItem, CarouselNavigation, CarouselIndicators, CarouselIndicator, CarouselPlayToggle }
-export type { CarouselRootCss, CarouselItemCss, CarouselNavigationCss, CarouselIndicatorsCss, CarouselIndicatorCss, CarouselPlayToggleCss } from './types'
+export type { CarouselPageChangeDetails, CarouselPlayingChangeDetails, CarouselRootCss, CarouselItemCss, CarouselNavigationCss, CarouselIndicatorsCss, CarouselIndicatorCss, CarouselPlayToggleCss } from './types'
 
 const Carousel: {
   Root: typeof CarouselRoot

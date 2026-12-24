@@ -72,7 +72,7 @@ watch(draft, () => saved.value = false)
             </div>
             <WfProgressRoot
               aria-label="Storage used"
-              :model-value="64"
+              :value="64"
               size="sm"
             />
           </div>

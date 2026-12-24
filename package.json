@@ -49,14 +49,6 @@
       "types": "./dist/preset/index.d.ts",
       "import": "./dist/preset/index.js"
     },
-    "./preset": {
-      "types": "./dist/preset/index.d.ts",
-      "import": "./dist/preset/index.js"
-    },
-    "./components": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
     "./nuxt": {
       "types": "./dist/nuxt/types.d.mts",
       "import": "./dist/nuxt/module.mjs",

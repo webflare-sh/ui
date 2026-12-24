@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { ChangeDetails } from '@ui-sdk/core'
 import {
   Carousel,
   CarouselContent,
@@ -7,13 +6,11 @@ import {
   type CarouselAlign,
   type CarouselController,
   type CarouselOrientation,
-  type CarouselPageChangeReason,
-  type CarouselPlayingChangeReason,
   type CarouselSlidesPerPage,
 } from '@ui-sdk/vue/carousel'
 import { withCss } from '../../internal/css'
 import { carouselStyles } from './styles'
-import type { CarouselRootCss } from './types'
+import type { CarouselPageChangeDetails, CarouselPlayingChangeDetails, CarouselRootCss } from './types'
 
 const props = withDefaults(defineProps<{
   page?: number
@@ -40,9 +37,9 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'update:page': [page: number]
   'update:playing': [playing: boolean]
-  'page-change': [page: number, details: ChangeDetails<CarouselPageChangeReason>]
+  'page-change': [page: number, details: CarouselPageChangeDetails]
   'page-change-complete': [page: number]
-  'playing-change': [playing: boolean, details: ChangeDetails<CarouselPlayingChangeReason>]
+  'playing-change': [playing: boolean, details: CarouselPlayingChangeDetails]
 }>()
 
 const styles = carouselStyles.raw()
@@ -72,12 +69,12 @@ const styles = carouselStyles.raw()
     @page-change-complete="emit('page-change-complete', $event)"
     @playing-change="(playing, details) => emit('playing-change', playing, details)"
   >
-    <slot name="carousel-before" />
+    <slot name="before" />
     <CarouselViewport :class="withCss(styles.viewport, props.css?.viewport)">
       <CarouselContent :class="withCss(styles.content, props.css?.content)">
         <slot />
       </CarouselContent>
     </CarouselViewport>
-    <slot name="carousel-after" />
+    <slot name="after" />
   </Carousel>
 </template>

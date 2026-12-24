@@ -20,7 +20,7 @@ const sections = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
-      <p>Enter a message and preview it locally. The built-in UI SDK textarea is uncontrolled. Enter inserts a line break. The submit handler reads the text by its name, <code>message</code>.</p>
+      <p>By default the browser submits the form. For a local preview, <code>@submit.prevent</code> cancels navigation. Read <code>event.currentTarget</code> during the submit handler. The built-in UI SDK textarea is uncontrolled. Enter inserts a line break. The submit handler reads the text by its name, <code>message</code>.</p>
       <DocDemo :code="usageCode">
         <FormBasic />
       </DocDemo>

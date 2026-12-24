@@ -28,7 +28,7 @@ describe('WebflareResolver', () => {
   it('ignores unknown names, unprefixed names, namespaces, and composables', () => {
     const resolver = WebflareResolver()
 
-    for (const name of ['WfNope', 'Button', 'CardRoot', 'WfCard', 'WfuseFlyout', 'WfFieldControl', 'RouterLink']) {
+    for (const name of ['WfNope', 'Button', 'CardRoot', 'WfCard', 'WfuseField', 'WfFieldControl', 'RouterLink']) {
       expect(resolver.resolve(name), name).toBeUndefined()
     }
   })

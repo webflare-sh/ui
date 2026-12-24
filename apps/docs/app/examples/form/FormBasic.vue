@@ -4,7 +4,9 @@ import { css } from 'styled-system/css'
 import { useFormData } from '@webflare/ui'
 
 const message = shallowRef('')
-function preview(form: HTMLFormElement | null) {
+function preview(event: SubmitEvent) {
+  const form = event.currentTarget
+  if (!(form instanceof HTMLFormElement)) return
   const { getFormData } = useFormData(form)
   message.value = String(getFormData()?.get('message') || 'Enter a message to preview it.')
 }
@@ -18,7 +20,7 @@ function preview(form: HTMLFormElement | null) {
     aria-label="Preview a draft"
     placeholder="Write a draft"
     :css="{ root: css.raw({ width: '100%' }), textarea: css.raw({ _focus: { outline: '2px solid currentColor' } }) }"
-    @submit="preview"
+    @submit.prevent="preview"
   >
     <template #footer>
       <WfButton

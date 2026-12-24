@@ -35,7 +35,6 @@ describe('panda lib consumer fixture', () => {
     expect(pandaConfig).toContain('designSystem: \'@webflare/ui\'')
     expect(pandaConfig).not.toContain('presets:')
     expect(pandaConfig).not.toContain('@ui-sdk')
-    expect(pandaConfig).not.toContain('@webflare/ui/preset')
     expect(pandaConfig).not.toContain('@webflare/ui/design-preset')
     expect(pandaConfig).not.toContain('panda.buildinfo')
     expect(pandaConfig).not.toContain('include: [\'@webflare/ui')

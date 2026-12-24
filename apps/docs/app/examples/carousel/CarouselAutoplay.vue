@@ -8,7 +8,7 @@ import { css } from 'styled-system/css'
     default-playing
     :interval="4000"
   >
-    <template #carousel-before>
+    <template #before>
       <WfCarouselPlayToggle :css="{ root: css.raw({ alignSelf: 'start' }) }" />
     </template>
     <WfCarouselItem
@@ -18,7 +18,7 @@ import { css } from 'styled-system/css'
     >
       {{ course }}
     </WfCarouselItem>
-    <template #carousel-after>
+    <template #after>
       <WfCarouselIndicators />
     </template>
   </WfCarouselRoot>

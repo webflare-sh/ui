@@ -24,6 +24,24 @@ const model = defineModel<string | null>()
 
 <template>
   <FieldBase v-bind="fieldBaseProps(props)">
+    <template
+      v-if="$slots.label"
+      #label
+    >
+      <slot name="label" />
+    </template>
+    <template
+      v-if="$slots.message"
+      #message
+    >
+      <slot name="message" />
+    </template>
+    <template
+      v-if="$slots.error"
+      #error
+    >
+      <slot name="error" />
+    </template>
     <ControlSelect
       v-model="model"
       v-bind="$attrs"
@@ -35,6 +53,16 @@ const model = defineModel<string | null>()
       :size="size"
       :css="props.css"
       :class="props.class"
-    />
+    >
+      <template
+        v-if="$slots.option"
+        #option="{ option }"
+      >
+        <slot
+          name="option"
+          :option="option"
+        />
+      </template>
+    </ControlSelect>
   </FieldBase>
 </template>

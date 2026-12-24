@@ -138,11 +138,12 @@ describe('Accordion', () => {
     expect(wrapper.get('[role="region"].mt_4px strong').text()).toBe('panel')
   })
 
-  it('passes the item to both slots and ignores keys from descendants and panel controls', async () => {
+  it('passes the item to all three slots and ignores keys from descendants and panel controls', async () => {
     const wrapper = mount(AccordionRoot, {
       props: { items },
       slots: {
         icon: '<template #icon="{ item }"><i>{{ item.id }}</i></template>',
+        title: '<template #title="{ item }"><b>{{ item.title }}</b></template>',
         content: '<template #content="{ item }"><button>{{ item.id }}</button></template>',
       },
       attachTo: document.body,
@@ -154,6 +155,7 @@ describe('Accordion', () => {
     await trigger.get('i').trigger('keydown', { key: 'End' })
     expect(document.activeElement).toBe(trigger.element)
     await trigger.trigger('click')
+    expect(wrapper.get('b').text()).toBe('First <em>title</em>')
     const control = wrapper.get<HTMLButtonElement>('[role="region"] button')
     expect(control.text()).toBe('one')
     control.element.focus()

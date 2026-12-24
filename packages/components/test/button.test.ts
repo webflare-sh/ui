@@ -14,18 +14,18 @@ describe('Button', () => {
     expect(wrapper.element.tagName).toBe('BUTTON')
   })
 
-  it('switches between a native anchor and button as to changes', async () => {
+  it('switches between a native anchor and button as href changes', async () => {
     const wrapper = mount(Button, {
       props: {
         label: 'Docs',
-        to: 'https://example.com',
+        href: 'https://example.com',
       },
     })
 
     expect(wrapper.element.tagName).toBe('A')
     expect(wrapper.attributes('href')).toBe('https://example.com')
 
-    await wrapper.setProps({ to: null, type: 'reset', disabled: true })
+    await wrapper.setProps({ href: null, type: 'reset', disabled: true })
     expect(wrapper.element.tagName).toBe('BUTTON')
     expect(wrapper.attributes('type')).toBe('reset')
     expect(wrapper.attributes('disabled')).toBeDefined()
@@ -63,7 +63,7 @@ describe('Button', () => {
   })
 
   it('opens external links in a new tab safely', async () => {
-    const wrapper = mount(Button, { props: { label: 'Docs', to: 'https://example.com', external: true } })
+    const wrapper = mount(Button, { props: { label: 'Docs', href: 'https://example.com', external: true } })
     await nextTick()
     expect(wrapper.attributes('href')).toBe('https://example.com')
     expect(wrapper.attributes('type')).toBeUndefined()
@@ -74,7 +74,7 @@ describe('Button', () => {
   it('disables a link by dropping href and exposing aria-disabled', async () => {
     const onClick = vi.fn()
     const wrapper = mount(Button, {
-      props: { label: 'Docs', to: '#docs', disabled: true },
+      props: { label: 'Docs', href: '#docs', disabled: true },
       attrs: { onClick },
     })
     await nextTick()
@@ -96,14 +96,15 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it.each([null, '#docs'])('forwards attributes and blocks repeated clicks until the action settles (to=%s)', async (to) => {
+  it.each([null, '#docs'])('forwards attributes and blocks repeated clicks until the action settles (href=%s)', async (href) => {
     const { promise, resolve } = Promise.withResolvers<string>()
     const onClick = vi.fn(() => promise)
     const wrapper = mount(Button, {
-      props: { label: 'Save', icon: 'check', to },
+      props: { label: 'Save', icon: 'check', href },
       attrs: { 'class': 'custom', 'aria-label': 'Save draft', onClick },
     })
 
+    expect(wrapper.element.tagName).toBe(href ? 'A' : 'BUTTON')
     expect(wrapper.classes()).toEqual(expect.arrayContaining(['btn', 'custom']))
     expect(wrapper.get('.btn-icon').classes()).toContain('icon-check')
     expect(wrapper.get('.btn-label').text()).toBe('Save')

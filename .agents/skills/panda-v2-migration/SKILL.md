@@ -50,8 +50,8 @@ Do not invent Panda APIs. If this skill and upstream disagree on a Panda-only de
 
 ## Hard rules
 
-- Keep the **consumer contract** for `@webflare/ui`: `designSystem: '@webflare/ui'`. Do **not** add `@webflare/ui/preset` / `@webflare/ui/design-preset` to `presets`, and do **not** `include` `@webflare/ui` or `@webflare/ui/panda.buildinfo.json`. Listing the package in `include` errors with `design_system_in_include`.
-- `@webflare/ui/design-preset` (and `@webflare/ui/preset`) still exist for **token-only** apps that do not render the Vue components and do not set `designSystem`. Do not combine that preset with `designSystem`.
+- Keep the **consumer contract** for `@webflare/ui`: `designSystem: '@webflare/ui'`. Do **not** add `@webflare/ui/design-preset` to `presets`, and do **not** `include` `@webflare/ui` or `@webflare/ui/panda.buildinfo.json`. Listing the package in `include` errors with `design_system_in_include`.
+- `@webflare/ui/design-preset` remains for **token-only** apps that do not render the Vue components and do not set `designSystem`. Do not combine that preset with `designSystem`.
 - Align **every** `@pandacss/*` package on the **same 2.x version**. Never mix 1.x and 2.x in one lockfile.
 - With `designSystem: '@webflare/ui'`, do **not** add `@pandacss/preset-base`. The package depends on it and inlines the module into `dist/panda/preset.mjs`. `@pandacss/dev` stays a peer. A string preset name would be resolved from the app ([Publishing](https://panda-css.com/docs/design-systems/publishing)), so the package does not use one.
 - A token-only config can use `presets: [preset]`: the preset imports the base module, and `@webflare/ui`'s dependency resolves it. Only a config that still writes the string `presets: ['@pandacss/preset-base', preset]` needs `@pandacss/preset-base` installed in the app. Prefer `presets: [preset]`.
@@ -470,7 +470,7 @@ Stop and fix before declaring done if token names disappeared, container queries
 
 - Do not mix Panda majors to “just get CI green”.
 - Do not keep a `panda.buildinfo.json` from the package in `include` — `@webflare/ui` does not export one.
-- Do not add `@webflare/ui/preset` to `presets` **and** set `designSystem: '@webflare/ui'`.
+- Do not add `@webflare/ui/design-preset` to `presets` **and** set `designSystem: '@webflare/ui'`.
 - Do not add `@pandacss/studio@1` to a 2.x lockfile.
 - Do not leave `containerSizes` “for compatibility” — v2 will not read it.
 - Do not re-declare `@webflare/ui` component `cva` / `sva` objects in the app to generate CSS.

@@ -23,7 +23,7 @@ describe('native tags', () => {
       template: `
         <div>
           <Button label="Save" />
-          <Button label="Docs" to="/docs" />
+          <Button label="Docs" href="/docs" />
           <CardRoot as="li" class="custom" data-id="item">Card</CardRoot>
           <HeroLead headline="Hello" headline-tag="h2" />
           <PricingCardRoot title="Plan" price="10">
@@ -49,11 +49,11 @@ describe('native tags', () => {
     expect(html).toMatch(/<li[^>]*class="[^"]+ custom"[^>]*data-id="item"/)
     expect(html).toMatch(/<h2[^>]*>[\s\S]*?Hello/)
     expect(html).toMatch(/<h3[^>]*>[\s\S]*?Plan/)
-    expect(html).toMatch(/<label[^>]*for="email"[^>]*>Email/)
     expect(html).toMatch(/<input[^>]*id="email"/)
     expect(html).toMatch(/<textarea[^>]*id="notes"/)
     const container = document.createElement('div')
     container.innerHTML = html
+    expect(container.querySelector('label[for="email"]')?.textContent).toBe('Email')
     expect(container.querySelector('label > button[role="switch"]')?.closest('label')?.textContent).toBe('Alerts')
   })
 

@@ -31,7 +31,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #slots>
-      <p>Keep the required label even when you format the visible content through the label slot.</p>
+      <p>Omit the label prop when you supply the label slot.</p>
       <DocDemo :code="slotsCode">
         <BadgeSlots />
       </DocDemo>

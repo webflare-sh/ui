@@ -20,7 +20,7 @@ const bodyCss: PricingCardBodyCss = {
     :css="rootCss"
   >
     <WfPricingCardHeader :css="{ title: css.raw({ fontSize: 'xl' }) }">
-      <template #append>
+      <template #after>
         <WfPricingCardPricing :css="{ price: css.raw({ fontSize: 'lg' }) }" />
       </template>
     </WfPricingCardHeader>

@@ -23,7 +23,7 @@ export const list: Reference = [
       content: ['string', '—', 'Trusted HTML for the row.'],
       size: ['\'sm\' | \'md\' | \'lg\'', 'context', 'Inherits from ListRoot, falling back to md.'],
       state: ['\'default\' | \'primary\' | \'success\' | \'danger\' | \'info\'', 'context', 'Inherits from ListRoot, falling back to default.'],
-      icon: ['string | boolean', 'false', 'Use an icon name, true for the state icon or false for an empty marker.'],
+      icon: ['string | boolean', 'true', 'Use an icon name, true for the state icon or false for an empty marker.'],
       css: ['ListItemCss', '—', 'Override individual parts.'],
     },
     slots: {

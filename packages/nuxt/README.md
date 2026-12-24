@@ -31,6 +31,8 @@ export default defineConfig({
 
 The module auto-imports Vue components. It does **not** generate Panda CSS. In your global CSS, put `@import "@ui-sdk/core/layer.css";` before `@layer reset, base, tokens, recipes, utilities;`. In `dev`, the module warns if `@webflare/ui/panda/lib.json` cannot be resolved or PostCSS is missing `@pandacss/dev/postcss`.
 
-For 0.3.0, install Vue and Panda CSS along with both UI SDK peers, `@ui-sdk/vue` and `@ui-sdk/core`, pinned to `0.1.0-beta.26`. UI SDK handles Carousel and Progress, including their calculated inline styles. See the [migration guide](../../.agents/skills/ui-sdk-migration/SKILL.md) for the removed peer and API changes.
+Install Vue and Panda CSS along with both UI SDK peers, `@ui-sdk/vue` and `@ui-sdk/core`, pinned to `0.1.0-beta.26`. UI SDK handles Carousel and Progress, including their calculated inline styles. See the [migration guide](../../.agents/skills/ui-sdk-migration/SKILL.md) for the removed peer and API changes.
+
+The public composables are `useCarousel`, `useField` and `useFormData`. Visible content props render trusted HTML. Sanitize untrusted strings in the app or use slot interpolation for escaped text. Keep accessibility attributes plain. See the [1.0 migration guide](../../.agents/skills/webflare-ui-1.0-migration/SKILL.md) for all component changes.
 
 See the [root README](../../README.md) for the full consumer setup.

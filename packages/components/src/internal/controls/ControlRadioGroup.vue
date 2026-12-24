@@ -70,7 +70,10 @@ const classes = computed(() => {
       >
         <RadioIndicator :class="classes.indicator" />
       </Radio>
-      <span :class="classes.label">{{ option.label }}</span>
+      <span :class="classes.label"><slot
+        name="option"
+        :option="option"
+      ><span v-html="option.label" /></slot></span>
     </label>
   </RadioGroup>
 </template>

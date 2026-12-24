@@ -11,7 +11,7 @@ import { withCss } from '../../internal/css'
 import type { ProgressColor, ProgressCss, ProgressSize } from './types'
 
 const props = withDefaults(defineProps<{
-  modelValue?: number | null
+  value?: number | null
   max?: number
   size?: ProgressSize
   color?: ProgressColor
@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{
   css?: ProgressCss
   class?: unknown
 }>(), {
-  modelValue: null as number | null,
+  value: null as number | null,
   max: 100,
   size: 'md',
   color: 'primary',
@@ -30,8 +30,8 @@ const props = withDefaults(defineProps<{
 
 const maximum = computed(() => Number.isFinite(props.max) && props.max > 0 ? props.max : 100)
 const value = computed(() => {
-  if (props.modelValue == null) return null
-  return Number.isNaN(props.modelValue) ? 0 : Math.min(maximum.value, Math.max(0, props.modelValue))
+  if (props.value == null) return null
+  return Number.isNaN(props.value) ? 0 : Math.min(maximum.value, Math.max(0, props.value))
 })
 const percentage = computed(() => Math.round((value.value ?? 0) / maximum.value * 100))
 const displayValue = computed(() => value.value === null ? undefined : `${percentage.value}%`)
@@ -54,8 +54,8 @@ const styles = computed(() => progressStyles.raw({ size: props.size, color: prop
     >
       <slot
         name="value"
-        :model-value="modelValue"
-        :max="max"
+        :value="value"
+        :max="maximum"
         :percentage="percentage"
       >
         {{ displayValue }}
@@ -64,8 +64,8 @@ const styles = computed(() => progressStyles.raw({ size: props.size, color: prop
     <ProgressTrack :class="withCss(styles.track, props.css?.track)">
       <ProgressIndicator :class="withCss(styles.indicator, props.css?.indicator)" />
       <slot
-        :model-value="modelValue"
-        :max="max"
+        :value="value"
+        :max="maximum"
         :percentage="percentage"
       />
     </ProgressTrack>

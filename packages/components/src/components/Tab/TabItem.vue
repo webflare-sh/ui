@@ -14,6 +14,7 @@ const styles = tabStyles.raw()
 <template>
   <TabsTab
     :value="value"
+    :data-tab-value="value"
     :disabled="disabled"
     :class="withCss(styles.item, props.css?.root)"
   >

@@ -16,7 +16,7 @@ import { css } from 'styled-system/css'
       <template #actions>
         <WfButton
           label="Browse tokens"
-          to="/docs/tokens"
+          href="/docs/tokens"
         />
       </template>
     </WfHeroLead>

@@ -5,7 +5,7 @@ export const badge = [
     name: 'BadgeRoot',
     description: 'A compact inline label.',
     props: {
-      label: ['string', '—', 'Plain text. Required even with a label slot.', true],
+      label: ['string', '—', 'Trusted HTML. Optional with the label slot.'],
       color: ['\'default\' | \'primary\' | \'success\' | \'info\' | \'danger\' | null', 'default', 'Marker color. Null uses the default palette.'],
       size: ['\'sm\' | \'md\' | \'lg\'', 'md', 'Label size and padding.'],
       css: ['BadgeCss', '—', 'Override the root styles.'],

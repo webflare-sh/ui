@@ -6,11 +6,17 @@ import { snippet } from '~/examples/button/ButtonBasic.vue?raw'
 const sections = { usage: 'First component', names: 'Component names', imports: 'Package exports' }
 const entries = {
   '': 'Components, namespaces, composables and public types',
-  '/components': 'Explicit component entry',
   '/nuxt': 'Nuxt module',
   '/resolver': 'Component auto-imports for Vue',
   '/vue/*': 'Individual components or composables',
   '/style.css': 'Iconify icons',
+  '/nuxt-entries.json': 'Component and composable registration metadata',
+  '/package.json': 'Package metadata',
+  '/panda/*': 'Generated design system files',
+  '/css': 'Panda CSS utilities and individual /css/* entries',
+  '/patterns': 'Panda patterns and individual /patterns/* entries',
+  '/helpers': 'Generated helpers',
+  '/types': 'Panda types',
   '/tokens': 'Generated Panda token lookup',
   '/design-preset': 'Preset for token-only consumers',
 }
@@ -31,7 +37,6 @@ const entries = {
       <p>Visit <NuxtLink to="/components">Components</NuxtLink> for working examples, supported props and CSS keys.</p>
     </template>
     <template #imports>
-      <p>Import <code>createInjectionKey</code> explicitly from the package root when building your own typed Vue contexts.</p>
       <dl :class="css({ display: 'grid', gridTemplateColumns: { md: 'auto 1fr' }, gap: 'sm', alignItems: 'baseline' })">
         <template
           v-for="(purpose, path) in entries"

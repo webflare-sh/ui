@@ -1,6 +1,6 @@
 # Internal: Panda CSS preset
 
-Workspace package used to build the preset that `@webflare/ui/design-preset` and `@webflare/ui/preset` export.
+Workspace package used to build the preset that `@webflare/ui/design-preset` exports.
 
 This folder is **not** published to npm. Consume the design system as `@webflare/ui`.
 

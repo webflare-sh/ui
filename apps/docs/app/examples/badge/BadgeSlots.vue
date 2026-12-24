@@ -1,6 +1,5 @@
 <template>
   <WfBadgeRoot
-    label="3 checks passed"
     color="success"
   >
     <template #icon>

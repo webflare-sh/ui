@@ -11,14 +11,14 @@ import { withCss } from '../../internal/css'
 import { FlyoutContextKey, type FlyoutDropdownCss } from './types'
 
 const props = defineProps<{
-  /** Side the panel aligns to. Defaults to the root's `direction`. */
-  direction?: 'left' | 'right'
+  /** Side the panel aligns to. Defaults to the root's `align`. */
+  align?: 'start' | 'end'
   css?: FlyoutDropdownCss
 }>()
 
 const flyout = inject(FlyoutContextKey, null)
 
-const align = computed(() => (props.direction ?? flyout?.direction.value ?? 'left') === 'left' ? 'start' : 'end')
+const align = computed(() => props.align ?? flyout?.align.value ?? 'start')
 
 const styles = flyoutStyles.raw()
 </script>

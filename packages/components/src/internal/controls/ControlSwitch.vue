@@ -23,8 +23,8 @@ const styles = computed(() => switchStyles.raw({ size: props.size }))
 
 <template>
   <NativeTag
-    :for="label ? id : undefined"
-    :as="label ? 'label' : 'div'"
+    :for="(label || $slots.label) ? id : undefined"
+    :as="(label || $slots.label) ? 'label' : 'div'"
     :class="withCss(styles.root, props.css?.root)"
     :data-disabled="disabled ? '' : undefined"
   >
@@ -41,8 +41,11 @@ const styles = computed(() => switchStyles.raw({ size: props.size }))
       <SwitchThumb :class="withCss(styles.thumb, props.css?.thumb)" />
     </Switch>
     <span
-      v-if="label"
+      v-if="label || $slots.label"
       :class="withCss(styles.label, props.css?.label)"
-    >{{ label }}<FieldRequired v-if="required" /></span>
+    >
+      <slot name="label"><span v-html="label" /></slot>
+      <FieldRequired v-if="required" />
+    </span>
   </NativeTag>
 </template>

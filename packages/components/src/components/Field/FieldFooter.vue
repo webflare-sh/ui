@@ -20,10 +20,24 @@ const styles = fieldStyles.raw()
 
 <template>
   <div
-    v-if="fieldContext?.message.value || fieldContext?.errorMessage.value"
+    v-if="fieldContext?.message.value || fieldContext?.errorMessage.value || $slots.message || $slots.error"
     :class="withCss(styles.footer, css?.footer)"
   >
-    <FieldMessage :css="{ root: css?.message }" />
-    <FieldError :css="{ root: css?.error }" />
+    <FieldMessage :css="{ root: css?.message }">
+      <template
+        v-if="$slots.message"
+        #default
+      >
+        <slot name="message" />
+      </template>
+    </FieldMessage>
+    <FieldError :css="{ root: css?.error }">
+      <template
+        v-if="$slots.error"
+        #default
+      >
+        <slot name="error" />
+      </template>
+    </FieldError>
   </div>
 </template>

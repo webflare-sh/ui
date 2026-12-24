@@ -12,7 +12,7 @@ const submitted = shallowRef(false)
     action="#custom"
     aria-label="Feedback"
     :css="{ root: css.raw({ width: '100%' }) }"
-    @submit="submitted = true"
+    @submit.prevent="submitted = true"
   >
     <template #textarea>
       <WfFieldTextarea

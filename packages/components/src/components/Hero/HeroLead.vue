@@ -35,7 +35,7 @@ const styles = computed(() => heroLeadStyles.raw({
 
 <template>
   <div :class="withCss(styles.root, props.css?.root)">
-    <slot name="prepend" />
+    <slot name="before" />
     <slot name="headline">
       <NativeTag
         v-if="headline"
@@ -55,6 +55,6 @@ const styles = computed(() => heroLeadStyles.raw({
       />
     </slot>
     <slot name="actions" />
-    <slot name="append" />
+    <slot name="after" />
   </div>
 </template>

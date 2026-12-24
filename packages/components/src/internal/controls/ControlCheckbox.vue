@@ -53,8 +53,11 @@ const styles = computed(() => checkboxStyles.raw({ size: props.size }))
       </CheckboxIndicator>
     </Checkbox>
     <span
-      v-if="label"
+      v-if="label || $slots.label"
       :class="withCss(styles.label, css?.label)"
-    >{{ label }}<FieldRequired v-if="required" /></span>
+    >
+      <slot name="label"><span v-html="label" /></slot>
+      <FieldRequired v-if="required" />
+    </span>
   </label>
 </template>

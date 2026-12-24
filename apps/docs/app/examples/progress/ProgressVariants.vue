@@ -11,7 +11,7 @@ const tasks = [
   <WfProgressRoot
     v-for="task in tasks"
     :key="task.name"
-    :model-value="task.value"
+    :value="task.value"
     :color="task.color"
     :size="task.size"
     :get-value-label="() => task.name"

@@ -19,7 +19,7 @@ useHead({ title })
     </h1>
     <WfButton
       label="Back to Webflare UI"
-      to="/"
+      href="/"
       color="primary"
     />
   </main>

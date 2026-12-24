@@ -86,6 +86,10 @@ describe('documentation inventory', () => {
           emits?: string[]
         }
         const props = Object.keys(component.props ?? {}).filter(key => key !== 'modelModifiers' && key !== 'openModifiers')
+        expect(props, part.name).toContain('css')
+        if (part.name === 'DialogRoot') expect(part.css).toEqual(expect.arrayContaining(['overlay', 'content']))
+        else expect(part.css, part.name).toContain('root')
+
         const shared = part.props.modelValue ? doc.shared : undefined
         expect(Object.keys({ ...shared, ...part.props }).sort(), part.name).toEqual(props.sort())
 
