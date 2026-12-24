@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ESLint } from 'eslint'
@@ -122,9 +123,16 @@ describe('webflare/no-mode-block', () => {
     ])
   })
 
-  it('finds no mode blocks or mismatched twins in the playground, which `bun run lint` does not cover', async () => {
-    const results = await createLinter().lintFiles(['packages/nuxt/playground'])
+  it('finds no mode blocks or mismatched twins in the docs app and playground', async () => {
+    const results = await createLinter().lintFiles(['packages/nuxt/playground', 'apps/docs/app'])
     expect(results.length).toBeGreaterThan(10)
+    expect(results.map(result => result.filePath)).toEqual(expect.arrayContaining([
+      join(root, 'packages/nuxt/playground/pages/index.vue'),
+      join(root, 'apps/docs/app/pages/components/carousel.vue'),
+      join(root, 'apps/docs/app/pages/components/flyout.vue'),
+      join(root, 'apps/docs/app/examples/carousel/CarouselCustom.vue'),
+      join(root, 'apps/docs/app/examples/flyout/FlyoutCustom.vue'),
+    ]))
     const problems = results.flatMap(result => result.messages.map(message => `${result.filePath}:${message.line} ${message.message}`))
     expect(problems).toEqual([])
   })

@@ -1,12 +1,21 @@
-<template>
-  <div :class="css({
-    display: 'flex',
-    width: '100%'
-  })">
-    HI
-  </div>
-</template>
+<script setup lang="ts">
+defineOptions({ name: 'ModulePlayground' })
 
-<script setup>
-import { css } from "styled-system/css";
+const count = shallowRef(0)
 </script>
+
+<template>
+  <main>
+    <h1>Webflare UI Nuxt playground</h1>
+    <WfCardRoot>
+      <WfCardBody>
+        <WfBadgeRoot :label="`Count: ${count}`" />
+        <WfButton
+          label="Increment"
+          color="primary"
+          @click="count++"
+        />
+      </WfCardBody>
+    </WfCardRoot>
+  </main>
+</template>

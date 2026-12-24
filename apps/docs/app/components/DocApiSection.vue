@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { css } from 'styled-system/css'
-import type { ApiPart, Props } from '~/api/types'
+import type { ApiPart, ComposableReference, Props } from '~/api/types'
 
-defineProps<{ parts: ApiPart[], shared?: Props }>()
+defineProps<{ parts: ApiPart[], shared?: Props, composables?: ComposableReference }>()
 const heading = css({ fontSize: 'lg', fontWeight: 'bold', my: 'sm' })
 </script>
 
@@ -57,5 +57,33 @@ const heading = css({ fontSize: 'lg', fontWeight: 'bold', my: 'sm' })
     </div>
     <h4>CSS keys</h4>
     <code>{{ part.css?.join(', ') || 'None' }}</code>
+  </section>
+  <section
+    v-for="entry in composables"
+    :id="entry.name"
+    :key="entry.name"
+    :class="css({ 'mt': 'xl', 'overflowWrap': 'anywhere', '& dd': { fontSize: 'sm', mb: 'xs' } })"
+  >
+    <h3 :class="heading">
+      <a :href="'#' + entry.name">{{ entry.signature }}</a>
+    </h3>
+    <p>{{ entry.description }}</p>
+    <DocPropsTable
+      :title="entry.name + ' parameters'"
+      :rows="entry.parameters"
+      column="Parameter"
+    />
+    <h4 :class="css({ fontWeight: 'semibold', mb: 'sm' })">
+      Return values
+    </h4>
+    <dl>
+      <template
+        v-for="(description, name) in entry.returns"
+        :key="name"
+      >
+        <dt><code>{{ name }}</code></dt>
+        <dd>{{ description }}</dd>
+      </template>
+    </dl>
   </section>
 </template>

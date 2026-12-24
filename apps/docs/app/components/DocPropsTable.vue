@@ -2,7 +2,7 @@
 import { css } from 'styled-system/css'
 import type { Props } from '~/api/types'
 
-defineProps<{ rows: Props, title: string }>()
+defineProps<{ rows: Props, title: string, column?: string }>()
 </script>
 
 <template>
@@ -20,7 +20,7 @@ defineProps<{ rows: Props, title: string }>()
         '& code': { fontSize: 'xs' },
       })"
     >
-      <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <thead><tr><th>{{ column || 'Prop' }}</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
       <tbody>
         <tr
           v-for="([type, value, description, required], name) in rows"

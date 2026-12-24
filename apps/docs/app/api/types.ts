@@ -15,10 +15,22 @@ export interface ApiPart {
 type Library = typeof UI
 type ComponentName = { [K in keyof Library]: Library[K] extends new () => { $props: object } ? K : never }[keyof Library]
 
-type Part<K extends ComponentName, P = InstanceType<Library[K]>['$props']> = Omit<ApiPart, 'props' | 'css'> & {
+type Part<K extends ComponentName, P = InstanceType<Library[K]>['$props']> = Omit<ApiPart, 'props' | 'css' | 'slots'> & {
   name: K
   props: Partial<Record<keyof P, Prop>>
+  slots?: Record<keyof InstanceType<Library[K]>['$slots'], string>
   css?: Array<'css' extends keyof P ? keyof NonNullable<P['css']> : never>
 }
 
 export type Reference = { [K in ComponentName]: Part<K> }[ComponentName][]
+
+type ComposableName = Extract<keyof Library, `use${string}`>
+export type ComposableReference = {
+  [K in ComposableName]: {
+    name: K
+    signature: string
+    description: string
+    parameters: Props
+    returns: Record<keyof ReturnType<Library[K]>, string>
+  }
+}[ComposableName][]

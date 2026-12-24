@@ -11,33 +11,14 @@ const cardLink = css({ _after: { content: '""', position: 'absolute', inset: 0 }
       <section
         v-for="family in families"
         :key="family.path"
-        :class="css({ position: 'relative', borderWidth: '1px', borderColor: 'border.card', borderRadius: 'xl', p: 'md', _hover: { borderColor: 'border.hover', boxShadow: 'card' } })"
+        :class="css({ position: 'relative', borderWidth: '1px', borderColor: 'border.card', borderRadius: 'xl', minW: 0, p: 'md', _hover: { borderColor: 'border.hover', boxShadow: 'card' } })"
       >
         <div
           inert
           aria-hidden="true"
-          :class="css({ bg: 'surface-muted', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'xs', p: 'md', h: '150px', borderRadius: 'lg', mb: 'md' })"
+          :class="css({ bg: 'surface-muted', overflow: 'hidden', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 'xs', p: 'md', h: '150px', borderRadius: 'lg', mb: 'md' })"
         >
-          <template v-if="family.title === 'Button'">
-            <WfButton
-              size="sm"
-              label="Cancel"
-            />
-            <WfButton
-              size="sm"
-              color="primary"
-              label="Save"
-            />
-          </template>
-          <WfButton
-            v-else-if="family.title === 'Dialog'"
-            label="Open dialog"
-          />
-          <WfFieldInput
-            v-else-if="family.title === 'Field'"
-            label="Project name"
-            placeholder="Design system"
-          />
+          <ComponentPreview :title="family.title" />
         </div>
         <h2 :class="css({ fontSize: 'lg', fontWeight: 'bold' })">
           <NuxtLink

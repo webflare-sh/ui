@@ -1,7 +1,7 @@
 /**
  * Color checks. Run with `bun run check:colors`.
  *
- * 1. CSS check (blocking): generate the CSS from the components and the
+ * 1. CSS check (blocking): generate the CSS from the components, docs and
  *    playground, then every `var(--colors-*)` must be declared and no color
  *    property may contain a raw token name.
  * 2. strictTokens (blocking for color properties): findings on other

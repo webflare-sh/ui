@@ -1,0 +1,87 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import { basename, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
+import * as library from '@webflare/ui'
+import { families, pages } from '../../../apps/docs/app/navigation'
+import type { ApiPart, ComposableReference, Props } from '../../../apps/docs/app/api/types'
+
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+const app = join(root, 'apps/docs/app')
+const entries = JSON.parse(readFileSync(join(root, 'dist/nuxt-entries.json'), 'utf8')) as {
+  components: Record<string, string>
+  composables: string[]
+}
+
+interface FamilyModule {
+  shared?: Props
+  composables?: ComposableReference
+  [key: string]: ApiPart[] | Props | ComposableReference | undefined
+}
+
+const modules = import.meta.glob<FamilyModule>([
+  '../../../apps/docs/app/api/*.ts',
+  '!../../../apps/docs/app/api/types.ts',
+], { eager: true })
+
+const references = Object.entries(modules).map(([file, metadata]) => {
+  const slug = basename(file, '.ts')
+  const { composables = [], shared, ...exports } = metadata
+  const [key, ...extra] = Object.keys(exports)
+  if (!key || extra.length || !Array.isArray(exports[key])) {
+    throw new Error(`Expected one component reference in ${file}`)
+  }
+  return { slug, key, parts: exports[key] as ApiPart[], shared, composables }
+})
+
+describe('documentation inventory', () => {
+  it('maps every page and API file to exactly one navigation entry', () => {
+    const routes = readdirSync(join(app, 'pages'), { recursive: true, encoding: 'utf8' })
+      .filter(file => file.endsWith('.vue'))
+      .map(file => '/' + file.replaceAll('\\', '/').replace(/(^|\/)index\.vue$/, '').replace(/\.vue$/, ''))
+    expect(['/', ...pages.map(page => page.path)].sort()).toEqual(routes.sort())
+
+    const paths = families.map(family => family.path)
+    expect(paths).toEqual(references.map(({ slug }) => `/components/${slug}`).sort())
+    expect(paths).toEqual(pages.filter(page => page.path.startsWith('/components/')).map(page => page.path))
+    expect(new Set(families.map(family => family.title)).size).toBe(paths.length)
+  })
+
+  it('documents every published component and composable exactly once', () => {
+    const components = references.flatMap(doc => doc.parts.map(part => part.name))
+    const composables = references.flatMap(doc => doc.composables.map(entry => entry.name))
+    expect(components.sort()).toEqual(Object.keys(entries.components).sort())
+    expect(composables.sort()).toEqual([...entries.composables].sort())
+  })
+
+  for (const doc of references) {
+    it(`renders the ${doc.slug} reference and matches its public API`, () => {
+      const page = readFileSync(join(app, 'pages/components', doc.slug + '.vue'), 'utf8')
+      expect(doc.parts.length).toBeGreaterThan(0)
+      expect(page).toContain(`from '~/api/${doc.slug}'`)
+      expect(page).toContain(`:parts="${doc.key}"`)
+      if (doc.composables.length) expect(page).toContain(':composables="composables"')
+      if (doc.shared) expect(page).toContain(':shared="shared"')
+
+      const family = doc.slug.replace(/(^|-)(\w)/g, (_, _dash, letter: string) => letter.toUpperCase())
+      for (const entry of doc.composables) {
+        expect(entry.name.startsWith('use' + family)).toBe(true)
+        expect(Object.keys(entry.returns).length).toBeGreaterThan(0)
+      }
+      for (const part of doc.parts) {
+        expect(part.name.startsWith(family)).toBe(true)
+        const component = library[part.name as keyof typeof library] as {
+          props?: Record<string, unknown>
+          emits?: string[]
+        }
+        const props = Object.keys(component.props ?? {}).filter(key => key !== 'modelModifiers' && key !== 'openModifiers')
+        const shared = part.props.modelValue ? doc.shared : undefined
+        expect(Object.keys({ ...shared, ...part.props }).sort(), part.name).toEqual(props.sort())
+
+        // Button documents the native click listener alongside component events.
+        const events = Object.keys(part.events ?? {}).filter(key => part.name !== 'Button' || key !== 'click')
+        expect(events.sort(), part.name).toEqual([...(component.emits ?? [])].sort())
+      }
+    })
+  }
+})
