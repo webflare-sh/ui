@@ -5,7 +5,7 @@ import { ESLint } from 'eslint'
 
 // Runs the repo's own ESLint config (parsers included) with only the
 // `webflare/no-mode-block` rule, so other lint findings do not interfere.
-const root = fileURLToPath(new URL('../../..', import.meta.url))
+const root = fileURLToPath(new URL('..', import.meta.url))
 const ruleId = 'webflare/no-mode-block'
 
 function createLinter() {
@@ -117,17 +117,17 @@ describe('webflare/no-mode-block', () => {
       `  <div :class="css({ _dark: { color: 'white' } })" />`,
       `</template>`,
     ].join('\n')
-    expect(await findings(code, 'packages/nuxt/playground/pages/example.vue')).toEqual([
+    expect(await findings(code, 'apps/docs/app/pages/example.vue')).toEqual([
       `<div :class="css({ _dark: { color: 'white' } })" />`,
       `<div :class="css({ _dark: { color: 'white' } })" />`,
     ])
   })
 
-  it('finds no mode blocks or mismatched twins in the docs app and playground', async () => {
-    const results = await createLinter().lintFiles(['packages/nuxt/playground', 'apps/docs/app'])
+  it('finds no mode blocks or mismatched twins in the docs app', async () => {
+    const results = await createLinter().lintFiles(['apps/docs/app'])
     expect(results.length).toBeGreaterThan(10)
     expect(results.map(result => result.filePath)).toEqual(expect.arrayContaining([
-      join(root, 'packages/nuxt/playground/pages/index.vue'),
+      join(root, 'apps/docs/app/pages/index.vue'),
       join(root, 'apps/docs/app/pages/components/carousel.vue'),
       join(root, 'apps/docs/app/pages/components/flyout.vue'),
       join(root, 'apps/docs/app/examples/carousel/CarouselCustom.vue'),

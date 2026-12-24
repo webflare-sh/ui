@@ -5,7 +5,7 @@ import { inject } from 'vitest'
 
 export function installConsumer(fixture: string, consumer: string, optionalPeers: string[] = []) {
   const { peerDependencies, peerDependenciesMeta } = JSON.parse(readFileSync(
-    new URL('../../../package.json', import.meta.url), 'utf8',
+    new URL('../package.json', import.meta.url), 'utf8',
   )) as {
     peerDependencies: Record<string, string>
     peerDependenciesMeta: Record<string, { optional?: boolean }>

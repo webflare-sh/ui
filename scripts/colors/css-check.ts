@@ -3,7 +3,7 @@
  *
  * The package ships no compiled CSS, so the CSS is generated first with
  * `panda cssgen` from a throwaway config that loads the preset, the
- * component sources, docs and playground pages. Then:
+ * component sources and the docs app. Then:
  *
  * - every `var(--colors-*)` must be declared somewhere in that CSS;
  * - colors, dimensions, radii and shadows must not contain raw token names;
@@ -28,20 +28,16 @@ export interface CssIssue {
 
 /**
  * Sources the check extracts styles from, relative to the repository root:
- * the components, docs and playground, which `bun run lint` and the build do
- * not check for stale tokens.
+ * the components and docs app, where lint and build can miss stale tokens.
  */
 export const CHECKED_SOURCES = [
   'packages/components/src/**/*.{js,ts,vue}',
-  'packages/nuxt/playground/app.vue',
-  'packages/nuxt/playground/{components,pages}/**/*.{js,ts,vue}',
   'apps/docs/app/**/*.{js,ts,vue}',
 ]
 
 /** Generated and third-party folders that must never be extracted. */
 export const EXCLUDED_SOURCES = [
   'packages/components/src/vue/**',
-  'packages/nuxt/playground/{.nuxt,.output,node_modules,styled-system}/**',
   'apps/docs/{.nuxt,.output,.generated,node_modules,styled-system}/**',
 ]
 
@@ -54,7 +50,7 @@ export interface GenerateOptions {
   include?: string[]
 }
 
-/** Generate the full CSS of the preset plus component, docs and playground styles. */
+/** Generate the full CSS of the preset plus component and docs styles. */
 export function generateCss(options: GenerateOptions = {}): string {
   const workDir = join(rootDir, 'node_modules/.cache/color-checks', options.name ?? 'default')
   const include = options.include ?? CHECKED_SOURCES.map(source => join(rootDir, source))

@@ -15,7 +15,7 @@ export default function setup(project: TestProject) {
   const tarball = join(dir, 'ui.tgz')
   function pack() {
     execFileSync('bun', ['pm', 'pack', '--ignore-scripts', '--filename', tarball], {
-      cwd: resolve(import.meta.dirname, '../../..'),
+      cwd: resolve(import.meta.dirname, '..'),
     })
   }
   pack()

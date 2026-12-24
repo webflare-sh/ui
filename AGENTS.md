@@ -14,19 +14,16 @@ First-party agent skills live in `.agents/skills/<name>/SKILL.md`. A consumer ap
 ## Package Structure
 
 ```
+apps/docs/                 # Visual development and documentation
 packages/
-├── preset/              # @webflare/design-preset - Panda CSS Preset
-│   └── src/
-│       ├── index.ts           # Token preset (`@webflare/ui/design-preset`)
-│       └── tokens/            # One file per kind of base token, plus semantic-tokens.ts
-│           ├── colors.ts, spacing.ts, radii.ts, sizes.ts, breakpoints.ts
-│           ├── typography.ts      # fonts, font sizes and weights, line heights, letter spacings
-│           ├── motion.ts          # durations, easings
-│           └── semantic-tokens.ts # roles, modes, opacity, shadows
-├── components/          # @webflare/ui-components - Vue 3 UI Components
-└── nuxt/               # @webflare/ui-nuxt - Nuxt Module
-    ├── src/runtime/         # Module runtime
-    └── test/             # E2E tests
+├── components/            # Vue components and unit/SSR tests
+├── preset/
+│   ├── src/               # Preset entry and tokens/
+│   └── test/              # Token tests and fixtures/tokens/
+└── nuxt/
+    ├── src/module.ts      # Nuxt module
+    └── test/              # basic.test.ts and fixtures/basic/
+test/                      # Repository contracts, checks and packed consumers
 ```
 
 ## Build Commands
@@ -40,19 +37,18 @@ bun run panda:lib          # Generate the Panda runtime and manifest in an assem
 bun run link:package       # Symlink the root package at node_modules/@webflare/ui
 bun run watch:preset       # Watch and rebuild the workspace preset
 bun run dev:components     # Generate local Panda code and Vue entries, then serve the library with Vite
-bun run dev:nuxt           # Build the package, prepare the playground, then start Nuxt
-bun run dev:nuxt:prepare   # Build the package and generate playground Nuxt types and Panda code
-bun run dev:nuxt:build     # Run dev:nuxt:prepare and build the playground
-bun run dev:docs           # Start docs after bun run build
+bun run dev:docs           # Start apps/docs after bun run build
+bun run typecheck:docs     # Check the docs app
+bun run generate:docs      # Generate the static docs
 bun run typecheck          # Check preset and components without building dist
-bun run typecheck:scripts  # Check root TypeScript scripts
+bun run typecheck:scripts  # Check scripts, root tests and preset tests
 bun run clean              # Remove root and workspace dist directories
 bun run changelog          # Add the CHANGELOG entry for the package.json version (from the previous X.Y.Z tag)
 ```
 
-Only `bun run build` assembles root `dist/`. Repeat it after workspace-only builds to refresh package consumers. Nuxt module preparation loads the module before assembly, so warnings about missing icons, entries and the Panda manifest are expected during prepack. The playground loads the module source directly and uses the built package for components and styles.
+Only `bun run build` assembles root `dist/`. Repeat it after workspace-only builds to refresh package consumers. Nuxt module preparation loads the module before assembly, so warnings about missing icons, entries and the Panda manifest are expected during prepack.
 
-The Cursor bootstrap in `.cursor/install.sh` runs the frozen install and `dev:nuxt:prepare`. To start the prepared playground without rebuilding, run `cd packages/nuxt/playground && bun run dev`.
+`bash .cursor/install.sh` runs the frozen install and root build. For visual development, start `apps/docs` with `bun run dev:docs` after the build.
 
 ## Lint Commands
 
@@ -64,24 +60,23 @@ bun run --filter='@webflare/ui-nuxt' lint   # Lint specific package
 
 ## Test Commands
 
-`@webflare/ui-components` has Vitest unit/SSR tests. `@webflare/ui-nuxt` has Vitest tests with `@nuxt/test-utils` (needs a prior `bun run build` for dist + `panda lib` artifacts).
+Run `bun run build` first so the package, Panda manifest and Nuxt types are available.
 
 ```bash
-bun run test                              # After build, run component and Nuxt tests including strict consumer declarations
-bun run --filter='@webflare/ui-components' test   # Component unit + SSR tests
-bun run --filter='@webflare/ui-nuxt' test    # Nuxt package tests after build
-bun run --filter='@webflare/ui-nuxt' test:watch   # Watch mode
-bun run --filter='@webflare/ui-nuxt' test -- basic.test.ts   # Single file
-bun run --filter='@webflare/ui-nuxt' test -t "test name"    # By name
-bun run --filter='@webflare/ui-nuxt' typecheck   # Check module and tests after build
-bun run --filter='@webflare/ui-nuxt' test:types  # Check module, tests and playground after dev:nuxt:prepare
+bun run test                                      # All four Vitest suites
+bun run --filter='@webflare/ui-components' test   # Component unit and SSR tests
+bun run --filter='@webflare/design-preset' test   # Token compatibility and inventory
+bun run test:repo                                 # Repository and packed consumer contracts
+bun run --filter='@webflare/ui-nuxt' test         # Nuxt SSR and auto-imports
+bun run --filter='@webflare/ui-nuxt' test:watch   # Watch the Nuxt fixture
+bun run --filter='@webflare/ui-nuxt' typecheck    # Module and integration tests
 ```
 
 `bun run check:colors` runs the color checks (CI runs it after the tests):
 
-- **CSS check** (blocks a merge) generates CSS from the components, docs and playground with `panda cssgen` into `node_modules/.cache/color-checks/`. It requires every `var(--colors-*)` to be declared, rejects raw token names in colors, widths and heights (including min/max), border radii and box shadows, and requires matching `@keyframes` for static animation names.
+- **CSS check** (blocks a merge) generates CSS from the components and docs app with `panda cssgen` into `node_modules/.cache/color-checks/`. It requires every `var(--colors-*)` to be declared, rejects raw token names in colors, widths and heights (including min/max), border radii and box shadows, and requires matching `@keyframes` for static animation names.
 - **strictTokens** (blocks on color properties): codegen with `packages/components/panda.strict-tokens.config.ts`, then `vue-tsc -p tsconfig.strict-tokens.json`. Findings on other properties are listed, not fixed.
-- **Contrast** (warning only): text 4.5:1, borders and focus 3:1, in both modes, measured over the real background. A pair that names an unknown token or a color the check cannot parse is reported as a warning, never an error; `packages/nuxt/test/color-checks.test.ts` still fails on it so a stale pair gets fixed.
+- **Contrast** (warning only): text 4.5:1, borders and focus 3:1, in both modes, measured over the real background. A pair that names an unknown token or a color the check cannot parse is reported as a warning, never an error; `test/color-checks.test.ts` still fails on it so a stale pair gets fixed.
 
 ## Code Style Guidelines
 
@@ -171,8 +166,8 @@ const styles = computed(() => badgeStyles.raw({ size: props.size }))
 - Share style objects between parts through a typed `createInjectionKey` context (see `Card/types.ts`), never string keys.
 - Calling `.raw()` with runtime variants in another file triggers Panda's `imported_recipe_raw_dynamic` warning. It is expected: the definition itself still generates every variant.
 - Color modes: light is the base. Dark applies under `.dark` and when the OS prefers dark, so every dark value is written under both `_dark` and `_osDark` with the same value. The preset's `dark` and `light` conditions (`.dark &, .dark&`, `.light &, .light&`) match the element that carries the class as well as its descendants, like the token block does; keep both selectors.
-- Prefer semantic tokens (`surface`, `border`, `text.muted`, `neutral`) over mode conditions. Where a mode condition is needed, put it inside the property (`bg: { base, _dark, _osDark }`), never a `_dark: { … }` / `_osDark: { … }` block: `withCss` merges by key, so a block's dark values survive a consumer's override of the same property and win in dark mode. Inside a state (`_hover`, `&[data-checked]`, …) write the mode conditions too, even when the value is the same in both modes, so the state beats the dark resting color on specificity (see `switchStyles.ts`). The `webflare/no-mode-block` lint rule (`scripts/eslint/no-mode-block.mjs`) reports blocks in linted files. `_dark` and `_osDark` on one object must be the same value, and the rule reports a missing or different twin. `packages/nuxt/test/no-mode-block.test.ts` runs it on the playground as well.
-- Use only published colors: the brand / red / green / blue / yellow / grey shades, `white`, `black`, `transparent`, the roles, and the status colors. Use the opacity modifier (`black/10`) for transparency, not raw `rgba()`. Removed tokens and their replacements are listed in `packages/nuxt/test/fixtures/tokens/removed-colors.json`.
+- Prefer semantic tokens (`surface`, `border`, `text.muted`, `neutral`) over mode conditions. Where a mode condition is needed, put it inside the property (`bg: { base, _dark, _osDark }`), never a `_dark: { … }` / `_osDark: { … }` block: `withCss` merges by key, so a block's dark values survive a consumer's override of the same property and win in dark mode. Inside a state (`_hover`, `&[data-checked]`, …) write the mode conditions too, even when the value is the same in both modes, so the state beats the dark resting color on specificity (see `switchStyles.ts`). The `webflare/no-mode-block` lint rule (`scripts/eslint/no-mode-block.mjs`) reports blocks in linted files. `_dark` and `_osDark` on one object must be the same value, and the rule reports a missing or different twin. `test/no-mode-block.test.ts` runs it on the docs app.
+- Use only published colors: the brand / red / green / blue / yellow / grey shades, `white`, `black`, `transparent`, the roles, and the status colors. Use the opacity modifier (`black/10`) for transparency, not raw `rgba()`. Removed tokens and their replacements are listed in `packages/preset/test/fixtures/tokens/removed-colors.json`.
 
 **4. Content.** Content props (labels, titles, descriptions, item content, field message / error) render with `v-html`, as documented in the README. Sanitizing untrusted strings is the consuming app's job, not the library's; `vue/no-v-html` is off for that reason. Always offer a slot for the same content so apps can pass escaped text or their own nodes. Attributes, accessible names, form values and placeholders stay plain text.
 
@@ -202,7 +197,6 @@ Do not export `Control*` from `@webflare/ui`. Bare controls stay under `src/inte
 
 - Use proper TypeScript types - avoid `any`
 - Handle async with proper error types
-- Use Vitest with `@nuxt/test-utils`
 
 ### ESLint
 
@@ -217,7 +211,7 @@ Publish the root `@webflare/ui` package with `.github/workflows/publish.yml`. Th
 
 Agents never tag, create a GitHub Release, or publish. Each of those needs the maintainer's explicit approval.
 
-`publish.yml` runs on a published GitHub Release and on a manual start. Both must run from the tag `<version>` that matches `package.json`, with no `v` prefix. The first step fails on a branch, on a `v` prefix, or on any other tag. Keep `packages/nuxt/test/consumer-contract.test.ts` in sync with the workflow.
+`publish.yml` runs on a published GitHub Release and on a manual start. Both must run from the tag `<version>` that matches `package.json`, with no `v` prefix. The first step fails on a branch, on a `v` prefix, or on any other tag. Keep `test/consumer-contract.test.ts` in sync with the workflow.
 
 1. Bump the version in the root, components, Nuxt and preset manifests. Run `bun install` to refresh the workspace versions in `bun.lock`.
 2. Run `bun run changelog` (or preview with `bun run changelog --dry`) in a full clone with release tags. Review the changes since the previous `X.Y.Z` tag and document all breaking changes.
@@ -242,20 +236,7 @@ Optional hardening, at any time: require 2FA and a second owner for the npm orga
 
 ## Testing Guidelines
 
-Vitest with `@nuxt/test-utils`. Test files in `packages/nuxt/test/*.test.ts`:
-
-```typescript
-import { describe, it, expect } from 'vitest'
-import { setup, $fetch } from '@nuxt/test-utils/e2e'
-
-describe('ssr', async () => {
-  await setup({ rootDir: fileURLToPath(new URL('./fixtures/basic', import.meta.url)) })
-  it('renders the index page', async () => {
-    const html = await $fetch('/')
-    expect(html).toContain('<div>basic</div>')
-  })
-})
-```
+Keep component and preset tests in their workspace’s `test/` directory. Use `@nuxt/test-utils/e2e` with `packages/nuxt/test/fixtures/basic` for module integration. Put cross-package checks in the root `test/` directory. Its global setup (`test/pack.ts`) packs once for the Vue, Nuxt and Panda consumers in `test/fixtures/`.
 
 ## Important Notes
 

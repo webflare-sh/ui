@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { preset } from '../../preset/src/index.ts'
+import { preset } from '../src/index.ts'
 import { flattenPreset, normalizeValue, type FlatTokens } from '../../../scripts/tokens.ts'
 
 interface Snapshot {

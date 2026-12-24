@@ -16,7 +16,8 @@ fi
 
 # Expose bun/bunx on the system PATH so every phase (install, start,
 # terminals) and interactive shell can find it regardless of shell profile.
-if command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
+if [[ -x "$BUN_INSTALL/bin/bun" && -x "$BUN_INSTALL/bin/bunx" ]] &&
+  command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
   sudo ln -sf "$BUN_INSTALL/bin/bun" /usr/local/bin/bun
   sudo ln -sf "$BUN_INSTALL/bin/bunx" /usr/local/bin/bunx
 fi
@@ -24,6 +25,5 @@ fi
 # 2. Install workspace dependencies from the committed lockfile.
 bun install --frozen-lockfile
 
-# 3. Build the package, then prepare Nuxt types and Panda code for the
-#    playground. It loads the module source directly and leaves dist intact.
-NUXT_TELEMETRY_DISABLED=1 bun run dev:nuxt:prepare
+# 3. Assemble the package and generate the artifacts used by docs and tests.
+NUXT_TELEMETRY_DISABLED=1 bun run build

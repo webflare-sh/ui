@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { findPreviousReleaseTag, IMPORTED_HEAD } from '../../../scripts/changelog.ts'
+import { findPreviousReleaseTag, IMPORTED_HEAD } from '../scripts/changelog.ts'
 
 describe('imported head', () => {
   it('is a full SHA, so a later object cannot make it ambiguous', () => {
@@ -12,7 +12,7 @@ describe('imported head', () => {
   })
 
   it('is the commit the token snapshot was taken from', () => {
-    const snapshot = JSON.parse(readFileSync(new URL('./fixtures/tokens/imported-tokens.json', import.meta.url), 'utf8')) as { source: { commit: string } }
+    const snapshot = JSON.parse(readFileSync(new URL('../packages/preset/test/fixtures/tokens/imported-tokens.json', import.meta.url), 'utf8')) as { source: { commit: string } }
     expect(IMPORTED_HEAD.startsWith(snapshot.source.commit)).toBe(true)
   })
 })
