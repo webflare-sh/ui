@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CarouselItem as SdkCarouselItem } from '@ui-sdk/vue/carousel'
 import { carouselStyles } from './styles'
 import { withCss } from '../../internal/css'
 import type { CarouselItemCss } from './types'
@@ -11,7 +12,7 @@ const styles = carouselStyles.raw()
 </script>
 
 <template>
-  <li :class="withCss(styles.item, props.css?.root)">
+  <SdkCarouselItem :class="withCss(styles.item, props.css?.root)">
     <slot />
-  </li>
+  </SdkCarouselItem>
 </template>

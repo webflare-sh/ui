@@ -14,14 +14,14 @@ This library does **not** ship compiled Panda CSS. Consuming apps depend on `@pa
 
 ## Install
 
-The upcoming 0.3.0 release migrates to UI SDK. The published 0.2.0 release predates these changes. Accordion, Button, Dialog, Field controls and labels, Flyout, the default FormPrompt textarea, Switch and Tab use UI SDK. Only Progress still uses Reka UI. Keep `vue`, `reka-ui` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps.
+The upcoming 0.3.0 release uses UI SDK for interactive components, including Carousel and Progress, and removes the Reka UI dependency. The published 0.2.0 release predates these changes. Keep `vue` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps.
 
 `@pandacss/preset-base` is a normal dependency: `panda lib` inlines it into the design-system preset, so apps that set `designSystem: '@webflare/ui'` do not install it. `nuxt` and `@nuxt/kit` are optional and only needed for `@webflare/ui/nuxt` (a Nuxt app already provides both).
 
 **Nuxt**
 
 ```bash
-bun add @webflare/ui reka-ui @pandacss/dev
+bun add @webflare/ui @pandacss/dev
 bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
 ```
 
@@ -66,7 +66,7 @@ Components are auto-imported with a `Wf` prefix (`WfButton`, `WfAlertRoot`, `WfC
 **Vue (Vite)**
 
 ```bash
-bun add @webflare/ui vue reka-ui @pandacss/dev
+bun add @webflare/ui vue @pandacss/dev
 bun add --exact @ui-sdk/vue@0.1.0-beta.26 @ui-sdk/core@0.1.0-beta.26
 ```
 
@@ -162,6 +162,14 @@ css({ bg: { base: 'grey.100', _dark: 'grey.800', _osDark: 'grey.800' } })
 ```
 
 For transparency, use the opacity modifier on a color token (`black/10`, `primary/30`).
+
+## Progress and Carousel
+
+`ProgressRoot` is the progressbar and contains an optional value above the track. Pass `modelValue` and `max` for a determinate bar, or omit the value while progress is unknown. Use `getValueLabel` for the accessible name and `getValueText` for the value description. The visible percentage still rounds to an integer. UI SDK writes the fractional fill width inline.
+
+`CarouselRoot` wraps `CarouselItem` slides in a scrolling viewport and a flex container. Give the root an `aria-label`. Place `CarouselNavigation`, `CarouselIndicators` or `CarouselPlayToggle` in the `carousel-before` or `carousel-after` slots. Pages start at 1. Set `slidesPerPage` to a number or `'auto'` and size items with `css.root.flex`. To place controls outside the root, create a controller with `useCarousel()` and pass it to the root and controls.
+
+Progress and Carousel depend on SDK-calculated inline styles, including during SSR. Check your app’s style attribute policy when upgrading. The [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) lists the selector, slot and composable changes.
 
 ## Button clicks
 

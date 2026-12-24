@@ -1,16 +1,14 @@
 <script setup lang="ts">
 /**
  * @component ProgressRoot
- * @description Progress bar built on reka-ui Progress primitives.
+ * @description Progress bar built on UI SDK Progress.
  * A `null` value renders the indeterminate animation.
  */
 import { computed } from 'vue'
-import { ProgressIndicator, ProgressRoot } from 'reka-ui'
+import { Progress, ProgressIndicator, ProgressTrack, ProgressValue } from '@ui-sdk/vue/progress'
 import { progressStyles } from './styles'
 import { withCss } from '../../internal/css'
 import type { ProgressColor, ProgressCss, ProgressSize } from './types'
-
-type ProgressPercent = NonNullable<NonNullable<Parameters<typeof progressStyles.raw>[0]>['percent']>
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -30,35 +28,27 @@ const props = withDefaults(defineProps<{
   showValue: false,
 })
 
-const isIndeterminate = computed(() => props.modelValue == null)
-
-const percentage = computed(() => {
-  if (props.modelValue == null || props.max <= 0)
-    return 0
-  return Math.min(100, Math.max(0, Math.round((props.modelValue / props.max) * 100)))
+const maximum = computed(() => Number.isFinite(props.max) && props.max > 0 ? props.max : 100)
+const value = computed(() => {
+  if (props.modelValue == null) return null
+  return Number.isNaN(props.modelValue) ? 0 : Math.min(maximum.value, Math.max(0, props.modelValue))
 })
+const percentage = computed(() => Math.round((value.value ?? 0) / maximum.value * 100))
+const displayValue = computed(() => value.value === null ? undefined : `${percentage.value}%`)
+const label = computed(() => props.getValueLabel?.(value.value, maximum.value) || displayValue.value || 'Progress')
 
-// Each whole percent is a static class, so SSR HTML carries no `style=`.
-// Indeterminate bars get no percent class; the `[data-state="indeterminate"]`
-// width applies instead.
-const styles = computed(() => progressStyles.raw({
-  size: props.size,
-  color: props.color,
-  percent: isIndeterminate.value ? undefined : percentage.value as ProgressPercent,
-}))
-
-const displayValue = computed(() => {
-  if (isIndeterminate.value)
-    return undefined
-  return `${percentage.value}%`
-})
+const styles = computed(() => progressStyles.raw({ size: props.size, color: props.color }))
 </script>
 
 <template>
-  <div
+  <Progress
+    :value="value"
+    :max="maximum"
+    :aria-label="label"
+    :aria-valuetext="getValueText?.(value, maximum)"
     :class="[withCss(styles.root, props.css?.root), props.class]"
   >
-    <div
+    <ProgressValue
       v-if="showValue"
       :class="withCss(styles.value, props.css?.value)"
     >
@@ -70,21 +60,14 @@ const displayValue = computed(() => {
       >
         {{ displayValue }}
       </slot>
-    </div>
-
-    <ProgressRoot
-      :model-value="modelValue"
-      :max="max"
-      :get-value-label="getValueLabel"
-      :get-value-text="getValueText"
-      :class="withCss(styles.track, props.css?.track)"
-    >
+    </ProgressValue>
+    <ProgressTrack :class="withCss(styles.track, props.css?.track)">
       <ProgressIndicator :class="withCss(styles.indicator, props.css?.indicator)" />
       <slot
         :model-value="modelValue"
         :max="max"
         :percentage="percentage"
       />
-    </ProgressRoot>
-  </div>
+    </ProgressTrack>
+  </Progress>
 </template>

@@ -37,7 +37,7 @@ export default defineConfig(({ command }) => ({
     lib: {
       entry,
       name: 'webflare-ui',
-      cssFileName: 'ui-components',
+      cssFileName: 'style',
       formats: ['es', 'cjs'],
       fileName: (format, entryName) => {
         const ext = format === 'es' ? 'js' : 'cjs'
@@ -50,7 +50,6 @@ export default defineConfig(({ command }) => ({
       external: [
         'vue',
         '@pandacss/dev',
-        'reka-ui',
         /^@ui-sdk\/(?:vue|core)(?:\/|$)/,
         styledSystem,
         /^@webflare\/ui\/(?:css|helpers|tokens|patterns|types)(?:\/|$)/,

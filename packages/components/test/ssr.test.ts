@@ -14,7 +14,6 @@ import FieldInput from '../src/components/Field/FieldInput.vue'
 import FieldSelect from '../src/components/Field/FieldSelect.vue'
 import FormPrompt from '../src/components/Form/FormPrompt.vue'
 import Loader from '../src/components/Loader/Loader.vue'
-import ProgressRoot from '../src/components/Progress/ProgressRoot.vue'
 import TabRoot from '../src/components/Tab/TabRoot.vue'
 
 // Parse the output separately so the SDK renders without a browser or portal target.
@@ -43,16 +42,51 @@ describe('SSR', () => {
     expect(html).toContain('maxlength="64"')
     expect(html).not.toContain('--card-border-size')
     expect(html).not.toContain('--loader-size')
-    expect(html).not.toContain('--progress-value')
-
     const container = document.createElement('div')
     container.innerHTML = html
+    const layout = [
+      ['div[data-slot="progress"][role="progressbar"][data-progressing]', '--progress-value:50%;', 1],
+      ['div[data-slot="progress-track"] > div[data-slot="progress-indicator"][data-progressing]', 'inset-inline-start:0;width:50%;', 1],
+      ['div[data-slot="carousel-viewport"]', 'position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;', 1],
+      ['div[data-slot="carousel-content"]', 'display:var(--carousel-display,flex);', 1],
+      ['div[data-slot="carousel-item"][role="group"]', 'flex-shrink:0;scroll-snap-align:start;scroll-snap-stop:always;', 2],
+    ] as const
+    for (const [selector, style, count] of layout) {
+      const parts = container.querySelectorAll(selector)
+      expect(parts, selector).toHaveLength(count)
+      for (const part of parts) {
+        expect(part.getAttribute('style'), selector).toBe(style)
+      }
+    }
     for (const element of container.querySelectorAll('[style]')) {
+      if (layout.some(([selector]) => element.matches(selector))) continue
       expect(element.matches(hiddenControl), element.outerHTML).toBe(true)
       expect(element.getAttribute('aria-hidden')).toBe('true')
       expect(element.getAttribute('tabindex')).toBe('-1')
       expect(element.getAttribute('style')).toBe(hiddenStyle)
     }
+  })
+
+  it('renders named progress bars and a linked carousel before measurement', async () => {
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(createSSRApp(SsrAll))
+
+    const bar = container.querySelector('[role="progressbar"][aria-valuenow="50"]')!
+    expect(bar.getAttribute('aria-label')).toBe('50%')
+    expect(bar.hasAttribute('aria-labelledby')).toBe(false)
+    expect(bar.querySelector('[data-slot="progress-value"]')?.textContent).toBe('50%')
+    const unknown = container.querySelector('[role="progressbar"][data-indeterminate]')!
+    expect(unknown.hasAttribute('aria-valuenow')).toBe(false)
+    expect(unknown.getAttribute('aria-label')).toBe('Progress')
+
+    const carousel = container.querySelector('[role="region"][aria-label="Highlights"]')!
+    const content = carousel.querySelector('[data-slot="carousel-viewport"] > [data-slot="carousel-content"]')!
+    expect(content.querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(2)
+    expect(content.id).toBeTruthy()
+    for (const part of ['previous', 'next', 'play-toggle']) {
+      expect(carousel.querySelector(`button[data-slot="carousel-${part}"]`)?.getAttribute('aria-controls')).toBe(content.id)
+    }
+    expect(carousel.querySelector('[role="tablist"] [aria-selected="true"]')?.getAttribute('aria-label')).toBe('Page 1')
   })
 
   it('omits closed overlays and links the initially open Dialog to its title', async () => {
@@ -189,12 +223,11 @@ describe('SSR', () => {
     expect(html).not.toContain('--card-border-size')
   })
 
-  it('renders Loader, Progress, FormPrompt, and FieldInput without style attributes', async () => {
+  it('renders Loader, FormPrompt, and FieldInput without style attributes', async () => {
     const html = await renderToString(createSSRApp({
-      components: { Loader, ProgressRoot, FormPrompt, FieldInput },
+      components: { Loader, FormPrompt, FieldInput },
       template: `
         <Loader :size="48" />
-        <ProgressRoot :model-value="50" />
         <FormPrompt id="prompt" name="prompt" action="https://example.com/submit" />
         <FieldInput name="secret" label="Password" type="password" autocomplete="current-password" />
       `,

@@ -33,12 +33,12 @@ function libFallbackInTarball(file: string, packedFiles: string[]): boolean {
   })
 }
 
-function readBuiltVueModule(entryName: string): string {
+function readBuiltVueModule(entryName: string, format: 'js' | 'cjs' = 'js'): string {
   const entryDir = join(rootDir, 'packages/components/dist/vue')
-  const entry = readFileSync(join(entryDir, `${entryName}.js`), 'utf8')
+  const entry = readFileSync(join(entryDir, `${entryName}.${format}`), 'utf8')
   const parts = [entry]
 
-  for (const match of entry.matchAll(/from\s+["'](\.\.?\/[^"']+)["']/g)) {
+  for (const match of entry.matchAll(/(?:from\s+|require\()["'](\.\.?\/[^"']+)["']/g)) {
     const specifier = match[1]
     if (!specifier) {
       continue
@@ -81,6 +81,7 @@ describe('consumer styling contract', () => {
   it('ships icon CSS only, not compiled Panda styles or preflight', () => {
     const css = readFileSync(styleCssPath, 'utf8')
 
+    expect(css).toBe(readFileSync(join(rootDir, 'packages/components/dist/style.css'), 'utf8'))
     expect(css).toContain('.icon')
     expect(css).not.toContain('ui-sdk')
     expect(css).not.toContain('@layer reset')
@@ -93,6 +94,7 @@ describe('consumer styling contract', () => {
 describe('published package contract', () => {
   const pkg = JSON.parse(readFileSync(rootPackagePath, 'utf8')) as {
     dependencies?: Record<string, string>
+    devDependencies: Record<string, string>
     peerDependencies: Record<string, string>
     peerDependenciesMeta?: Record<string, { optional?: boolean }>
     workspaces: string[]
@@ -114,12 +116,14 @@ describe('published package contract', () => {
       expect(pkg.peerDependenciesMeta?.[peer]?.optional).toBeUndefined()
     }
     expect(pkg.peerDependencies.vue).toBeDefined()
-    expect(pkg.peerDependencies['reka-ui']).toBeDefined()
+    for (const dependencies of [pkg.peerDependencies, pkg.devDependencies, pkg.dependencies]) {
+      expect(dependencies?.['reka-ui']).toBeUndefined()
+    }
     expect(pkg.peerDependencies['@pandacss/dev']).toBeDefined()
     expect(pkg.peerDependencies['@pandacss/preset-base']).toBeUndefined()
     expect(pkg.dependencies?.['@pandacss/preset-base']).toMatch(/^\^2\.8/)
     expect(pkg.peerDependenciesMeta?.vue?.optional).toBeUndefined()
-    expect(pkg.peerDependenciesMeta?.['reka-ui']?.optional).toBeUndefined()
+    expect(pkg.peerDependenciesMeta?.['@pandacss/dev']?.optional).toBeUndefined()
   })
 
   it('accepts TypeScript 5.9 and 6 as an optional peer', () => {
@@ -181,7 +185,7 @@ describe('published package contract', () => {
     expect(pkg.scripts['build:nuxt']).not.toContain('dev:build')
     expect(pkg.scripts['build:nuxt']).not.toContain('dev:prepare')
     expect(pkg.scripts['dev:nuxt:build']).toContain('dev:build')
-    expect(pkg.scripts['build:components']).toContain('dist/style.css')
+    expect(pkg.scripts['build:components']).toContain('assemble-dist.ts')
     expect(pkg.scripts['build:components']).not.toContain('dist/panda.buildinfo.json')
     expect(pkg.scripts['panda:lib']).toContain('panda lib')
     expect(pkg.scripts['panda:lib']).toContain('--files \'./**/*.{js,mjs}\'')
@@ -296,6 +300,13 @@ describe('published package contract', () => {
     expect(moduleSrc).not.toContain('packages/components/dist/nuxt-entries.json')
   })
 
+  it('keeps UI SDK external in both component formats', () => {
+    for (const [entry, primitive] of [['Button', 'button'], ['CarouselRoot', 'carousel'], ['ProgressRoot', 'progress']] as const) {
+      expect(readBuiltVueModule(entry)).toContain(`from "@ui-sdk/vue/${primitive}"`)
+      expect(readBuiltVueModule(entry, 'cjs')).toContain(`require("@ui-sdk/vue/${primitive}")`)
+    }
+  })
+
   it('emits per-component Vue entries for Nuxt auto-imports', () => {
     const buttonPath = join(rootDir, 'packages/components/dist/vue/Button.js')
     const accordionPath = join(rootDir, 'packages/components/dist/vue/AccordionRoot.js')
@@ -313,7 +324,6 @@ describe('published package contract', () => {
     const buttonModule = readBuiltVueModule('Button')
     expect(buttonJs).not.toContain('AccordionRoot')
     expect(buttonModule).toContain('@webflare/ui/css')
-    expect(buttonModule).toMatch(/from ["']@ui-sdk\/vue\/button["']/)
     expect(buttonModule).not.toContain('styled-system/')
 
     const entries = JSON.parse(readFileSync(entriesPath, 'utf8')) as {

@@ -135,8 +135,6 @@ export default defineNuxtModule<ModuleOptions>({
     const prefix = options.prefix ?? 'Wf'
     const { components, composables } = loadNuxtEntries()
 
-    nuxt.options.build.transpile.push('reka-ui')
-
     const componentsDist = resolveComponentsDist()
     allowLinkedFsDir(nuxt.options.vite, componentsDist)
     excludeLinkedVueDist(nuxt.options.imports, componentsDist)

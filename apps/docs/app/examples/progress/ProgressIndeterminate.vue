@@ -1,7 +1,10 @@
 <template>
-  <span>Checking files…</span>
   <WfProgressRoot
-    :model-value="null"
+    show-value
     :get-value-label="() => 'Checking files'"
-  />
+  >
+    <template #value>
+      Checking files…
+    </template>
+  </WfProgressRoot>
 </template>

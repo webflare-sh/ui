@@ -3,7 +3,7 @@ export { AlertRoot } from './components/Alert'
 export { BadgeRoot } from './components/Badge'
 export { Button } from './components/Button'
 export { CardRoot, CardBody, CardHeader } from './components/Card'
-export { CarouselRoot, CarouselItem, CarouselNavigation } from './components/Carousel'
+export { CarouselRoot, CarouselItem, CarouselNavigation, CarouselIndicators, CarouselIndicator, CarouselPlayToggle } from './components/Carousel'
 export { DialogRoot } from './components/Dialog'
 export {
   FieldInput,

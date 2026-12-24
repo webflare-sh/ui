@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
-import { carouselStyles } from './styles'
+import { CarouselNext, CarouselPrevious, type CarouselController } from '@ui-sdk/vue/carousel'
 import { withCss } from '../../internal/css'
-import { CarouselContextKey, type CarouselNavigationCss } from './types'
+import { carouselStyles } from './styles'
+import type { CarouselNavigationCss } from './types'
 
 const props = withDefaults(defineProps<{
+  controller?: CarouselController
   prevLabel?: string
   nextLabel?: string
   css?: CarouselNavigationCss
@@ -13,50 +14,36 @@ const props = withDefaults(defineProps<{
   nextLabel: 'Next',
 })
 
-const carousel = inject(CarouselContextKey, null)
-
-const itemCount = computed(() => carousel?.carouselItems.value.length ?? 0)
-const index = computed(() => carousel?.currentCarouselItemIndex.value ?? 0)
-const allVisible = computed(() => carousel?.allItemsVisible.value ?? false)
-
-const prevDisabled = computed(() => allVisible.value || itemCount.value === 0 || index.value === 0)
-const nextDisabled = computed(() => allVisible.value || itemCount.value === 0 || index.value === itemCount.value - 1)
-
-const handlePrev = () => carousel?.handlePrev()
-const handleNext = () => carousel?.handleNext()
-
 const styles = carouselStyles.raw()
 </script>
 
 <template>
   <div :class="withCss(styles.navigation, props.css?.root)">
-    <slot
-      name="action-prev"
-      :handle-prev="handlePrev"
-      :disabled="prevDisabled"
+    <CarouselPrevious
+      v-slot="{ state }"
+      :controller="props.controller"
+      :aria-label="prevLabel"
+      :class="withCss(styles.button, props.css?.button)"
     >
-      <button
-        type="button"
-        :class="withCss(styles.button, props.css?.button)"
-        :disabled="prevDisabled"
-        @click="handlePrev"
+      <slot
+        name="action-prev"
+        :disabled="state.disabled"
       >
         {{ prevLabel }}
-      </button>
-    </slot>
-    <slot
-      name="action-next"
-      :handle-next="handleNext"
-      :disabled="nextDisabled"
+      </slot>
+    </CarouselPrevious>
+    <CarouselNext
+      v-slot="{ state }"
+      :controller="props.controller"
+      :aria-label="nextLabel"
+      :class="withCss(styles.button, props.css?.button)"
     >
-      <button
-        type="button"
-        :class="withCss(styles.button, props.css?.button)"
-        :disabled="nextDisabled"
-        @click="handleNext"
+      <slot
+        name="action-next"
+        :disabled="state.disabled"
       >
         {{ nextLabel }}
-      </button>
-    </slot>
+      </slot>
+    </CarouselNext>
   </div>
 </template>

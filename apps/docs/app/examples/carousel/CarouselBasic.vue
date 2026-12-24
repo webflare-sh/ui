@@ -1,21 +1,28 @@
 <script setup lang="ts">
+import { shallowRef } from 'vue'
 import { css } from 'styled-system/css'
+
+const stages = ['Design', 'Develop', 'Review', 'Publish']
+const page = shallowRef(1)
 </script>
 
 <template>
-  <WfCarouselRoot :css="{ root: css.raw({ width: '100%' }) }">
+  <WfCarouselRoot
+    v-model:page="page"
+    aria-label="Project stages"
+  >
+    <template #carousel-before>
+      Stage {{ page }} of {{ stages.length }}
+    </template>
     <WfCarouselItem
-      v-for="name in ['Design', 'Develop', 'Review', 'Publish']"
+      v-for="name in stages"
       :key="name"
-      :css="{ root: css.raw({ flex: '0 0 80%', bg: 'accent-subtle', borderRadius: 'lg', p: 'xl' }) }"
+      :css="{ root: css.raw({ bg: 'accent-subtle', borderRadius: 'lg', p: 'xl', fontWeight: 'semibold' }) }"
     >
       {{ name }}
     </WfCarouselItem>
     <template #carousel-after>
-      <WfCarouselNavigation
-        prev-label="Previous"
-        :css="{ root: css.raw({ display: 'flex', gap: 'lg' }), button: css.raw({ _disabled: { opacity: 0.5 } }) }"
-      />
+      <WfCarouselNavigation prev-label="Previous" />
     </template>
   </WfCarouselRoot>
 </template>

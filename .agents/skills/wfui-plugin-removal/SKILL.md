@@ -16,7 +16,7 @@ description: >-
 
 Up to 0.1.1, `app.use(WfUI)` registered every component globally under its bare export name (`Button`, `CardRoot`, …). `Button` rendered `<component :is="'button'">`, which Vue resolves against the global components first, so it found its own `Button` and rendered itself forever: a stack overflow, or a hang in SSR (issue #24).
 
-`@webflare/ui` now registers nothing globally, like Reka UI. `WfUI` and the default export are gone. Components that pick their tag at runtime render it with Reka's `Primitive`, so no global component can replace their native element.
+`@webflare/ui` registers nothing globally. `WfUI` and the default export are gone. In 0.3.0, UI SDK Button renders a native button or an explicit anchor. Other components that pick a native tag at runtime use the private `NativeTag` helper with `h(tag)`, so global components cannot replace the element.
 
 ## Find the app's setup
 

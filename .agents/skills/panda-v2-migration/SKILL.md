@@ -87,7 +87,7 @@ v2 keeps `css()`, recipes, tokens, conditions, and JSX props. It rewrites the co
 | `@webflare/ui/nuxt` | auto-imports | auto-imports; the app must set `designSystem` |
 | `@pandacss/preset-base` | installed in the app | a dependency of `@webflare/ui`, inlined into `dist/panda/preset.mjs`. Remove it from the app |
 | Vue entry CSS imports | `styled-system/css` (bundled or aliased) | published JS imports `@webflare/ui/css` so a stale-buildinfo fallback can re-extract |
-| Inline `style=` | old copies of Card / Loader / Progress / FormPrompt set CSS variables on `style=` | variants are classes; SSR HTML has no `style=` from those components |
+| Inline `style=` | old copies of Card / Loader / Progress / FormPrompt set CSS variables on `style=` | Panda generates variant classes. In 0.3.0 UI SDK writes calculated styles on Progress and Carousel during SSR |
 | Fonts | — | the preset has a Figtree sans stack, system serif and mono, and semantic `fonts.body`. Load the face in the app (root README). The package does not ship font files |
 
 # Switch to designSystem
@@ -144,7 +144,7 @@ Search and delete:
 rg "panda.buildinfo.json|design-preset|/preset'" -g 'panda.config.*' -g '!node_modules'
 ```
 
-Card / Loader / Progress call sites: discrete variants only. `CardRoot` `borderColor` is ignored. `Loader` `size` snaps to `[16,20,24,32,40,48,56,64,80,96,120]`. Progress width is a 0–100 class, not `--progress-value`.
+`CardRoot` `borderColor` is ignored. `Loader` `size` snaps to `[16,20,24,32,40,48,56,64,80,96,120]`. In 0.3.0, UI SDK sets `--progress-value` on determinate Progress and writes `width` and `inset-inline-start` on its indicator. Remove dependencies on the old whole-percentage width classes.
 
 ## Token-only apps
 
@@ -436,7 +436,7 @@ panda doctor
 2. **Container query conditions.** After `containers`, `@<name>/<size>` conditions should exist.
 3. **Utility class names** for `@webflare/ui` components (button `d_inline-flex`, `bg_primary`, card, field, dialog, …) must appear even though the app did not re-declare those style objects.
 4. **Visual pass** on the app's own screens. Check both color modes if the app uses them.
-5. **CSP / SSR:** component HTML should not contain `style=""` from Card, Loader, Progress, or FieldInput.
+5. **CSP / SSR** checks should still reject inline styles on Card, Loader and FieldInput. Account for SDK-calculated inline styles on Progress and Carousel. See the [UI SDK migration](../ui-sdk-migration/SKILL.md).
 
 Stop and fix before declaring done if token names disappeared, container queries died, or component classes are missing.
 
@@ -463,7 +463,8 @@ Stop and fix before declaring done if token names disappeared, container queries
 | Node engine errors / native binding fails | Node &lt; 22 | Upgrade Node |
 | `createStyleContext` missing | removed | `createSlotRecipeContext` / `createRecipeContext` |
 | Nuxt warn: cannot resolve `@webflare/ui/panda/lib.json` | module check | install `@webflare/ui`, set `designSystem`, set `postcss.plugins['@pandacss/dev/postcss']` |
-| Card/Loader/Progress look unstyled or CSP blocks paint | leftover inline `style=` from an old copy, or expecting arbitrary `borderColor` | upgrade `@webflare/ui`; use discrete variants |
+| Card or Loader looks unstyled | an old copy or an arbitrary `borderColor` | upgrade `@webflare/ui` and use discrete variants |
+| Progress or Carousel layout fails under CSP | the policy blocks SDK-calculated style attributes | check the browser’s CSP report and test the app’s policy with the rendered markup |
 
 # Do not
 

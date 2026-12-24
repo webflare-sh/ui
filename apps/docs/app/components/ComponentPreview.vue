@@ -54,11 +54,14 @@ defineProps<{ title: string }>()
       4 contributors
     </WfCardBody>
   </WfCardRoot>
-  <WfCarouselRoot v-else-if="title === 'Carousel'">
+  <WfCarouselRoot
+    v-else-if="title === 'Carousel'"
+    aria-label="Slide preview"
+  >
     <WfCarouselItem
       v-for="i in 3"
       :key="i"
-      :css="{ root: css.raw({ p: 'md', bg: 'accent-subtle', borderRadius: 'md', fontWeight: 'bold' }) }"
+      :css="{ root: css.raw({ flex: '0 0 auto', p: 'md', bg: 'accent-subtle', borderRadius: 'md', fontWeight: 'bold' }) }"
     >
       0{{ i }}
     </WfCarouselItem>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { css } from 'styled-system/css'
 
+const books = ['The Odyssey', 'Pride and Prejudice', 'Little Women', 'Treasure Island']
 const slide = css.raw({
-  flex: '0 0 100%',
   justifyContent: 'center',
   p: '2xl',
   borderRadius: 'xl',
@@ -11,34 +11,40 @@ const slide = css.raw({
 </script>
 
 <template>
-  <WfCarouselRoot :css="{ root: css.raw({ width: '100%' }) }">
-    <template #carousel-before>
-      <strong>Reading list</strong>
-    </template>
+  <WfCarouselRoot
+    aria-label="Reading list"
+    loop
+  >
     <WfCarouselItem
-      v-for="topic in ['Typography', 'Color', 'Spacing']"
-      :key="topic"
+      v-for="book in books"
+      :key="book"
       :css="{ root: slide }"
     >
-      {{ topic }}
+      {{ book }}
     </WfCarouselItem>
     <template #carousel-after>
-      <WfCarouselNavigation :css="{ root: css.raw({ display: 'flex', gap: 'sm' }) }">
-        <template #action-prev="{ handlePrev, disabled }">
-          <WfButton
-            label="Back"
-            icon="arrow-left"
-            :disabled="disabled"
-            @click="handlePrev"
+      <WfCarouselIndicators aria-label="Choose a book">
+        <WfCarouselIndicator
+          v-for="(book, index) in books"
+          :key="book"
+          :page="index + 1"
+          :aria-label="book"
+        />
+      </WfCarouselIndicators>
+      <WfCarouselNavigation
+        prev-label="Previous book"
+        next-label="Next book"
+      >
+        <template #action-prev>
+          <span
+            class="icon icon-arrow-left"
+            aria-hidden="true"
           />
         </template>
-        <template #action-next="{ handleNext, disabled }">
-          <WfButton
-            label="Next"
-            icon="arrow-right"
-            order="inverse"
-            :disabled="disabled"
-            @click="handleNext"
+        <template #action-next>
+          <span
+            class="icon icon-arrow-right"
+            aria-hidden="true"
           />
         </template>
       </WfCarouselNavigation>
