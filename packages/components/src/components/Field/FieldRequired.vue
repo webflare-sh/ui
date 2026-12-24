@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { withCss } from '../../internal/css'
 import type { FieldPartCss } from './types'
-import { fieldStyles } from './styles'
+import { defaultFieldStyles as styles } from './styles'
 
 const props = defineProps<{ css?: FieldPartCss }>()
-const styles = fieldStyles.raw()
 </script>
 
 <template>

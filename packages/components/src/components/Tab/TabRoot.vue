@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Tabs, TabsList } from '@ui-sdk/vue/tabs'
 import { computed, shallowRef, useTemplateRef } from 'vue'
-import { tabStyles } from './styles'
+import { rawTabStyles as styles } from './styles'
 import { withCss } from '../../internal/css'
 import TabItem from './TabItem.vue'
 import type { TabChangePayload, TabItemData, TabRootCss } from './types'
@@ -43,8 +43,6 @@ function directionTo(value: string): TabChangePayload['direction'] {
   if (from < 0 || to < 0 || from === to) return
   return to < from ? 'prev' : 'next'
 }
-
-const styles = tabStyles.raw()
 
 const handleUpdate = (value: string | null) => {
   if (value === null) return

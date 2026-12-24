@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { TabsTab } from '@ui-sdk/vue/tabs'
-import { tabStyles } from './styles'
+import { rawTabStyles as styles } from './styles'
 import { withCss } from '../../internal/css'
 import type { TabItemCss, TabItemData } from './types'
 
 const props = defineProps<TabItemData & {
   css?: TabItemCss
 }>()
-
-const styles = tabStyles.raw()
 </script>
 
 <template>

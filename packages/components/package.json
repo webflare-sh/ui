@@ -37,7 +37,7 @@
     },
     "scripts": {
         "codegen": "panda codegen --clean",
-        "build": "bun run clean && bun run codegen && bun run build:icons && bun run generate:vue-entries && vite build && vue-tsc --emitDeclarationOnly",
+        "build": "bun run clean && bun run codegen && bun run generate:vue-entries && vite build && vue-tsc --emitDeclarationOnly",
         "build:icons": "bun build.icons.mts",
         "generate:vue-entries": "bun write-vue-entry-modules.ts",
         "dev": "bun run codegen && bun run generate:vue-entries && vite dev",
@@ -47,8 +47,7 @@
         "typecheck": "bun run codegen && bun run generate:vue-entries && vue-tsc --noEmit"
     },
     "devDependencies": {
-        "@iconify/json": "^2.2.548",
-        "@iconify/types": "^2.0.0",
+        "@iconify-json/ph": "^1.2.2",
         "@iconify/utils": "^3.1.7",
         "@pandacss/dev": "^2.8.0",
         "@vitejs/plugin-vue": "^6.0.10",

@@ -9,7 +9,7 @@ import {
   type CarouselSlidesPerPage,
 } from '@ui-sdk/vue/carousel'
 import { withCss } from '../../internal/css'
-import { carouselStyles } from './styles'
+import { rawCarouselStyles as styles } from './styles'
 import type { CarouselPageChangeDetails, CarouselPlayingChangeDetails, CarouselRootCss } from './types'
 
 const props = withDefaults(defineProps<{
@@ -41,8 +41,6 @@ const emit = defineEmits<{
   'page-change-complete': [page: number]
   'playing-change': [playing: boolean, details: CarouselPlayingChangeDetails]
 }>()
-
-const styles = carouselStyles.raw()
 </script>
 
 <template>

@@ -19,10 +19,18 @@ const props = withDefaults(defineProps<{
 
 const controller = createAccordionController()
 const multiple = computed(() => props.type === 'multiple')
-const styles = computed(() => accordionStyles.raw({
-  orientation: props.orientation,
-  size: props.size,
-}))
+const classes = computed(() => {
+  const styles = accordionStyles.raw({ orientation: props.orientation, size: props.size })
+  return {
+    root: withCss(styles.root, props.css?.root),
+    item: withCss(styles.item, props.css?.item),
+    trigger: withCss(styles.trigger, props.css?.trigger),
+    icon: withCss(styles.icon, props.css?.icon),
+    title: withCss(styles.title, props.css?.title),
+    indicator: withCss(styles.indicator, props.css?.indicator),
+    content: withCss(styles.content, props.css?.content),
+  }
+})
 
 // The SDK leaves directional navigation to the app.
 function handleKeydown(event: KeyboardEvent, index: number) {
@@ -53,17 +61,17 @@ function handleKeydown(event: KeyboardEvent, index: number) {
     :controller="controller"
     :multiple="multiple"
     :collapsible="multiple"
-    :class="withCss(styles.root, props.css?.root)"
+    :class="classes.root"
   >
     <AccordionItem
       v-for="(item, index) in items"
       :key="item.id"
       :value="item.id"
-      :class="withCss(styles.item, props.css?.item)"
+      :class="classes.item"
     >
       <AccordionHeader>
         <AccordionTrigger
-          :class="withCss(styles.trigger, props.css?.trigger)"
+          :class="classes.trigger"
           @keydown.self="handleKeydown($event, index)"
         >
           <slot
@@ -72,11 +80,11 @@ function handleKeydown(event: KeyboardEvent, index: number) {
           >
             <span
               v-if="item.icon"
-              :class="[`icon icon-${item.icon}`, withCss(styles.icon, props.css?.icon)]"
+              :class="[`icon icon-${item.icon}`, classes.icon]"
               aria-hidden="true"
             />
           </slot>
-          <span :class="withCss(styles.title, props.css?.title)">
+          <span :class="classes.title">
             <slot
               name="title"
               :item="item"
@@ -85,14 +93,14 @@ function handleKeydown(event: KeyboardEvent, index: number) {
             </slot>
           </span>
           <span
-            :class="['icon icon-caret-down-bold', withCss(styles.indicator, props.css?.indicator)]"
+            :class="['icon icon-caret-down-bold', classes.indicator]"
             data-trigger="icon"
             aria-hidden="true"
           />
         </AccordionTrigger>
       </AccordionHeader>
 
-      <AccordionPanel :class="withCss(styles.content, props.css?.content)">
+      <AccordionPanel :class="classes.content">
         <slot
           name="content"
           :item="item"

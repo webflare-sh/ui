@@ -8,7 +8,7 @@ const props = defineProps<{
   css?: CardBodyCss
 }>()
 
-const styles = inject(CardStylesKey, computed(() => cardStyles.raw()))
+const styles = inject(CardStylesKey, () => computed(() => cardStyles.raw()), true)
 </script>
 
 <template>

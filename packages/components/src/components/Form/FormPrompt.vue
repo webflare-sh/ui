@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Textarea } from '@ui-sdk/vue/textarea'
-import { formPromptStyles } from './styles'
+import { rawFormPromptStyles as styles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
 export type FormPromptCss = CssMap<'root' | 'form' | 'textarea'>
@@ -29,8 +29,6 @@ const props = withDefaults(defineProps<FormPromptProps>(), {
 const emit = defineEmits<{
   submit: [event: SubmitEvent]
 }>()
-
-const styles = formPromptStyles.raw()
 </script>
 
 <template>

@@ -20,7 +20,7 @@ import { withCss } from '../../internal/css'
 import FieldLabel from './FieldLabel.vue'
 import FieldFooter from './FieldFooter.vue'
 import type { FieldBaseCss } from './types'
-import { fieldStyles } from './styles'
+import { defaultFieldStyles as styles } from './styles'
 import { fieldContextKey } from '../../internal/controls/context'
 
 const props = withDefaults(defineProps<{
@@ -57,8 +57,6 @@ provide(fieldContextKey, {
   errorMessage: computed(() => props.error ?? null),
   message: computed(() => props.message ?? null),
 })
-
-const styles = fieldStyles.raw()
 </script>
 
 <template>

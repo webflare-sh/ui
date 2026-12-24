@@ -15,7 +15,8 @@ const props = withDefaults(defineProps<PricingCardBadgeProps>(), {
 
 const styles = inject(
   PricingCardStylesKey,
-  computed(() => pricingCardStyles.raw()),
+  () => computed(() => pricingCardStyles.raw()),
+  true,
 )
 </script>
 

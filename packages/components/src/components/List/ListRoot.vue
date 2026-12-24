@@ -17,16 +17,17 @@ const props = withDefaults(defineProps<{
   state: 'default',
 })
 
-provide(ListContextKey, computed(() => ({
+const list = computed(() => ({
   size: props.size,
   state: props.state,
-})))
+  styles: listStyles.raw({ size: props.size, state: props.state }),
+}))
 
-const styles = computed(() => listStyles.raw({ size: props.size, state: props.state }))
+provide(ListContextKey, list)
 </script>
 
 <template>
-  <ul :class="withCss(styles.list, props.css?.root)">
+  <ul :class="withCss(list.styles.list, props.css?.root)">
     <slot>
       <ListItem
         v-for="(item, index) in items"

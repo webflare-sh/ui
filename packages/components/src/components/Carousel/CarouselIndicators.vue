@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { CarouselIndicatorGroup, type CarouselController } from '@ui-sdk/vue/carousel'
 import { withCss } from '../../internal/css'
 import CarouselIndicator from './CarouselIndicator.vue'
-import { carouselStyles } from './styles'
+import { rawCarouselStyles as styles } from './styles'
 import type { CarouselIndicatorsCss } from './types'
 
 const props = defineProps<{
@@ -10,7 +11,7 @@ const props = defineProps<{
   css?: CarouselIndicatorsCss
 }>()
 
-const styles = carouselStyles.raw()
+const indicatorCss = computed(() => ({ root: props.css?.indicator }))
 </script>
 
 <template>
@@ -28,7 +29,7 @@ const styles = carouselStyles.raw()
         v-for="page in state.pageCount ?? 0"
         :key="page"
         :page="page"
-        :css="{ root: props.css?.indicator }"
+        :css="indicatorCss"
       />
     </slot>
   </CarouselIndicatorGroup>

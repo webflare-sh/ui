@@ -4,7 +4,7 @@
  * Renders nothing when the field has neither.
  */
 import { inject } from 'vue'
-import { fieldStyles } from './styles'
+import { defaultFieldStyles as styles } from './styles'
 import FieldMessage from './FieldMessage.vue'
 import FieldError from './FieldError.vue'
 import { fieldContextKey } from '../../internal/controls/context'
@@ -14,8 +14,6 @@ import type { FieldBaseCss } from './types'
 defineProps<{ css?: FieldBaseCss }>()
 
 const fieldContext = inject(fieldContextKey, null)
-
-const styles = fieldStyles.raw()
 </script>
 
 <template>

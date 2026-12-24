@@ -78,3 +78,5 @@ export const fieldStyles = sva({
     size: 'md',
   },
 })
+
+export const defaultFieldStyles = fieldStyles.raw()

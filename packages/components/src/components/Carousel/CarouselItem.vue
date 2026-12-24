@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { CarouselItem as SdkCarouselItem } from '@ui-sdk/vue/carousel'
-import { carouselStyles } from './styles'
+import { rawCarouselStyles as styles } from './styles'
 import { withCss } from '../../internal/css'
 import type { CarouselItemCss } from './types'
 
 const props = defineProps<{
   css?: CarouselItemCss
 }>()
-
-const styles = carouselStyles.raw()
 </script>
 
 <template>

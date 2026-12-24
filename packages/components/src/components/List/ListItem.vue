@@ -17,10 +17,14 @@ const props = withDefaults(defineProps<ListItemProps>(), { icon: true })
 
 const list = inject(ListContextKey, null)
 
-const size = computed(() => props.size ?? list?.value.size ?? 'md')
 const state = computed(() => props.state ?? list?.value.state ?? 'default')
 
-const styles = computed(() => listStyles.raw({ size: size.value, state: state.value }))
+const styles = computed(() => {
+  const parent = list?.value
+  const size = props.size ?? parent?.size ?? 'md'
+  if (parent && size === parent.size && state.value === parent.state) return parent.styles
+  return listStyles.raw({ size, state: state.value })
+})
 
 const icon = computed(() => {
   if (props.icon === false) return null

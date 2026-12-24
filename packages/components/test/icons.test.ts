@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { generateIconCss } from '../build.icons.mts'
 
 const css = readFileSync(resolve(import.meta.dirname, '../src/styles/icons.css'), 'utf8')
 const classes = new Set([...css.matchAll(/^\.(icon-[a-z0-9-]+)\s*\{/gm)].map(match => match[1]))
@@ -48,6 +49,10 @@ const addedIcons = [
 ]
 
 describe('icon stylesheet', () => {
+  it('matches the generated Phosphor CSS', () => {
+    expect(css, 'Run bun run build:icons to refresh the stylesheet').toBe(generateIconCss())
+  })
+
   it('keeps every existing .icon-* class', () => {
     expect(existingIcons).toHaveLength(29)
     for (const name of existingIcons) {

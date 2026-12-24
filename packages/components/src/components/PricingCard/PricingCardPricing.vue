@@ -13,12 +13,14 @@ const props = defineProps<PricingCardPricingProps>()
 
 const styles = inject(
   PricingCardStylesKey,
-  computed(() => pricingCardStyles.raw()),
+  () => computed(() => pricingCardStyles.raw()),
+  true,
 )
 
 const data = inject(
   PricingCardDataKey,
-  computed<PricingCardData>(() => ({})),
+  () => computed<PricingCardData>(() => ({})),
+  true,
 )
 
 const price = computed(() => props.price ?? data.value.price)

@@ -100,6 +100,7 @@
     "build": "bun run clean && bun run link:package && bun run build:preset && bun run build:components && bun run build:nuxt && bun scripts/assemble-dist.ts && bun run panda:lib",
     "build:preset": "bun run --filter='@webflare/design-preset' build",
     "build:components": "bun run --filter='@webflare/ui-components' build",
+    "build:icons": "bun run --filter='@webflare/ui-components' build:icons",
     "build:nuxt": "bun run --filter='@webflare/ui-nuxt' prepack",
     "panda:lib": "panda codegen --clean && panda lib --outdir dist --files './**/*.{js,mjs}' --panda '^2.8.0'",
     "link:package": "mkdir -p node_modules/@webflare && ln -sfn ../.. node_modules/@webflare/ui",
