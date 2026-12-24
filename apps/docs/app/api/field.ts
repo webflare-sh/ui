@@ -7,16 +7,23 @@ const disabled: Prop = ['boolean', 'false', 'Prevent interaction and omit the va
 const required: Prop = ['boolean', 'false', 'Mark the field as required.']
 const id: Prop = ['string', 'generated', 'Base ID for the control and its associated text.']
 const placeholder: Prop = ['string | null', '—', 'Hint shown while empty.']
-const options: Prop = ['FieldOption[]', '[]', 'Each option has a string label and value and an optional disabled boolean.']
+const options: Prop = ['FieldOption[]', '[]', 'Each option has a trusted HTML label and value and an optional disabled boolean.']
 const message: Prop = ['string | null', 'null', 'Helper text as trusted HTML.']
 const error: Prop = ['string | null', 'null', 'Trusted HTML error. A nonempty string marks the control invalid.']
+
+const contentSlots = {
+  label: 'Replaces the visible label.',
+  message: 'Replaces the helper message.',
+  error: 'Replaces the error. Providing this slot marks the control invalid. Use v-if on the slot for conditional errors.',
+}
+const choiceSlots = { ...contentSlots, option: '{ option } · Replaces an option label and the selected label in Select.' }
 
 const fieldKeys = ['root', 'label', 'control', 'footer', 'message', 'error'] as const
 const partCss: Prop = ['FieldPartCss', '—', 'Override the outer element.']
 
 export const shared = {
   id, name: ['string', '—', 'Form submission key.'],
-  label: ['string | null', '—', 'Visible control label.'],
+  label: ['string | null', '—', 'Visible label as trusted HTML.'],
   disabled, required, size,
   message: [message[0], '—', message[2]],
   error: [error[0], '—', error[2]],
@@ -43,28 +50,28 @@ export const field: Reference = [
       type: ['\'text\' | \'email\' | \'url\' | \'tel\' | \'search\' | \'password\' | \'number\' | \'date\'', 'text', 'Native input type.'],
       autocomplete: ['string | null', '—', 'Browser autofill hint.'],
     },
-    events: stringEvents, css: [...fieldKeys],
+    events: stringEvents, slots: contentSlots, css: [...fieldKeys],
   },
   {
     name: 'FieldTextarea', description: 'Multiline text with native textarea attributes and manual resizing.',
-    props: { modelValue: text, placeholder, rows: ['number', '5', 'Visible lines.'] }, events: stringEvents, css: [...fieldKeys],
+    props: { modelValue: text, placeholder, rows: ['number', '5', 'Visible lines.'] }, events: stringEvents, slots: contentSlots, css: [...fieldKeys],
   },
   {
     name: 'FieldSelect', description: 'Choose one option from a listbox. Null and the empty string show the placeholder.',
-    props: { modelValue: text, placeholder, options }, events: stringEvents, css: [...fieldKeys],
+    props: { modelValue: text, placeholder, options }, events: stringEvents, slots: choiceSlots, css: [...fieldKeys],
   },
   {
     name: 'FieldCheckbox', description: 'Independent choice with an inline label. A named checkbox submits "on" when checked.',
-    props: { modelValue: toggle }, events: toggleEvents, css: [...fieldKeys],
+    props: { modelValue: toggle }, events: toggleEvents, slots: contentSlots, css: [...fieldKeys],
   },
   {
     name: 'FieldRadioGroup', description: 'Choose one string value. Arrow keys move the selection past disabled options.',
-    props: { modelValue: text, options }, events: stringEvents, css: [...fieldKeys],
+    props: { modelValue: text, options }, events: stringEvents, slots: choiceSlots, css: [...fieldKeys],
   },
   {
     name: 'FieldSwitch', description: 'Space toggles the setting. Enter submits the form without toggling.',
-    props: { modelValue: toggle, css: ['FieldSwitchCss', '—', 'Root also styles the inline group unless group is supplied. Control overrides track.'] },
-    events: toggleEvents, css: [...fieldKeys, 'group', 'track', 'thumb'],
+    props: { modelValue: toggle, css: ['FieldSwitchCss', '—', 'Use group for the inline group. Control overrides track.'] },
+    events: toggleEvents, slots: contentSlots, css: [...fieldKeys, 'group', 'track', 'thumb'],
   },
   {
     name: 'FieldUrl', description: 'Edit the host and path. The model and submitted value include the selected protocol.',
@@ -72,9 +79,9 @@ export const field: Reference = [
       modelValue: text, placeholder,
       autocomplete: ['string | null', 'url', 'Browser autofill hint.'],
       defaultProtocol: ['\'http\' | \'https\'', 'https', 'Initial scheme for an unprefixed value.'],
-      css: ['FieldUrlCss', '—', 'Root also styles the URL group unless group is supplied. Control overrides input.'],
+      css: ['FieldUrlCss', '—', 'Use group for the URL group. Control overrides input.'],
     },
-    events: stringEvents, css: [...fieldKeys, 'group', 'protocol', 'input'],
+    events: stringEvents, slots: contentSlots, css: [...fieldKeys, 'group', 'protocol', 'input'],
   },
   {
     name: 'FieldBase', description: 'Provides IDs, validation and feedback to the parts below. These five primitives have independent props.',
@@ -84,19 +91,20 @@ export const field: Reference = [
       footer: ['boolean', 'false', 'Render the built-in message and error row.'],
       css: ['FieldBaseCss', '—', 'Override the wrapper and built-in parts.'],
     },
-    slots: { default: 'Custom control and any manually composed parts.' },
+    slots: { ...contentSlots, default: 'Custom control and any manually composed parts.' },
     css: ['root', 'label', 'footer', 'message', 'error'],
   },
   {
     name: 'FieldLabel', description: 'Associates text with the control.',
     props: {
-      label: ['string', '—', 'Label text.', true], for: ['string', 'context', 'Target control ID.'],
+      label: ['string | null', '—', 'Trusted HTML label. Optional with the default slot.'], for: ['string', 'context', 'Target control ID.'],
       size, required, disabled: ['boolean', 'false', 'Set aria-disabled on the label.'], class: classes, css: partCss,
     },
+    slots: { default: 'Replaces the visible label.' },
     css: ['root'],
   },
-  { name: 'FieldError', description: 'Displays an error with role="alert".', props: feedback, css: ['root'] },
-  { name: 'FieldMessage', description: 'Displays helper text.', props: feedback, css: ['root'] },
+  { name: 'FieldError', description: 'Displays an error with role="alert".', props: feedback, slots: { default: 'Replaces the message.' }, css: ['root'] },
+  { name: 'FieldMessage', description: 'Displays helper text.', props: feedback, slots: { default: 'Replaces the message.' }, css: ['root'] },
   { name: 'FieldRequired', description: 'Decorative required marker hidden from assistive technology.', props: { css: partCss }, css: ['root'] },
 ]
 

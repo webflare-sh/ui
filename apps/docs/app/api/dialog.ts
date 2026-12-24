@@ -7,10 +7,10 @@ export const dialog = [{
     ariaLabel: ['string', '—', 'Accessible name for the dialog panel.'],
     ariaLabelledby: ['string', '—', 'IDs of elements that name the dialog panel.'],
     open: ['boolean', 'false', 'Control visibility with v-model:open.'],
-    title: ['string', '—', 'Accessible title rendered as text.'],
-    description: ['string', '—', 'Text explaining the task.'],
+    title: ['string', '—', 'Title as trusted HTML.'],
+    description: ['string', '—', 'Description as trusted HTML.'],
     closeLabel: ['string', 'Close', 'Accessible name of the close button.'],
-    css: ['DialogCss', '—', 'Per-part style overrides.'],
+    css: ['DialogCss', '—', 'The separate overlay and content surfaces have no shared root element.'],
   },
   events: { 'update:open': 'boolean · Emitted when visibility changes, including dismissal.' },
   slots: {

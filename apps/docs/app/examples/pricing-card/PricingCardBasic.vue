@@ -7,7 +7,7 @@
     :features="['One project', 'Weekly backups']"
   >
     <WfPricingCardHeader>
-      <template #append>
+      <template #after>
         <WfPricingCardPricing>
           <template #pricing-addon>
             per month

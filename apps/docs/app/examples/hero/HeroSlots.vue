@@ -6,7 +6,7 @@ import { css } from 'styled-system/css'
   <WfCardRoot>
     <WfCardBody>
       <WfHeroLead gap="sm">
-        <template #prepend>
+        <template #before>
           <WfBadgeRoot
             label="Guide"
             color="primary"
@@ -24,12 +24,12 @@ import { css } from 'styled-system/css'
           <div :class="css({ display: 'flex', flexWrap: 'wrap', gap: 'xs' })">
             <WfButton
               label="Theming"
-              to="/docs/theming"
+              href="/docs/theming"
               color="primary"
             />
             <WfButton
               label="Examples"
-              to="/components"
+              href="/components"
             />
           </div>
         </template>

@@ -32,7 +32,7 @@ const price = computed(() => props.price ?? data.value.price)
           v-if="price"
           :class="withCss(styles.price, props.css?.price)"
         >
-          {{ price }}
+          <span v-html="price" />
         </span>
       </slot>
       <slot name="pricing-addon" />

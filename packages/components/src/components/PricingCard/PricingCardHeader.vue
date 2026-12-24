@@ -31,7 +31,7 @@ const subtitle = computed(() => props.subtitle ?? data.value.subtitle)
 
 <template>
   <header :class="withCss(styles.header, props.css?.root)">
-    <slot name="prepend" />
+    <slot name="before" />
     <slot>
       <div :class="withCss(styles.headerPackage, props.css?.headerPackage)">
         <slot name="title">
@@ -40,7 +40,7 @@ const subtitle = computed(() => props.subtitle ?? data.value.subtitle)
             :as="titleTag"
             :class="withCss(styles.title, props.css?.title)"
           >
-            {{ title }}
+            <span v-html="title" />
           </NativeTag>
         </slot>
         <slot name="subtitle">
@@ -48,11 +48,11 @@ const subtitle = computed(() => props.subtitle ?? data.value.subtitle)
             v-if="subtitle"
             :class="withCss(styles.subtitle, props.css?.subtitle)"
           >
-            {{ subtitle }}
+            <span v-html="subtitle" />
           </p>
         </slot>
       </div>
     </slot>
-    <slot name="append" />
+    <slot name="after" />
   </header>
 </template>

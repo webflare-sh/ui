@@ -6,7 +6,7 @@ import { withCss, type CssMap } from '../../internal/css'
 export type BadgeCss = CssMap<'root'>
 
 const props = withDefaults(defineProps<{
-  label: string
+  label?: string
   color?: 'default' | 'primary' | 'success' | 'info' | 'danger' | null
   size?: 'sm' | 'md' | 'lg'
   css?: BadgeCss
@@ -24,6 +24,11 @@ const badgeClass = computed(() => withCss(
 <template>
   <span :class="badgeClass">
     <slot name="icon" />
-    <slot name="label">{{ label }}</slot>
+    <slot name="label">
+      <span
+        v-if="label"
+        v-html="label"
+      />
+    </slot>
   </span>
 </template>

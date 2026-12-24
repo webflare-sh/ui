@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CarouselNext, CarouselPrevious, type CarouselController } from '@ui-sdk/vue/carousel'
+import { contentText } from '../../internal/content'
 import { withCss } from '../../internal/css'
 import { carouselStyles } from './styles'
 import type { CarouselNavigationCss } from './types'
@@ -22,27 +23,27 @@ const styles = carouselStyles.raw()
     <CarouselPrevious
       v-slot="{ state }"
       :controller="props.controller"
-      :aria-label="prevLabel"
+      :aria-label="contentText(prevLabel)"
       :class="withCss(styles.button, props.css?.button)"
     >
       <slot
         name="action-prev"
         :disabled="state.disabled"
       >
-        {{ prevLabel }}
+        <span v-html="prevLabel" />
       </slot>
     </CarouselPrevious>
     <CarouselNext
       v-slot="{ state }"
       :controller="props.controller"
-      :aria-label="nextLabel"
+      :aria-label="contentText(nextLabel)"
       :class="withCss(styles.button, props.css?.button)"
     >
       <slot
         name="action-next"
         :disabled="state.disabled"
       >
-        {{ nextLabel }}
+        <span v-html="nextLabel" />
       </slot>
     </CarouselNext>
   </div>

@@ -26,14 +26,14 @@ export const carousel: Reference = [
     events: {
       'update:page': 'number · New one-based page.',
       'update:playing': 'boolean · New autoplay state.',
-      'page-change': 'page, details · Read details.reason or call details.cancel() to prevent the change.',
+      'page-change': 'page, details: CarouselPageChangeDetails · Read details.reason or call details.cancel() to prevent the change.',
       'page-change-complete': 'page · Fires when the slides settle.',
-      'playing-change': 'playing, details · Read details.reason or call details.cancel() to prevent the change.',
+      'playing-change': 'playing, details: CarouselPlayingChangeDetails · Read details.reason or call details.cancel() to prevent the change.',
     },
     slots: {
-      'carousel-before': 'Before the viewport, for a heading or rotation control.',
-      'default': 'CarouselItem children inside the content element.',
-      'carousel-after': 'After the viewport, for indicators or navigation.',
+      before: 'Before the viewport, for a heading or rotation control.',
+      default: 'CarouselItem children inside the content element.',
+      after: 'After the viewport, for indicators or navigation.',
     },
     css: ['root', 'viewport', 'content'],
   },
@@ -51,8 +51,8 @@ export const carousel: Reference = [
     description: 'Previous and next buttons for the nearest root or an external controller.',
     props: {
       controller,
-      prevLabel: ['string', 'Prev', 'Accessible name and default text of the previous button.'],
-      nextLabel: ['string', 'Next', 'Accessible name and default text of the next button.'],
+      prevLabel: ['string', 'Prev', 'Trusted HTML for the previous button. Its plain text names the control.'],
+      nextLabel: ['string', 'Next', 'Trusted HTML for the next button. Its plain text names the control.'],
       css: ['CarouselNavigationCss', '—', 'Style the container and both buttons.'],
     },
     slots: {
@@ -95,7 +95,7 @@ export const carousel: Reference = [
 export const composables = [{
   name: 'useCarousel',
   signature: 'useCarousel()',
-  description: 'Call during setup. Bind controller to one CarouselRoot. State follows the SDK through a subscription that Vue disposes with the scope.',
+  description: 'Call during setup. The SDK controller remains available for interoperability. Bind controller to one CarouselRoot. State follows the SDK through a subscription that Vue disposes with the scope.',
   parameters: {},
   returns: {
     controller: 'CarouselController · Pass to the root and any external controls.',

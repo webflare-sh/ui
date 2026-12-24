@@ -10,6 +10,7 @@ const visible = shallowRef(true)
     v-if="visible"
     :css="{ icon: css.raw({ color: 'neutral' }), description: css.raw({ color: 'neutral' }) }"
     dismissible
+    dismiss-label="Hide announcement"
     :messages="[{ description: 'A new version is available.' }]"
     @dismiss="visible = false"
   />

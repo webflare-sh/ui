@@ -41,7 +41,7 @@ Confirm, or say build is needed:
 - Packed tarball (do not pack unless artifacts already exist; you may read test expectations): include `package/dist/style.css`, `package/dist/panda/lib.json`, `package/dist/panda/preset.mjs`, `package/dist/panda/buildinfo.json`, `package/dist/styled-system/css/index.js`, `package/dist/preset/index.js`, `package/dist/nuxt/module.mjs`, `package/dist/vue/Button.js`, `package/dist/nuxt-entries.json`.
 - Must **not** include `package/packages/**`, `package/dist/panda.buildinfo.json`, `packages/components/dist/ui-components.css`, `packages/preset/css/`, `*.d.ts.map`, or `dist/nuxt/runtime/server/tsconfig.json`.
 
-Public subpaths that must resolve: `@webflare/ui`, `@webflare/ui/components`, `@webflare/ui/design-preset`, `@webflare/ui/preset`, `@webflare/ui/nuxt`, `@webflare/ui/nuxt-entries.json`, `@webflare/ui/vue/Button`, `@webflare/ui/style.css`, `@webflare/ui/panda/lib.json`, `@webflare/ui/css`.
+Public subpaths that must resolve: `@webflare/ui`, `@webflare/ui/design-preset`, `@webflare/ui/nuxt`, `@webflare/ui/nuxt-entries.json`, `@webflare/ui/vue/Button`, `@webflare/ui/style.css`, `@webflare/ui/panda/lib.json`, `@webflare/ui/css`.
 
 Playground `panda.config.ts` must set `designSystem: '@webflare/ui'` and must not import `@webflare/ui/design-preset` or `@webflare/design-preset`.
 

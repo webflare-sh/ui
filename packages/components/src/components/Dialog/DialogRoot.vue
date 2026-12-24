@@ -4,8 +4,8 @@
  * @description Modal dialog built on UI SDK Dialog.
  *
  * @prop {boolean} [open=false] - Controlled open state (`v-model:open`).
- * @prop {string} [title] - Dialog title text.
- * @prop {string} [description] - Dialog description text.
+ * @prop {string} [title] - Trusted HTML for the dialog title.
+ * @prop {string} [description] - Trusted HTML for the dialog description.
  * @prop {string} [closeLabel='Close'] - Accessible label for the close button.
  * @prop {DialogCss} [css] - Style overrides per slot. Wrap values in `css.raw()`.
  *
@@ -67,7 +67,7 @@ const styles = dialogStyles.raw()
               :class="withCss(styles.title, props.css?.title)"
             >
               <slot name="title">
-                {{ props.title }}
+                <span v-html="props.title" />
               </slot>
             </DialogTitle>
             <DialogDescription
@@ -75,7 +75,7 @@ const styles = dialogStyles.raw()
               :class="withCss(styles.description, props.css?.description)"
             >
               <slot name="description">
-                {{ props.description }}
+                <span v-html="props.description" />
               </slot>
             </DialogDescription>
           </div>

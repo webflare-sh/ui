@@ -6,7 +6,7 @@ export const loader = [
     description: 'Animated activity indicator with role="status".',
     props: {
       size: ['number', '40', 'Diameter in pixels, snapped to the nearest supported size.'],
-      label: ['string', 'Loading', 'Accessible name of the status.'],
+      label: ['string', 'Loading', 'Plain accessible name of the status.'],
       css: ['LoaderCss', '—', 'Override the root styles.'],
     },
     css: ['root'],

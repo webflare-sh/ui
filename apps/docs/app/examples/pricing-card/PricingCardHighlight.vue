@@ -19,7 +19,7 @@ const annual = shallowRef(false)
   >
     <WfPricingCardBadge />
     <WfPricingCardHeader>
-      <template #append>
+      <template #after>
         <WfPricingCardPricing :price="annual ? '$240 per year' : undefined" />
       </template>
     </WfPricingCardHeader>

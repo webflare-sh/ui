@@ -4,9 +4,11 @@ Webflare design system. This package ships ES modules only. Use ESM imports for 
 
 | Import | What you get |
 | --- | --- |
-| `@webflare/ui` / `@webflare/ui/components` | Vue 3 UI components |
-| `@webflare/ui/design-preset` / `@webflare/ui/preset` | Panda CSS preset (token-only consumers; not used with `designSystem`) |
+| `@webflare/ui` | Vue 3 UI components |
+| `@webflare/ui/design-preset` | Panda CSS preset (token-only consumers; not used with `designSystem`) |
 | `@webflare/ui/nuxt` | Nuxt module |
+| `@webflare/ui/resolver` | Vue component resolver |
+| `@webflare/ui/nuxt-entries.json`, `@webflare/ui/package.json` | Registration and package metadata |
 | `@webflare/ui/vue/*` | Per-component Vue entries (for example `@webflare/ui/vue/Button`) |
 | `@webflare/ui/style.css` | Iconify stylesheet only |
 
@@ -14,7 +16,7 @@ This library does **not** ship compiled Panda CSS. Consuming apps depend on `@pa
 
 ## Install
 
-The upcoming 0.3.0 release uses UI SDK for interactive components, including Carousel and Progress, and removes the Reka UI dependency. The published 0.2.0 release predates these changes. Keep `vue` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps.
+This branch uses UI SDK for interactive components, including Carousel and Progress, and removes the Reka UI dependency. The published 0.2.0 release predates these changes. Keep `vue` and `@pandacss/dev` installed. Both `@ui-sdk/vue` and `@ui-sdk/core` are required peers pinned to `0.1.0-beta.26`. See the [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) for upgrade steps and the [1.0 migration guide](.agents/skills/webflare-ui-1.0-migration/SKILL.md) for all changes to public contracts.
 
 `@pandacss/preset-base` is a normal dependency: `panda lib` inlines it into the design-system preset, so apps that set `designSystem: '@webflare/ui'` do not install it. `nuxt` and `@nuxt/kit` are optional and only needed for `@webflare/ui/nuxt` (a Nuxt app already provides both).
 
@@ -59,7 +61,7 @@ export default defineConfig({
 })
 ```
 
-Do not add `@webflare/ui/preset`, `@webflare/ui/design-preset`, or `@webflare/ui` to `presets` / `include`. `designSystem` already loads the theme and component styles. Listing the package in `include` errors with `design_system_in_include`.
+Do not add `@webflare/ui/design-preset`, or `@webflare/ui` to `presets` / `include`. `designSystem` already loads the theme and component styles. Listing the package in `include` errors with `design_system_in_include`.
 
 Components are auto-imported with a `Wf` prefix (`WfButton`, `WfAlertRoot`, `WfCardRoot`, …).
 
@@ -113,15 +115,11 @@ export default defineConfig({
 })
 ```
 
-You can also import from `@webflare/ui/components` if you want the subpath to be explicit.
-
-`createInjectionKey` is exported from `@webflare/ui` but is not auto-imported by the Nuxt module.
-
 ## Styling components
 
 Component styles are atomic Panda classes from `cva` / `sva` definitions inside the package. They reach the app through `designSystem: '@webflare/ui'`; Panda generates every variant of each definition, so the app does not need to render a variant for its CSS to exist.
 
-**Per-instance overrides.** Every component takes a `css` prop: style objects keyed by slot, where `root` is always the outermost element. Wrap each value in `css.raw()` from the app's own `styled-system/css`. Panda only generates CSS for objects it can see at build time; a bare object literal compiles but produces no CSS.
+**Per-instance overrides.** Every visual component takes a typed `css` map. Use `root` for the outer element. Dialog has separate `overlay` and `content` surfaces. Tab uses `list` for its inner tablist. FieldSwitch and FieldUrl use `group` for their inner wrappers. PricingCardBody applies `root` to its built-in list. A replacement slot owns its own markup. Wrap each value in `css.raw()` from the app's own `styled-system/css`. Panda only generates CSS for objects it can see at build time; a bare object literal compiles but produces no CSS.
 
 ```vue
 <script setup lang="ts">
@@ -136,7 +134,7 @@ import { css } from 'styled-system/css'
 </template>
 ```
 
-The component merges the override into its own style object before generating classes, so an overridden property gets one class and the override wins.
+The component merges the override into its own style object before generating classes, so an overridden property gets one class and the override wins. This includes common equivalents such as `bg`, `bgColor` and `backgroundColor`, `px` and `paddingInline`, `mx` and `marginInline`, and `insetX` and `insetInline`.
 
 **Color modes.** Light is the default. Dark applies inside an element with the `.dark` class and when the OS prefers dark (`prefers-color-scheme: dark`). Put `class="dark"` on `<html>`, any container, or a component's own root to switch that element and its subtree. There is no class that forces light while the OS prefers dark.
 
@@ -165,11 +163,22 @@ For transparency, use the opacity modifier on a color token (`black/10`, `primar
 
 ## Progress and Carousel
 
-`ProgressRoot` is the progressbar and contains an optional value above the track. Pass `modelValue` and `max` for a determinate bar, or omit the value while progress is unknown. Use `getValueLabel` for the accessible name and `getValueText` for the value description. The visible percentage still rounds to an integer. UI SDK writes the fractional fill width inline.
+`ProgressRoot` is the progressbar and contains an optional value above the track. Pass `value` and `max` for a determinate bar, or omit the value while progress is unknown. Use `getValueLabel` for the accessible name and `getValueText` for the value description. Both the default and value slots receive `{ value, max, percentage }`. The value is clamped to 0…max or null for indeterminate progress. Invalid maxima become 100. Percentage rounds to an integer and is zero for indeterminate progress. UI SDK writes the fractional fill width inline.
 
-`CarouselRoot` wraps `CarouselItem` slides in a scrolling viewport and a flex container. Give the root an `aria-label`. Place `CarouselNavigation`, `CarouselIndicators` or `CarouselPlayToggle` in the `carousel-before` or `carousel-after` slots. Pages start at 1. Set `slidesPerPage` to a number or `'auto'` and size items with `css.root.flex`. To place controls outside the root, create a controller with `useCarousel()` and pass it to the root and controls.
+`CarouselRoot` wraps `CarouselItem` slides in a scrolling viewport and a flex container. Give the root an `aria-label`. Place `CarouselNavigation`, `CarouselIndicators` or `CarouselPlayToggle` in the `before` or `after` slots. Pages start at 1. Set `slidesPerPage` to a number or `'auto'` and size items with `css.root.flex`. To place controls outside the root, create a controller with `useCarousel()` and pass it to the root and controls.
+
+The stable carousel API includes the actions and computed state from `useCarousel()` and the controller connection to the root and controls. The controller itself follows the pinned SDK for direct interoperability. Webflare exports `CarouselPageChangeDetails` and `CarouselPlayingChangeDetails` for the second argument of the corresponding events. They preserve reason, source, optional event, cancel() and canceled.
 
 Progress and Carousel depend on SDK-calculated inline styles, including during SSR. Check your app’s style attribute policy when upgrading. The [migration skill](.agents/skills/ui-sdk-migration/SKILL.md) lists the selector, slot and composable changes.
+
+## Controls and composition
+
+- Button renders a native anchor for a nonempty `href`. The default slot replaces the label and preserves the icon. The label still supplies a plain tooltip.
+- Alert uses `borderRadius` for corners. Card keeps `borderSize` for width. Alert emits `dismiss` and the parent hides it. The default `dismissLabel` is “Dismiss alert”.
+- FlyoutRoot and FlyoutDropdown use logical `align` (start by default, or end). Pass icon names without a class prefix. Visible trigger content supplies the accessible name unless you provide `ariaLabel`.
+- ListItem shows the state icon by default. Use false to hide it or a name for a custom icon. HeroLead, PricingCardHeader and CarouselRoot use `before` and `after` slots.
+- TabRoot with `modelValue` always displays the parent selection. Use `defaultValue` alone for local state. A selection request emits `update:modelValue` and `change`. The latter includes the requested value and a direction (prev or next) when both positions are known in DOM order, including slotted items.
+- FormPrompt submits natively after validation. The `action`, `id` and `name` props are optional. Use `@submit.prevent` for JavaScript handling and read the native SubmitEvent’s currentTarget during the handler. The uncontrolled textarea is named `message`. Use `useFormData(form).getValues()` for a FormValues record with the last string or File per name. Use `getFormData()` to retain repeated values.
 
 ## Button clicks
 
@@ -177,9 +186,24 @@ A Button click handler receives the native MouseEvent and SDK action details (`{
 
 ## Text and HTML content
 
-Content props render as **HTML** (`v-html`): `Button` `label`, `CardHeader` `title` / `subtitle`, `HeroLead` `headline` / `description`, list items and `PricingCard` features, accordion item `title` / `content`, tab labels, `FlyoutRoot` `label`, and field `message` / `error`. Markup such as `Build <mark>faster</mark>` works as written.
+Visible content props render as **trusted HTML** with `v-html`. The consuming app must sanitize untrusted input, including server errors, CMS text and translations. Use Vue interpolation in a slot to escape text, or supply reactive markup in that slot. For example, `<WfButton>{{ userText }}</WfButton>` displays literal text.
 
-The library does not sanitize these strings. **The app is responsible**: sanitize anything that can contain user input, server responses (including validation messages), CMS content, or external translations before passing it, for example with [DOMPurify](https://github.com/cure53/DOMPurify). Where a component has a slot for the same content (`CardHeader` `#title` / `#subtitle`, `HeroLead` `#headline` / `#description`, `AccordionRoot` `#content`, `ListItem` and `TabItem` default slots, `FlyoutRoot` `#trigger-label`), text passed through the slot is escaped by Vue. `Button` `label`, accordion item `title`, and field `message` / `error` have no slot; sanitize those strings.
+| Content | Slot alternative |
+| --- | --- |
+| Accordion item title and content | `#title` and `#content` receive the item |
+| Alert message title and description | `#title` and `#description` receive message and index |
+| Badge, Switch and composed Field labels | `#label` (label prop optional) |
+| Button and TabItem labels, ListItem content | Default slot |
+| CardHeader and PricingCardHeader title and subtitle | `#title` and `#subtitle` |
+| PricingCard price, badge and features | Pricing `#price`, Badge and Body default slots |
+| Dialog title and description | `#title` and `#description` |
+| Hero headline and description | `#headline` and `#description` |
+| Flyout label | `#trigger-label` |
+| Field helper and error, Select and RadioGroup options | `#message`, `#error`, `#option="{ option }"` |
+| FieldLabel, FieldMessage, FieldError | Default slot |
+| Carousel navigation labels | `#action-prev` and `#action-next` |
+
+An error slot marks the field invalid. Put `v-if` on the slot for conditional errors. Accessible names and attribute values such as `aria-label`, `placeholder` and `title` take plain text. This includes Loader status, FormPrompt hints, Progress callbacks and dismiss or close labels. Form values and URL protocols remain data. Button tooltips and Carousel navigation names derive plain text from labels.
 
 ## Component names
 

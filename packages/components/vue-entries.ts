@@ -47,13 +47,12 @@ export const vueLibEntries = {
   TabItem: 'src/components/Tab/TabItem.vue',
   useCarousel: 'src/composables/carousel.ts',
   useField: 'src/composables/field.ts',
-  useFlyout: 'src/composables/flyout.ts',
   useFormData: 'src/composables/form.ts',
 } as const
 
 export type VueLibEntryName = keyof typeof vueLibEntries
 
-export const nuxtComposables = ['useCarousel', 'useField', 'useFlyout', 'useFormData'] as const satisfies readonly VueLibEntryName[]
+export const nuxtComposables = ['useCarousel', 'useField', 'useFormData'] as const satisfies readonly VueLibEntryName[]
 
 const composableNames = new Set<string>(nuxtComposables)
 

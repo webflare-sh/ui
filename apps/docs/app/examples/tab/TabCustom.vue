@@ -10,7 +10,7 @@ const view = shallowRef('mail')
     v-model="view"
     orientation="vertical"
     :loop="false"
-    :css="{ root: css.raw({ flexDirection: 'column', borderRadius: 'lg', alignItems: 'stretch' }) }"
+    :css="{ list: css.raw({ flexDirection: 'column', borderRadius: 'lg', alignItems: 'stretch' }) }"
   >
     <WfTabItem
       value="mail"

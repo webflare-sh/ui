@@ -21,6 +21,18 @@ const model = defineModel<boolean | null>()
 
 <template>
   <FieldBase v-bind="fieldBaseProps(props, 'inline')">
+    <template
+      v-if="$slots.message"
+      #message
+    >
+      <slot name="message" />
+    </template>
+    <template
+      v-if="$slots.error"
+      #error
+    >
+      <slot name="error" />
+    </template>
     <ControlSwitch
       v-model="model"
       v-bind="$attrs"
@@ -29,8 +41,15 @@ const model = defineModel<boolean | null>()
       :disabled="disabled"
       :required="required"
       :size="size"
-      :css="{ ...css, root: css?.group ?? css?.root, track: { ...css?.track, ...css?.control } }"
+      :css="{ ...css, root: css?.group, track: { ...css?.track, ...css?.control } }"
       :class="props.class"
-    />
+    >
+      <template
+        v-if="$slots.label"
+        #label
+      >
+        <slot name="label" />
+      </template>
+    </ControlSwitch>
   </FieldBase>
 </template>

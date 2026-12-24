@@ -22,7 +22,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #actions>
-      <p>The <code>title</code> and <code>description</code> props render escaped text. For custom markup, put the content directly in <code>#title</code> and <code>#description</code>. Webflare supplies both elements and links them to the dialog.</p>
+      <p>The <code>title</code> and <code>description</code> props render trusted HTML. For custom markup, put the content directly in <code>#title</code> and <code>#description</code>. Webflare supplies both elements and links them to the dialog.</p>
       <p>Cancel leaves the draft unchanged. Confirm updates the parent and closes the panel. The close-icon slot keeps the built-in close button.</p>
       <DocDemo :code="actionsCode">
         <DialogActions />

@@ -18,11 +18,14 @@ import { css } from 'styled-system/css'
         aria-hidden="true"
       />
     </template>
+    <template #title="{ item }">
+      {{ item.title }}
+    </template>
     <template #content="{ item }">
       <div>
         <p>{{ item.content }}</p>
         <WfButton
-          :to="'/components/' + item.id"
+          :href="'/components/' + item.id"
           :label="'Explore ' + item.title"
           size="sm"
         />

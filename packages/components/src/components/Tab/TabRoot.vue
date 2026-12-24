@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Tabs, TabsList } from '@ui-sdk/vue/tabs'
-import { shallowRef, watch } from 'vue'
+import { computed, shallowRef, useTemplateRef } from 'vue'
 import { tabStyles } from './styles'
 import { withCss } from '../../internal/css'
 import TabItem from './TabItem.vue'
@@ -29,40 +29,47 @@ const emit = defineEmits<{
 }>()
 
 // A controlled null keeps the SDK from selecting the first enabled tab.
-const internalValue = shallowRef(props.modelValue ?? props.defaultValue ?? null)
+const internalValue = shallowRef(props.modelValue === undefined ? props.defaultValue ?? null : null)
+const selected = computed(() => props.modelValue ?? internalValue.value)
+const list = useTemplateRef<InstanceType<typeof TabsList>>('list')
 
-watch(() => props.modelValue, (value) => {
-  internalValue.value = value ?? null
-})
+function directionTo(value: string): TabChangePayload['direction'] {
+  const element: HTMLElement | undefined = list.value?.$el
+  if (!element || selected.value === null) return
+  const tabs = Array.from(element.querySelectorAll<HTMLElement>('[role="tab"][data-tab-value]'))
+    .filter(tab => tab.closest('[role="tablist"]') === element)
+  const from = tabs.findIndex(tab => tab.dataset.tabValue === selected.value)
+  const to = tabs.findIndex(tab => tab.dataset.tabValue === value)
+  if (from < 0 || to < 0 || from === to) return
+  return to < from ? 'prev' : 'next'
+}
 
 const styles = tabStyles.raw()
 
 const handleUpdate = (value: string | null) => {
   if (value === null) return
 
-  const oldValue = internalValue.value
-  const oldIndex = props.items.findIndex(i => i.value === oldValue)
-  const newIndex = props.items.findIndex(i => i.value === value)
-  const direction: 'prev' | 'next'
-    = oldIndex !== -1 && newIndex !== -1 && newIndex < oldIndex ? 'prev' : 'next'
-  internalValue.value = value
+  const direction = directionTo(value)
+  if (props.modelValue === undefined) internalValue.value = value
   emit('update:modelValue', value)
-  emit('change', { value, direction })
+  emit('change', direction ? { value, direction } : { value })
 }
 </script>
 
 <template>
   <Tabs
     v-bind="$attrs"
-    :value="internalValue"
+    :value="selected"
+    :class="withCss(undefined, props.css?.root)"
     :orientation="orientation"
     :loop="loop"
     @update:value="handleUpdate"
   >
     <TabsList
+      ref="list"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
-      :class="withCss(styles.root, props.css?.root)"
+      :class="withCss(styles.list, props.css?.list)"
     >
       <TabItem
         v-for="item in items"

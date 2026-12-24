@@ -25,6 +25,24 @@ const model = defineModel<string | null>()
 
 <template>
   <FieldBase v-bind="fieldBaseProps(props)">
+    <template
+      v-if="$slots.label"
+      #label
+    >
+      <slot name="label" />
+    </template>
+    <template
+      v-if="$slots.message"
+      #message
+    >
+      <slot name="message" />
+    </template>
+    <template
+      v-if="$slots.error"
+      #error
+    >
+      <slot name="error" />
+    </template>
     <ControlInput
       v-model="model"
       v-bind="$attrs"

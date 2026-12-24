@@ -19,6 +19,18 @@ const model = defineModel<boolean | null>()
 
 <template>
   <FieldBase v-bind="fieldBaseProps(props, 'inline')">
+    <template
+      v-if="$slots.message"
+      #message
+    >
+      <slot name="message" />
+    </template>
+    <template
+      v-if="$slots.error"
+      #error
+    >
+      <slot name="error" />
+    </template>
     <ControlCheckbox
       v-model="model"
       v-bind="$attrs"
@@ -29,6 +41,13 @@ const model = defineModel<boolean | null>()
       :size="size"
       :css="props.css"
       :class="props.class"
-    />
+    >
+      <template
+        v-if="$slots.label"
+        #label
+      >
+        <slot name="label" />
+      </template>
+    </ControlCheckbox>
   </FieldBase>
 </template>

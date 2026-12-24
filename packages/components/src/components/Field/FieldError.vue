@@ -12,10 +12,11 @@ const { id, message, classes } = useFeedback(props, 'error')
 
 <template>
   <span
-    v-if="message"
+    v-if="message || $slots.default"
     :id="id"
     :class="[classes, props.class]"
     role="alert"
-    v-html="message"
-  />
+  >
+    <slot><span v-html="message" /></slot>
+  </span>
 </template>

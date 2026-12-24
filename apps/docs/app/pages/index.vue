@@ -26,19 +26,19 @@ const features = [
         <template #actions>
           <div :class="css({ display: 'flex', flexWrap: 'wrap', gap: 'sm' })">
             <WfButton
-              to="/docs/introduction"
+              href="/docs/introduction"
               label="Get started"
               icon="arrow-right-bold"
               order="inverse"
               color="primary"
             />
             <WfButton
-              to="/components"
+              href="/components"
               label="Components"
             />
           </div>
         </template>
-        <template #append>
+        <template #after>
           <DocCodeBlock
             compact
             :code="install"

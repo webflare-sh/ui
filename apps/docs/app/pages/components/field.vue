@@ -36,7 +36,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #choices>
-      <p>Select and RadioGroup take <code>FieldOption</code> objects. Pass a label to name the select trigger or radio group before hydration. Set the Select model to <code>null</code> or an empty string to show the placeholder. Use nonempty option values.</p>
+      <p>Select and RadioGroup take <code>FieldOption</code> objects. Use the <code>#option</code> slot to interpolate option text. Pass a label or use <code>#label</code> to name the select trigger or radio group before hydration. Set the Select model to <code>null</code> or an empty string to show the placeholder. Use nonempty option values.</p>
       <p>The Select list opens below the start of the trigger with a 4px gap when space allows. It locks page scrolling while open. Arrow keys stop at either end and Escape cancels the choice.</p>
       <p>Checkbox and Switch bind booleans. A checked control with a name submits <code>on</code>. Space toggles the control and Enter submits the form without toggling.</p>
       <DocDemo :code="choicesCode">
@@ -63,7 +63,7 @@ const sections = {
       />
     </template>
     <template #accessibility>
-      <p>Give controls a visible label and use a fieldset and legend to group choices. Native attributes and listeners reach the control. The composed fields merge your aria-describedby with helper and error IDs and mark errors with aria-invalid. Select and RadioGroup include the visible label in aria-labelledby. FieldError announces errors as alerts. Keep IDs unique and sanitize untrusted messages and errors before rendering HTML.</p>
+      <p>Give controls a visible label and use a fieldset and legend to group choices. Native attributes and listeners reach the control. The composed fields merge your aria-describedby with helper and error IDs and mark errors with aria-invalid. Select and RadioGroup include the visible label in aria-labelledby. FieldError announces errors as alerts. Use <code>#message</code> and <code>#error</code> for escaped text. A supplied error slot marks the field invalid, so put <code>v-if</code> on the slot for conditional errors.</p>
     </template>
   </DocArticle>
 </template>

@@ -2,7 +2,7 @@
 import { computed, inject } from 'vue'
 import { listStyles } from './styles'
 import { withCss } from '../../internal/css'
-import { ListContextKey, type ListItemCss, type ListSize, type ListState } from './types'
+import { stateIcons, ListContextKey, type ListItemCss, type ListSize, type ListState } from './types'
 
 export interface ListItemProps {
   content?: string
@@ -13,7 +13,7 @@ export interface ListItemProps {
   css?: ListItemCss
 }
 
-const props = defineProps<ListItemProps>()
+const props = withDefaults(defineProps<ListItemProps>(), { icon: true })
 
 const list = inject(ListContextKey, null)
 
@@ -21,14 +21,6 @@ const size = computed(() => props.size ?? list?.value.size ?? 'md')
 const state = computed(() => props.state ?? list?.value.state ?? 'default')
 
 const styles = computed(() => listStyles.raw({ size: size.value, state: state.value }))
-
-const stateIcons: Record<ListState, string> = {
-  default: 'caret-right-bold',
-  primary: 'caret-right-bold',
-  success: 'check-bold',
-  danger: 'x-bold',
-  info: 'info-bold',
-}
 
 const icon = computed(() => {
   if (props.icon === false) return null

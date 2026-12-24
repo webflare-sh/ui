@@ -3,7 +3,7 @@ import { createInjectionKey } from '../../composables/injection-key'
 import type { CssMap } from '../../internal/css'
 
 export interface FlyoutContext {
-  direction: Ref<'left' | 'right'>
+  align: Ref<'start' | 'end'>
 }
 
 export const FlyoutContextKey = createInjectionKey<FlyoutContext>('Flyout')

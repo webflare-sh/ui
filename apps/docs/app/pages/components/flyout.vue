@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { flyout, composables } from '~/api/flyout'
+import { flyout } from '~/api/flyout'
 import FlyoutBasic from '~/examples/flyout/FlyoutBasic.vue'
 import { snippet as usageCode } from '~/examples/flyout/FlyoutBasic.vue?raw'
 import FlyoutTrigger from '~/examples/flyout/FlyoutTrigger.vue'
 import { snippet as triggerCode } from '~/examples/flyout/FlyoutTrigger.vue?raw'
 import FlyoutCustom from '~/examples/flyout/FlyoutCustom.vue'
 import { snippet as alignmentCode } from '~/examples/flyout/FlyoutCustom.vue?raw'
-import FlyoutState from '~/examples/flyout/FlyoutState.vue'
-import { snippet as stateCode } from '~/examples/flyout/FlyoutState.vue?raw'
 
 const sections = {
   usage: 'Usage',
   trigger: 'Click-only trigger',
   alignment: 'Alignment and styling',
-  state: 'Using useFlyout',
   composition: 'Composition',
   api: 'API reference',
   accessibility: 'Accessibility',
@@ -36,15 +33,9 @@ const sections = {
       </DocDemo>
     </template>
     <template #alignment>
-      <p>The panel opens below the trigger when space allows. Set <code>direction</code> to <code>left</code> for start alignment or <code>right</code> for end alignment. The panel can flip or shift near the viewport edge. Style the built-in button with <code>css.trigger</code> and the custom dropdown with its own CSS map.</p>
+      <p>The panel opens below the trigger when space allows. Use <code>align="start"</code> (default) or <code>align="end"</code> for logical alignment. Pass an icon name such as <code>caret-down</code>. The panel can flip or shift near the viewport edge. Style the built-in button with <code>css.trigger</code> and the custom dropdown with its own CSS map.</p>
       <DocDemo :code="alignmentCode">
         <FlyoutCustom />
-      </DocDemo>
-    </template>
-    <template #state>
-      <p>This inline disclosure uses <a href="#useFlyout">useFlyout</a> for pointer listeners and pinning. Press Escape to dismiss it.</p>
-      <DocDemo :code="stateCode">
-        <FlyoutState />
       </DocDemo>
     </template>
     <template #composition>
@@ -53,7 +44,6 @@ const sections = {
     <template #api>
       <DocApiSection
         :parts="flyout"
-        :composables="composables"
       />
     </template>
     <template #accessibility>

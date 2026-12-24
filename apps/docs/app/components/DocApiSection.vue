@@ -8,6 +8,7 @@ const heading = css({ fontSize: 'lg', fontWeight: 'bold', my: 'sm' })
 
 <template>
   <p>A dash means the prop has no declared default. CSS keys address individual parts through the <NuxtLink to="/docs/theming#overrides">css prop</NuxtLink>.</p>
+  <p>Visible content props render as <NuxtLink to="/docs/theming#html">trusted HTML</NuxtLink>. Your app must sanitize untrusted strings. Use slot interpolation for escaped text or slots for reactive markup. Attributes such as <code>aria-label</code> and placeholders take plain text.</p>
   <template v-if="shared">
     <h3
       id="shared"

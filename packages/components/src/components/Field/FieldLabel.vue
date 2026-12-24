@@ -13,7 +13,7 @@ import FieldRequired from './FieldRequired.vue'
 import { fieldContextKey } from '../../internal/controls/context'
 
 const props = withDefaults(defineProps<{
-  label: string
+  label?: string | null
   for?: string
   size?: 'sm' | 'md' | 'lg'
   required?: boolean
@@ -37,7 +37,7 @@ const styles = computed(() => fieldStyles.raw({ size: props.size }))
     :class="[withCss(styles.label, props.css?.root), props.class]"
     :aria-disabled="props.disabled || undefined"
   >
-    {{ props.label }}
+    <slot><span v-html="props.label" /></slot>
     <FieldRequired v-if="props.required" />
   </Label>
 </template>

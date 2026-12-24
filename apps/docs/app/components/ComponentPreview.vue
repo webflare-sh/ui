@@ -79,7 +79,7 @@ defineProps<{ title: string }>()
     v-else-if="title === 'Flyout'"
     label="Options"
     :css="{ trigger: css.raw({ display: 'flex', alignItems: 'center', gap: 'xs' }) }"
-    icon="icon icon-caret-down"
+    icon="caret-down"
   />
   <WfFormPrompt
     v-else-if="title === 'Form'"
@@ -129,14 +129,14 @@ defineProps<{ title: string }>()
     highlight
   >
     <WfPricingCardHeader :css="{ root: css.raw({ padding: 'sm' }) }">
-      <template #append>
+      <template #after>
         <WfPricingCardPricing :css="{ price: css.raw({ fontSize: 'md' }) }" />
       </template>
     </WfPricingCardHeader>
   </WfPricingCardRoot>
   <WfProgressRoot
     v-else-if="title === 'Progress'"
-    :model-value="65"
+    :value="65"
     show-value
   />
   <WfSwitchRoot

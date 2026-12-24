@@ -19,12 +19,12 @@ const trigger = css.raw({
     >
       <WfButton
         label="Installation"
-        to="/docs/installation"
+        href="/docs/installation"
       />
     </WfFlyoutRoot>
     <WfFlyoutRoot
       label="Resources"
-      direction="right"
+      align="end"
       :css="{ trigger }"
     >
       <template #trigger-icon="{ open }">
@@ -43,7 +43,7 @@ const trigger = css.raw({
             <WfCardBody>
               <WfButton
                 label="Tokens"
-                to="/docs/tokens"
+                href="/docs/tokens"
               />
             </WfCardBody>
           </WfCardRoot>

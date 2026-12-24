@@ -21,7 +21,7 @@ const slide = css.raw({
     >
       Day {{ day }}
     </WfCarouselItem>
-    <template #carousel-after>
+    <template #after>
       <WfCarouselIndicators aria-label="Choose days" />
       <WfCarouselNavigation />
     </template>

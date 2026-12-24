@@ -13,6 +13,20 @@ const items = [
 ]
 
 describe('Tab', () => {
+  it('keeps the parent selection after a rejected update and separates the list styles', async () => {
+    const wrapper = mount(TabRoot, {
+      attrs: { id: 'tabs' },
+      props: { items, modelValue: 'two', css: { root: { color: 'primary' }, list: { color: 'black' } } },
+    })
+    expect(wrapper.attributes('id')).toBe('tabs')
+    expect(wrapper.classes()).toContain('c_primary')
+    expect(wrapper.get('[role="tablist"]').classes()).toContain('c_black')
+    await wrapper.get('[role="tab"]').trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([['one']])
+    expect(wrapper.emitted('change')).toEqual([[{ value: 'one', direction: 'prev' }]])
+    expect(wrapper.get('[data-selected]').text()).toBe('Two')
+  })
+
   it('follows external model changes without emitting updates', async () => {
     const wrapper = mount(TabRoot, { props: { items, defaultValue: 'two', modelValue: 'one' } })
     expect(wrapper.get('[data-selected]').text()).toBe('One')
@@ -35,7 +49,7 @@ describe('Tab', () => {
     await wrapper.get('[role="tab"]').trigger('click')
     expect(wrapper.get('[data-selected]').attributes('aria-selected')).toBe('true')
     expect(wrapper.emitted('update:modelValue')).toEqual([['one']])
-    expect(wrapper.emitted('change')).toEqual([[{ value: 'one', direction: 'next' }]])
+    expect(wrapper.emitted('change')).toEqual([[{ value: 'one' }]])
   })
 
   it('uses defaultValue and emits one update and change per selection in items order', async () => {
@@ -114,7 +128,7 @@ describe('Tab', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([['three']])
   })
 
-  it('renders HTML and icons before slotted items and reports next in either direction across slots', async () => {
+  it('renders HTML and icons before slotted items and reports DOM order across slots', async () => {
     const wrapper = mount(TabRoot, {
       props: { items, defaultValue: 'three' },
       slots: {
@@ -137,7 +151,7 @@ describe('Tab', () => {
     await first.trigger('click')
     expect(wrapper.emitted('change')).toEqual([
       [{ value: 'more', direction: 'next' }],
-      [{ value: 'one', direction: 'next' }],
+      [{ value: 'one', direction: 'prev' }],
     ])
   })
 })

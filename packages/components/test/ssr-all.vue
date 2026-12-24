@@ -67,7 +67,7 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
     <CarouselRoot aria-label="Highlights">
       <CarouselItem>One</CarouselItem>
       <CarouselItem>Two</CarouselItem>
-      <template #carousel-after>
+      <template #after>
         <CarouselNavigation />
         <CarouselIndicators>
           <CarouselIndicator :page="1" />
@@ -173,7 +173,7 @@ import TabRoot from '../src/components/Tab/TabRoot.vue'
       <PricingCardBody />
     </PricingCardRoot>
     <ProgressRoot
-      :model-value="50"
+      :value="50"
       show-value
     />
     <ProgressRoot />

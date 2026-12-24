@@ -22,9 +22,10 @@ const styles = inject(
 <template>
   <div :class="withCss(styles.badge, props.css?.root)">
     <slot>
-      <template v-if="props.label">
-        {{ props.label }}
-      </template>
+      <span
+        v-if="props.label"
+        v-html="props.label"
+      />
     </slot>
   </div>
 </template>

@@ -191,7 +191,7 @@ describe('SSR', () => {
   })
 
   it('renders Button link semantics before the SDK binds to the DOM', async () => {
-    const props = { label: 'Read <b>docs</b>', to: 'https://example.com', external: true, type: 'submit' as const }
+    const props = { label: 'Read <b>docs</b>', href: 'https://example.com', external: true, type: 'submit' as const }
     const link = await renderToString(h(Button, props))
     expect(link).toMatch(/^<a /)
     expect(link).toContain('title="Read docs"')

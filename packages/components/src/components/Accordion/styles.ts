@@ -56,11 +56,7 @@ export const accordionStyles = sva({
       overflow: 'clip',
       lineHeight: '1.75',
       _open: {
-        'animationStyle': 'slideDown',
-        '& [data-trigger="icon"]': {
-          transform: 'rotate(180deg)',
-          transition: 'transform 0.2s ease-in-out',
-        },
+        animationStyle: 'slideDown',
       },
       _closed: {
         animationStyle: 'slideUp',

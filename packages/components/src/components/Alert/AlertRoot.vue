@@ -6,12 +6,16 @@
  * and can display multiple messages with optional titles.
  *
  * @prop {'danger'|'success'|'info'|'warning'} [variant='info'] - The visual variant of the alert.
- * @prop {AlertMessage[]} [messages=[]] - Array of message objects to display.
+ * @prop {AlertMessage[]} [messages=[]] - Messages with trusted HTML titles and descriptions.
+ * @prop {'md'|'lg'|'xl'} [borderRadius='md'] - Corner radius.
+ * @prop {string} [dismissLabel='Dismiss alert'] - Plain accessible name of the close button.
  * @prop {boolean} [dismissible=false] - Whether the alert can be dismissed.
  * @prop {boolean} [hideIcon=false] - When true, the alert renders without an icon and without the icon gap.
  * @prop {'alert'|'status'} [role] - ARIA role. Defaults to 'alert' for danger/warning, 'status' for info/success.
  * @prop {AlertCss} [css] - Style overrides per slot: root, icon, content, message, title, description, close. Wrap values in `css.raw()`.
  *
+ * @slot title - Heading for each message. Receives the message and index.
+ * @slot description - Body for each message. Receives the message and index.
  * @slot icon - Override the default variant icon.
  *
  * @emits dismiss - Emitted when the close button is clicked.
@@ -48,9 +52,10 @@ export interface Props {
   spacing?: 'md' | 'lg'
   iconSize?: 'md' | 'lg' | 'xl'
   textSize?: 'md' | 'lg'
-  borderSize?: 'md' | 'lg' | 'xl'
+  borderRadius?: 'md' | 'lg' | 'xl'
   messages?: AlertMessage[]
   dismissible?: boolean
+  dismissLabel?: string
   hideIcon?: boolean
   role?: 'alert' | 'status'
   css?: AlertCss
@@ -58,8 +63,9 @@ export interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   variant: 'info',
+  dismissLabel: 'Dismiss alert',
   spacing: 'lg',
-  borderSize: 'md',
+  borderRadius: 'md',
   iconSize: 'xl',
   textSize: 'lg',
   messages: () => [],
@@ -92,7 +98,7 @@ const shouldRender = computed(() => {
 const styles = computed(() => alertStyles.raw({
   variant: props.variant,
   spacing: props.spacing,
-  borderSize: props.borderSize,
+  borderRadius: props.borderRadius,
   iconSize: props.iconSize,
   textSize: props.textSize,
 }))
@@ -131,13 +137,25 @@ const handleDismiss = () => {
         :class="withCss(styles.message, props.css?.message)"
       >
         <div
-          v-if="message.title"
+          v-if="message.title || $slots.title"
           :class="withCss(styles.title, props.css?.title)"
         >
-          {{ message.title }}
+          <slot
+            name="title"
+            :message="message"
+            :index="index"
+          >
+            <span v-html="message.title" />
+          </slot>
         </div>
         <p :class="withCss(styles.description, props.css?.description)">
-          {{ message.description }}
+          <slot
+            name="description"
+            :message="message"
+            :index="index"
+          >
+            <span v-html="message.description" />
+          </slot>
         </p>
       </div>
     </div>
@@ -147,7 +165,7 @@ const handleDismiss = () => {
       v-if="dismissible"
       type="button"
       :class="withCss(styles.close, props.css?.close)"
-      aria-label="Dismiss alert"
+      :aria-label="dismissLabel"
       @click="handleDismiss"
     >
       <span

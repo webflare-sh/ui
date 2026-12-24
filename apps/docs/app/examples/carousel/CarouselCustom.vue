@@ -22,7 +22,7 @@ const slide = css.raw({
     >
       {{ book }}
     </WfCarouselItem>
-    <template #carousel-after>
+    <template #after>
       <WfCarouselIndicators aria-label="Choose a book">
         <WfCarouselIndicator
           v-for="(book, index) in books"

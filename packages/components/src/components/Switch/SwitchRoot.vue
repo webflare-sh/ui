@@ -19,5 +19,12 @@ const model = defineModel<boolean | null>({ default: false })
   <ControlSwitch
     v-bind="{ ...props, ...$attrs }"
     v-model="model"
-  />
+  >
+    <template
+      v-if="$slots.label"
+      #label
+    >
+      <slot name="label" />
+    </template>
+  </ControlSwitch>
 </template>

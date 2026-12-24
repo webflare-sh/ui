@@ -28,13 +28,13 @@ const sections = {
       </DocDemo>
     </template>
     <template #variants>
-      <p>The variant sets the icon and background. Use <code>border-size</code> to adjust the corner radius and <code>css</code> to keep the text readable on both surfaces.</p>
+      <p>The variant sets the icon and background. Use <code>border-radius</code> to adjust the corner radius and <code>css</code> to keep the text readable on both surfaces.</p>
       <DocDemo :code="variantsCode">
         <AlertVariants />
       </DocDemo>
     </template>
     <template #icons>
-      <p>Use the icon slot for a different symbol or hide the icon and its space together.</p>
+      <p>Set <code>dismiss-label</code> for the close button. Handle <code>dismiss</code> in the parent to hide the alert. Use the icon slot for a different symbol or hide the icon and its space together.</p>
       <DocDemo :code="iconsCode">
         <AlertIcons />
       </DocDemo>

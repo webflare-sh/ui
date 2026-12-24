@@ -56,7 +56,7 @@ Arrow keys still wrap in the direction set by `orientation`. Home and End focus 
 
 Replace `[data-state="active"]` with `[data-selected]`. In Panda overrides for the selected tab, change `_active` to `_selected`. Use `[aria-selected="false"]` for inactive tabs. Use `[aria-disabled="true"]` or `[data-disabled]` for disabled tabs. Arrow keys can focus them, but pressing them leaves the selection unchanged.
 
-Keep the existing `v-model`, `default-value` and `change` bindings. Omitting both initial values still starts with no selection.
+Keep the existing `v-model`, `default-value` and `change` bindings. Omitting both initial values starts with no selection. The parent owns a bound selection. Direction is optional and follows DOM order. Use `css.list` for the tablist.
 
 ## Field and Switch
 
@@ -86,13 +86,13 @@ Replace Reka variables on the positioned content. Read `--available-height` ther
 
 Use `FormData` or `useFormData()` and read by name. Checkbox and Switch render a button and a visually hidden native checkbox. Each radio has a hidden native radio. Select replaces the hidden native select with a visually hidden textarea. These SDK elements have inline hiding styles and may exist even without a name. Target the visible controls by role and label in tests.
 
-Checked checkboxes and switches submit `on`. Unchecked ones submit nothing. Select submits the selected string or an empty string for the placeholder. Disabled fields are omitted, including the hidden full value of FieldUrl, which previously submitted even when disabled. To reset controlled choices, set their models explicitly. FormPrompt keeps its native form and its uncontrolled textarea named `message`. Enter inserts a newline.
+Checked checkboxes and switches submit `on`. Unchecked ones submit nothing. Select submits the selected string or an empty string for the placeholder. Disabled fields are omitted, including the hidden full value of FieldUrl, which previously submitted even when disabled. To reset controlled choices, set their models explicitly. FormPrompt emits a native `SubmitEvent`. Use `@submit.prevent` for local handling. It keeps its native form and its uncontrolled textarea named `message`. Enter inserts a newline.
 
 ## Dialog
 
 Keep `v-model:open` and the external button that sets it. Opening moves focus into the modal, traps Tab and locks page scrolling. The close button, Escape and a backdrop press return focus to the previously focused element when it is still available.
 
-Remove Reka's `DialogTitle` and `DialogDescription` from `#title` and `#description`. Webflare now renders the title and description elements around the slot content. The props still render escaped text.
+Remove Reka's `DialogTitle` and `DialogDescription` from `#title` and `#description`. Webflare now renders the title and description elements around the slot content. The props render trusted HTML. Sanitize external strings or interpolate text in the slots.
 
 ```vue
 <WfDialogRoot v-model:open="open">
@@ -116,9 +116,9 @@ The `#trigger` slot now exposes `{ open, toggle, triggerProps }`. Bind `triggerP
 </WfFlyoutRoot>
 ```
 
-Mouse hover opens immediately without moving focus. Leaving the trigger and panel starts a 150 ms close delay. Press the trigger during a preview to pin it. Touch and pen require a press. Clicking or using the keyboard to open a closed panel moves focus inside. Escape returns focus to the trigger. Keep `useFlyout` for standalone custom markup.
+Mouse hover opens immediately without moving focus. Leaving the trigger and panel starts a 150 ms close delay. Press the trigger during a preview to pin it. Touch and pen require a press. Clicking or using the keyboard to open a closed panel moves focus inside. Escape returns focus to the trigger.
 
-Flyout prefers the bottom edge with `left` mapped to start and `right` to end. It now flips or shifts near viewport edges. Read `data-side` and `data-align` on the panel for actual placement. Replace `--reka-popover-trigger-width` with `--anchor-width` and `--reka-popover-content-available-height` with `--available-height`.
+Flyout prefers the bottom edge with logical `align="start"` or `align="end"`. It now flips or shifts near viewport edges. Read `data-side` and `data-align` on the panel for actual placement. Replace `--reka-popover-trigger-width` with `--anchor-width` and `--reka-popover-content-available-height` with `--available-height`.
 
 ## Overlay styles and DOM placement
 
@@ -128,17 +128,17 @@ Dialog and Flyout normally render in place in the browser's top layer, with a bo
 
 ## Progress
 
-Keep the read-only `modelValue` and `max` bindings, sizes, colors, `showValue`, `class`, CSS keys and both slots. The outer `root` is now the SDK `role="progressbar"` element. It contains the optional `value` span followed by `track`, with `indicator` and the default slot inside the track. Move role and range selectors from the track to the root. Keep interactive elements outside the progressbar.
+Use the read-only `value` and `max` bindings, sizes, colors, `showValue`, `class`, CSS keys and both slots. The outer `root` is now the SDK `role="progressbar"` element. It contains the optional `value` span followed by `track`, with `indicator` and the default slot inside the track. Move role and range selectors from the track to the root. Keep interactive elements outside the progressbar.
 
 - `null` or an omitted value means indeterminate. There is no `aria-valuenow` in this state. Numeric readings clamp to the range from zero to max.
 - `getValueLabel(value, max)` still sets the accessible name via `aria-label`. It defaults to a whole percentage or “Progress” when indeterminate. Prefer a task name such as “Copying files”.
-- `getValueText(value, max)` sets `aria-valuetext`. The SDK supplies a formatted percentage by default for numeric readings. The visible value is hidden from screen readers. Both slots still receive `{ modelValue, max, percentage }` with an integer percentage.
+- `getValueText(value, max)` sets `aria-valuetext`. The SDK supplies a formatted percentage by default for numeric readings. The visible value is hidden from screen readers. Both slots receive normalized `{ value, max, percentage }` with an integer percentage.
 - Replace `[data-state="indeterminate"]`, `[data-state="loading"]` and `[data-state="complete"]` with `[data-indeterminate]`, `[data-progressing]` and `[data-complete]`. Remove selectors on `data-value` and `data-max`. Read `aria-valuenow` and `aria-valuemax` on the root.
 - Remove any reliance on the 0–100 width classes. UI SDK writes `--progress-value` on the root and `width` and `inset-inline-start` on the indicator for numeric readings. The fill can be fractional. Keep the indicator absolutely positioned in the relative track. The indeterminate width and animation still come from Panda.
 
 ## Carousel
 
-Keep `CarouselRoot`, `CarouselItem` and `CarouselNavigation` and remove assumptions about list markup. Keep the `carousel-before` and `carousel-after` slots for headings and controls. The root is a named region containing a viewport div, a content div and slide divs with group semantics. Give the region an `aria-label`. Slides outside the view become inert once focus leaves them.
+Keep `CarouselRoot`, `CarouselItem` and `CarouselNavigation` and remove assumptions about list markup. Use the `before` and `after` slots for headings and controls. The root is a named region containing a viewport div, a content div and slide divs with group semantics. Give the region an `aria-label`. Slides outside the view become inert once focus leaves them.
 
 | In 0.2.x | In 0.3.0 |
 | --- | --- |

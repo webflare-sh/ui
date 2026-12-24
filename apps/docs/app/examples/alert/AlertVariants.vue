@@ -17,7 +17,7 @@ const overrides = { icon: text, title: text, description: text }
     <WfAlertRoot
       :css="overrides"
       variant="warning"
-      border-size="xl"
+      border-radius="xl"
       :messages="[{ description: 'Your session expires in five minutes.' }]"
     />
     <WfAlertRoot

@@ -8,6 +8,18 @@ enableAutoUnmount(afterEach)
 const props = { action: '/send', name: 'contact', id: 'prompt', ariaLabel: 'Contact us', placeholder: 'Type here' }
 
 describe('FormPrompt', () => {
+  it('allows native submission by default and forwards the cancelable event', () => {
+    const form = mount(FormPrompt).get('form')
+    expect(form.attributes('action')).toBeUndefined()
+    expect(form.element.dispatchEvent(new SubmitEvent('submit', { cancelable: true }))).toBe(true)
+    const controlled = mount(FormPrompt, {
+      props: { onSubmit: event => event.preventDefault() },
+    })
+    const event = new SubmitEvent('submit', { cancelable: true })
+    expect(controlled.get('form').element.dispatchEvent(event)).toBe(false)
+    expect(controlled.emitted('submit')?.[0]?.[0]).toBe(event)
+  })
+
   it('submits the native form with an uncontrolled message and resets it', async () => {
     const wrapper = mount(FormPrompt, {
       attachTo: document.body,
@@ -29,9 +41,10 @@ describe('FormPrompt', () => {
     await textarea.trigger('keydown', { key: 'Enter', ctrlKey: true })
     expect(wrapper.emitted('submit')).toBeUndefined()
     await wrapper.setProps({ placeholder: 'New hint' })
+    form.element.addEventListener('submit', event => event.preventDefault(), { once: true })
     await form.get('button').trigger('click')
-    expect(wrapper.emitted('submit')).toEqual([[form.element]])
-    expect(useFormData(form.element).getJson()).toEqual({ message: 'Hello', topic: 'help' })
+    expect(wrapper.emitted('submit')).toEqual([[expect.any(SubmitEvent)]])
+    expect(useFormData(form.element).getValues()).toEqual({ message: 'Hello', topic: 'help' })
     form.element.reset()
     expect(textarea.element.value).toBe('')
   })
@@ -47,8 +60,9 @@ describe('FormPrompt', () => {
     await form.get('button').trigger('click')
     expect(wrapper.emitted('submit')).toBeUndefined()
     await form.get('textarea').setValue('Valid')
+    form.element.addEventListener('submit', event => event.preventDefault(), { once: true })
     await form.get('button').trigger('click')
-    expect(wrapper.emitted('submit')).toEqual([[form.element]])
-    expect(useFormData(form.element).getJson()).toEqual({ custom: 'Valid' })
+    expect(wrapper.emitted('submit')).toEqual([[expect.any(SubmitEvent)]])
+    expect(useFormData(form.element).getValues()).toEqual({ custom: 'Valid' })
   })
 })

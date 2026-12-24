@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   Select,
   SelectContent,
@@ -8,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/vue/select'
+import { contentText } from '../content'
 import { controlStyles } from './controlStyles'
 import { selectStyles } from './selectStyles'
 import { withCss } from '../css'
@@ -36,6 +38,10 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<string | null>()
 
+const selected = computed(() => model.value ? props.options.find(option => option.value === model.value) : undefined)
+// Keep the SDK's typeahead and native form labels plain.
+const items = computed(() => props.options.map(option => ({ ...option, label: contentText(option.label) })))
+
 const { id, valid, controlAttrs } = useFieldControl(props, 'composite')
 
 function triggerAttrs(attrs: Record<string, unknown>) {
@@ -43,9 +49,7 @@ function triggerAttrs(attrs: Record<string, unknown>) {
   const label = attrs['aria-label']
   if (bindings['aria-labelledby'] || (typeof label === 'string' && label.trim())) return bindings
 
-  const text = model.value
-    ? props.options.find(option => option.value === model.value)?.label
-    : props.placeholder
+  const text = selected.value?.label ?? props.placeholder
   return text?.trim()
     ? { ...bindings, 'aria-labelledby': `${id.value}-value` }
     : { ...bindings, 'aria-label': 'Select an option' }
@@ -57,7 +61,7 @@ const classes = selectStyles()
 <template>
   <Select
     :value="model || null"
-    :items="options"
+    :items="items"
     :name="name || undefined"
     :required="required"
     :disabled="disabled"
@@ -72,7 +76,18 @@ const classes = selectStyles()
       <SelectValue
         :id="`${id}-value`"
         :placeholder="placeholder || undefined"
-      />
+      >
+        <slot
+          v-if="selected"
+          name="option"
+          :option="selected"
+        >
+          <span v-html="selected.label" />
+        </slot>
+        <template v-else>
+          {{ placeholder }}
+        </template>
+      </SelectValue>
       <span
         class="icon icon-caret-down-bold"
         aria-hidden="true"
@@ -98,7 +113,14 @@ const classes = selectStyles()
             aria-hidden="true"
           />
         </SelectItemIndicator>
-        <SelectItemText>{{ option.label }}</SelectItemText>
+        <SelectItemText>
+          <slot
+            name="option"
+            :option="option"
+          >
+            <span v-html="option.label" />
+          </slot>
+        </SelectItemText>
       </SelectItem>
     </SelectContent>
   </Select>

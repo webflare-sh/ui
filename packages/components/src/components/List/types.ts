@@ -15,3 +15,11 @@ export const ListContextKey = createInjectionKey<ComputedRef<ListContext>>('List
 
 export type ListRootCss = CssMap<'root'>
 export type ListItemCss = CssMap<'root' | 'marker'>
+
+export const stateIcons: Record<ListState, string> = {
+  default: 'caret-right-bold',
+  primary: 'caret-right-bold',
+  success: 'check-bold',
+  danger: 'x-bold',
+  info: 'info-bold',
+}

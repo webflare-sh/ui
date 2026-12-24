@@ -10,8 +10,8 @@ export interface TabItemData {
 
 export interface TabChangePayload {
   value: string
-  direction: 'prev' | 'next'
+  direction?: 'prev' | 'next'
 }
 
-export type TabRootCss = CssMap<'root'>
+export type TabRootCss = CssMap<'root' | 'list'>
 export type TabItemCss = CssMap<'root' | 'icon'>

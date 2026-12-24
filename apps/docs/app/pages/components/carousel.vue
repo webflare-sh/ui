@@ -67,7 +67,7 @@ const sections = {
     </template>
     <template #composition>
       <p>Import <code>Carousel</code> from <code>@webflare/ui</code> and compose Root, Item, Navigation, Indicators, Indicator and PlayToggle. Nuxt exposes each part with a Wf prefix, such as <code>WfCarouselItem</code>.</p>
-      <p>The root wraps a scrolling viewport and a flex container. Set the gap on <code>css.content</code> and the slide size on each item’s <code>css.root</code>. For a vertical carousel, set <code>orientation="vertical"</code> and give <code>css.viewport</code> a height.</p>
+      <p>Place controls in <code>#before</code> or <code>#after</code>. The root wraps a scrolling viewport and a flex container. Set the gap on <code>css.content</code> and the slide size on each item’s <code>css.root</code>. For a vertical carousel, set <code>orientation="vertical"</code> and give <code>css.viewport</code> a height.</p>
       <p>Upgrading from 0.2.x? Replace <code>scrollMode="item"</code> with the default step of 1 and <code>scrollMode="viewport"</code> with <code>slides-per-page="auto"</code>. Remove <code>wheelNavigation</code>. Touch, trackpad and wheel input scroll natively along the carousel axis, leaving vertical page scrolling available over horizontal slides.</p>
     </template>
     <template #api>

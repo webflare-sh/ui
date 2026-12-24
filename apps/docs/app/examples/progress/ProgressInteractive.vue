@@ -14,14 +14,14 @@ const count = shallowRef(5)
     max="12"
   >
   <WfProgressRoot
-    :model-value="count"
+    :value="count"
     :max="12"
     show-value
     :get-value-label="() => 'Files copied'"
     :get-value-text="(value, max) => value + ' of ' + max + ' files'"
   >
-    <template #value="{ modelValue, max, percentage }">
-      {{ modelValue }} of {{ max }} files ({{ percentage }}%)
+    <template #value="{ value, max, percentage }">
+      {{ value }} of {{ max }} files ({{ percentage }}%)
     </template>
   </WfProgressRoot>
 </template>

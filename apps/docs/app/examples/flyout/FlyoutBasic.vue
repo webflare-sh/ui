@@ -6,7 +6,7 @@ import { css } from 'styled-system/css'
   <WfFlyoutRoot
     label="Project access"
     :css="{ trigger: css.raw({ display: 'flex', alignItems: 'center', gap: 'xs' }) }"
-    icon="icon icon-lock-simple-bold"
+    icon="lock-simple-bold"
   >
     <WfCardRoot>
       <WfCardBody>Invite only</WfCardBody>

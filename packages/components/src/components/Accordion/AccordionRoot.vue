@@ -76,10 +76,14 @@ function handleKeydown(event: KeyboardEvent, index: number) {
               aria-hidden="true"
             />
           </slot>
-          <span
-            :class="withCss(styles.title, props.css?.title)"
-            v-html="item.title"
-          />
+          <span :class="withCss(styles.title, props.css?.title)">
+            <slot
+              name="title"
+              :item="item"
+            >
+              <span v-html="item.title" />
+            </slot>
+          </span>
           <span
             :class="['icon icon-caret-down-bold', withCss(styles.indicator, props.css?.indicator)]"
             data-trigger="icon"

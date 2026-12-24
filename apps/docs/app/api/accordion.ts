@@ -13,6 +13,7 @@ export const accordion = [
     },
     slots: {
       icon: '{ item } · Replaces the leading icon.',
+      title: '{ item } · Replaces the trigger title.',
       content: '{ item } · Replaces the HTML inside each panel.',
     },
     css: ['root', 'item', 'trigger', 'icon', 'title', 'indicator', 'content'],

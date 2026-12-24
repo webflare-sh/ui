@@ -32,7 +32,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #horizontal>
-      <p>Give the items a flexible width so they can wrap on small screens. Both slots receive the current item.</p>
+      <p>Give the items a flexible width so they can wrap on small screens. The icon, title and content slots receive the current item.</p>
       <DocDemo :code="horizontalCode">
         <AccordionCustom />
       </DocDemo>

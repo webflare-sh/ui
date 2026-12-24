@@ -55,10 +55,10 @@ describe('useFormData', () => {
   it('reads the form current values at call time', () => {
     const { wrapper, api } = mountForm()
 
-    expect(api().getJson()).toEqual({ email: 'a@b.c' })
+    expect(api().getValues()).toEqual({ email: 'a@b.c' })
 
     wrapper.get('input').element.value = 'changed@b.c'
-    expect(api().getJson()).toEqual({ email: 'changed@b.c' })
+    expect(api().getValues()).toEqual({ email: 'changed@b.c' })
     expect(api().getFormData()?.get('email')).toBe('changed@b.c')
 
     wrapper.unmount()
@@ -82,7 +82,7 @@ describe('useFormData', () => {
     }, { attachTo: document.body })
     const form = wrapper.get('form').element
     const api = useFormData(form)
-    expect(api.getJson()).toEqual({ title: '', notes: '', site: 'https://example.com', topic: '' })
+    expect(api.getValues()).toEqual({ title: '', notes: '', site: 'https://example.com', topic: '' })
     await wrapper.get('input[name="title"]').setValue('Draft')
     await wrapper.get('textarea[name="notes"]').setValue('More')
     await wrapper.get('[role="checkbox"]').trigger('click')
@@ -92,12 +92,12 @@ describe('useFormData', () => {
     const values = {
       title: 'Draft', notes: 'More', site: 'https://example.com', terms: 'on', alerts: 'on', count: 'one', topic: 'two',
     }
-    expect(api.getJson()).toEqual(values)
+    expect(api.getValues()).toEqual(values)
     expect([...api.getFormData()!]).toHaveLength(Object.keys(values).length)
     form.reset()
     // The textarea resets to its native default text. The SDK resyncs the hidden choices afterward.
     await new Promise(resolve => setTimeout(resolve, 0))
-    expect(api.getJson()).toEqual({ ...values, notes: '' })
+    expect(api.getValues()).toEqual({ ...values, notes: '' })
     wrapper.unmount()
   })
 
@@ -121,9 +121,10 @@ describe('useFormData', () => {
 
   it('accepts a plain element and returns null without one', () => {
     const form = document.createElement('form')
-    form.innerHTML = '<input name="q" value="x">'
-    expect(useFormData(form).getJson()).toEqual({ q: 'x' })
-    expect(useFormData(null).getJson()).toBeNull()
+    form.innerHTML = '<input name="q" value="first"><input name="q" value="x">'
+    expect(useFormData(form).getFormData()?.getAll('q')).toEqual(['first', 'x'])
+    expect(useFormData(form).getValues()).toEqual({ q: 'x' })
+    expect(useFormData(null).getValues()).toBeNull()
     expect(useFormData(() => undefined).getFormData()).toBeNull()
   })
 })

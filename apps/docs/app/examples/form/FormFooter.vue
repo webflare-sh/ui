@@ -4,8 +4,10 @@ import { css } from 'styled-system/css'
 import { useFormData } from '@webflare/ui'
 
 const summary = shallowRef('')
-function save(form: HTMLFormElement | null) {
-  const data = useFormData(form).getJson()
+function save(event: SubmitEvent) {
+  const form = event.currentTarget
+  if (!(form instanceof HTMLFormElement)) return
+  const data = useFormData(form).getValues()
   if (data) summary.value = `Saved locally for ${data.version} — ${data.message}`
 }
 </script>
@@ -18,7 +20,7 @@ function save(form: HTMLFormElement | null) {
     aria-label="Release note"
     placeholder="What changed?"
     :css="{ root: css.raw({ width: '100%' }), textarea: css.raw({ _focus: { outline: '2px solid currentColor' } }) }"
-    @submit="save"
+    @submit.prevent="save"
   >
     <template #alert>
       <WfAlertRoot
@@ -26,7 +28,11 @@ function save(form: HTMLFormElement | null) {
         variant="success"
         :css="{ icon: css.raw({ color: 'neutral' }), description: css.raw({ color: 'neutral', overflowWrap: 'anywhere' }) }"
         :messages="[{ description: summary }]"
-      />
+      >
+        <template #description="{ message }">
+          {{ message.description }}
+        </template>
+      </WfAlertRoot>
     </template>
     <template #footer>
       <WfFormPromptFooter>

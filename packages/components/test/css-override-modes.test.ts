@@ -25,6 +25,23 @@ function darkClasses(classes: string[]): Record<string, string[]> {
 }
 
 describe('css overrides in dark mode', () => {
+  it.each([
+    ['bg', 'backgroundColor'], ['bgColor', 'bg'], ['backgroundColor', 'bgColor'],
+    ['px', 'paddingInline'], ['paddingInline', 'px'], ['mx', 'marginInline'], ['insetInline', 'insetX'],
+  ])('replaces %s in every mode with %s', (recipe, override) => {
+    const modes = { base: 'white', _dark: 'black', _osDark: 'black' }
+    const styles = { [recipe]: modes, _hover: { [recipe]: modes } }
+    const replacement = { [override]: 'inherit', _hover: { [override]: 'inherit' } }
+    expect(withCss(styles, replacement).split(' ').sort()).toEqual(withCss(replacement).split(' ').sort())
+    expect(withCss(styles)).toContain('dark:')
+  })
+
+  it('removes the secondary Button background when overriding backgroundColor', () => {
+    const classes = mount(Button, { props: { css: { root: { backgroundColor: 'primary' } } } }).classes()
+    expect(classes).toContain('bg-c_primary')
+    expect(classes.some(name => /(?:^|:)bg_/.test(name))).toBe(false)
+  })
+
   it('Button secondary: an override replaces every mode', () => {
     const classes = mount(Button, {
       props: {

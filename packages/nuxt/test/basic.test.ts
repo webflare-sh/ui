@@ -39,8 +39,9 @@ describe('ssr', async () => {
 
   it('renders the selected label and form value of WfFieldSelect before hydration', async () => {
     const html = await $fetch('/')
-    expect(html).toMatch(/<label [^>]*for="topic"[^>]*>Topic/)
-    expect(html).toMatch(/<span [^>]*data-slot="select-value"[^>]*>Support<\/span>/)
+    const content = html.replaceAll(/<!--.*?-->/g, '')
+    expect(content).toMatch(/<label [^>]*for="topic"[^>]*><span>Topic<\/span><\/label>/)
+    expect(content).toMatch(/<span [^>]*data-slot="select-value"[^>]*><span>Support<\/span><\/span>/)
     expect(html).toMatch(/<textarea [^>]*name="topic"[^>]*>help<\/textarea>/)
   })
 

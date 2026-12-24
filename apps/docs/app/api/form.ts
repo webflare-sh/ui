@@ -3,18 +3,18 @@ import type { ComposableReference, Reference } from './types'
 export const form: Reference = [
   {
     name: 'FormPrompt',
-    description: 'Runs native validation and passes the form to your handler without navigating.',
+    description: 'Native submission follows validation. Use @submit.prevent for local handling.',
     props: {
-      action: ['string', '—', 'Native form action.', true],
-      id: ['string', '—', 'Unique form ID.', true],
-      name: ['string', '—', 'Form name.', true],
+      action: ['string', '—', 'Native form action.'],
+      id: ['string', '—', 'Unique form ID.'],
+      name: ['string', '—', 'Form name.'],
       method: ['\'get\' | \'post\'', 'post', 'Native form method.'],
       ariaLabel: ['string', '—', 'Accessible name for the form and the built-in textarea.'],
-      placeholder: ['string', '—', 'Hint for the built-in textarea.'],
+      placeholder: ['string', '—', 'Plain text hint for the built-in textarea.'],
       css: ['FormPromptCss', '—', 'Override individual parts.'],
     },
     events: {
-      submit: 'HTMLFormElement | null · Read the current controls after native validation.',
+      submit: 'SubmitEvent · Read event.currentTarget synchronously. Call preventDefault() to cancel submission.',
     },
     slots: {
       alert: 'Feedback above the form.',
@@ -47,6 +47,6 @@ export const composables = [{
   },
   returns: {
     getFormData: '() => FormData | null · Preserves files and repeated names. Use getAll for multiple values.',
-    getJson: '() => FormJson | null · A Record<string, FormDataEntryValue> with the last entry for each name.',
+    getValues: '() => FormValues | null · A Record<string, FormDataEntryValue> with the last entry for each name.',
   },
 }] satisfies ComposableReference

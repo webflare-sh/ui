@@ -35,7 +35,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #links>
-      <p>Pass a URL to <code>to</code> to render an anchor. The icon comes first by default. Inverse order puts it after the label.</p>
+      <p>Pass a URL to <code>href</code> to render a native anchor. The default slot replaces the label while keeping the icon. The icon comes first by default. Inverse order puts it after the label.</p>
       <DocDemo :code="linksCode">
         <ButtonLinks />
       </DocDemo>

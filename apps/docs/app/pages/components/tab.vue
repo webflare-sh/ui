@@ -26,7 +26,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #selection>
-      <p>Bind the selection and render the associated content yourself. Select a different tab to see the direction reported by <code>change</code>.</p>
+      <p>With <code>modelValue</code>, the parent owns selection and can reject updates. With only <code>defaultValue</code>, the tabs manage selection. Direction follows DOM order, including slotted items, and is omitted when a position is unknown. Bind the selection and render the associated content yourself. Select a different tab to see the direction reported by <code>change</code>.</p>
       <DocDemo :code="selectionCode">
         <TabControlled />
       </DocDemo>
@@ -38,7 +38,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #composition>
-      <p>Import <code>Tab.Root</code> and <code>Tab.Item</code> through the Tab namespace from <code>@webflare/ui</code>. Nuxt exposes WfTabRoot and WfTabItem. The library supplies triggers only. Moving to an earlier index in <code>items</code> emits <code>prev</code>. Other moves emit <code>next</code>, including changes to or from slotted items.</p>
+      <p>Import <code>Tab.Root</code> and <code>Tab.Item</code> through the Tab namespace from <code>@webflare/ui</code>. Nuxt exposes WfTabRoot and WfTabItem. The library supplies triggers only. Moving to an earlier trigger emits <code>prev</code> and moving to a later one emits <code>next</code>.</p>
     </template>
     <template #api>
       <DocApiSection :parts="tab" />

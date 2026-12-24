@@ -1,9 +1,9 @@
 import { sva } from 'styled-system/css'
 
 export const tabStyles = sva({
-  slots: ['root', 'item', 'icon'],
+  slots: ['list', 'item', 'icon'],
   base: {
-    root: {
+    list: {
       display: 'inline-flex',
       alignItems: 'center',
       gap: '2xs',

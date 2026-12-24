@@ -5,7 +5,7 @@
       <WfButton label="Publish" />
       <WfButton
         label="Docs"
-        to="/docs"
+        href="/docs"
         disabled
       />
     </WfCardRoot>

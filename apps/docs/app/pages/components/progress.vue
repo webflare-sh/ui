@@ -41,7 +41,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #range>
-      <p>The range input owns the value. Bind it to the bar with <code>:model-value</code> and use the value slot to show units.</p>
+      <p>The range input owns the value. Bind it to the bar with <code>:value</code> and use the value slot to show units.</p>
       <DocDemo :code="rangeCode">
         <ProgressInteractive />
       </DocDemo>

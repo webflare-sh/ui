@@ -20,7 +20,7 @@ const sections = {
 <template>
   <DocArticle :sections="sections">
     <template #usage>
-      <p>Pass data to the root and place the pricing line in the header’s append slot.</p>
+      <p>Pass data to the root and place the pricing line in the header’s after slot.</p>
       <DocDemo :code="usageCode">
         <PricingCardBasic />
       </DocDemo>
