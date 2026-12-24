@@ -1,11 +1,13 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+/// <reference types="vite/client" />
+import { readFileSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import ts from 'typescript'
+import { carousel } from '@ui-sdk/core/carousel'
 import * as library from '@webflare/ui'
 import type { ApiPart, ComposableReference, Props } from '../apps/docs/app/api/types'
+import { families, pages } from '../apps/docs/app/navigation'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const app = join(root, 'apps/docs/app')
@@ -20,20 +22,7 @@ interface FamilyModule {
   [key: string]: ApiPart[] | Props | ComposableReference | undefined
 }
 
-// Transpile the metadata here instead of letting Vite load it, because Vite
-// resolves the docs tsconfig and fails on a clean checkout before `nuxt prepare`.
-const tempDir = mkdtempSync(join(tmpdir(), 'docs-contract-'))
-const modules: Record<string, FamilyModule> = {}
-const apiDir = join(app, 'api')
-for (const file of readdirSync(apiDir).filter(name => name.endsWith('.ts') && name !== 'types.ts').sort()) {
-  const output = join(tempDir, file.replace(/\.ts$/, '.mjs'))
-  writeFileSync(output, ts.transpileModule(readFileSync(join(apiDir, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext } }).outputText)
-  modules[file] = await import(pathToFileURL(output).href) as FamilyModule
-}
-const navigationOutput = join(tempDir, 'navigation.mjs')
-writeFileSync(navigationOutput, ts.transpileModule(readFileSync(join(app, 'navigation.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ESNext } }).outputText)
-const { families, pages } = await import(pathToFileURL(navigationOutput).href) as typeof import('../apps/docs/app/navigation')
-rmSync(tempDir, { recursive: true, force: true })
+const modules = import.meta.glob<FamilyModule>(['../apps/docs/app/api/*.ts', '!../apps/docs/app/api/types.ts'], { eager: true })
 
 const references = Object.entries(modules).map(([file, metadata]) => {
   const slug = basename(file, '.ts')
@@ -44,6 +33,40 @@ const references = Object.entries(modules).map(([file, metadata]) => {
   }
   return { slug, key, parts: exports[key] as ApiPart[], shared, composables }
 })
+
+// Read the public instance type since production builds omit type-only required flags.
+const entry = join(root, 'dist/index.d.ts')
+const program = ts.createProgram([entry], { module: ts.ModuleKind.Preserve, strict: true, types: [] })
+const checker = program.getTypeChecker()
+const source = program.getSourceFile(entry)!
+const api = checker.getTypeOfSymbol(checker.getSymbolAtLocation(source)!)
+
+function publicProps(name: string) {
+  const component = api.getProperty(name)
+  const instance = component && checker.getTypeOfSymbol(component).getConstructSignatures()[0]?.getReturnType()
+  const props = instance?.getProperty('$props')
+  if (!props) throw new Error(`Missing public props for ${name}`)
+  return checker.getTypeOfSymbol(props)
+}
+
+// CarouselRoot forwards these options to the SDK, which supplies the defaults.
+const { page, slidesPerPage, align, orientation, interval } = carousel({ id: 'docs' }).get()
+const carouselDefaults: Record<string, unknown> = { defaultPage: page, slidesPerPage, align, orientation, interval }
+
+interface RuntimeProp {
+  type?: unknown
+  default?: unknown
+}
+
+function propDefault(component: string, key: string, prop: RuntimeProp) {
+  let value = prop.default
+  if (typeof value === 'function' && prop.type !== Function) value = value()
+  // An explicit default of undefined opts out of Vue's absent Boolean cast.
+  if (!('default' in prop) && [prop.type].flat().includes(Boolean)) value = false
+  if (component === 'CarouselRoot' && value === undefined) value = carouselDefaults[key]
+  if (value === undefined) return '—'
+  return typeof value === 'string' ? value : JSON.stringify(value)
+}
 
 describe('documentation inventory', () => {
   it('maps every page and API file to exactly one navigation entry', () => {
@@ -82,16 +105,29 @@ describe('documentation inventory', () => {
       for (const part of doc.parts) {
         expect(part.name.startsWith(family)).toBe(true)
         const component = library[part.name as keyof typeof library] as {
-          props?: Record<string, unknown>
+          props?: Record<string, RuntimeProp>
           emits?: string[]
         }
-        const props = Object.keys(component.props ?? {}).filter(key => key !== 'modelModifiers' && key !== 'openModifiers')
+        if (!component.props) throw new Error(`Missing runtime props for ${part.name}`)
+        const props = Object.keys(component.props).filter(key => key !== 'modelModifiers' && key !== 'openModifiers')
         expect(props, part.name).toContain('css')
         if (part.name === 'DialogRoot') expect(part.css).toEqual(expect.arrayContaining(['overlay', 'content']))
         else expect(part.css, part.name).toContain('root')
 
         const shared = part.props.modelValue ? doc.shared : undefined
-        expect(Object.keys({ ...shared, ...part.props }).sort(), part.name).toEqual(props.sort())
+        const documented = { ...shared, ...part.props }
+        expect(Object.keys(documented).sort(), part.name).toEqual(props.sort())
+
+        const declarations = publicProps(part.name)
+        for (const [key, [, value, , required = false]] of Object.entries(documented)) {
+          const label = `${part.name}.${key}`
+          const declaration = declarations.getProperty(key)
+          if (!declaration) throw new Error(`Missing public prop ${label}`)
+          expect(required, `${label} required`).toBe(!(declaration.flags & ts.SymbolFlags.Optional))
+          // Inherited values and generated IDs have no concrete prop default.
+          const literal = value === 'context' || value === 'generated' ? '—' : value
+          expect(literal, `${label} default`).toBe(propDefault(part.name, key, component.props[key]!))
+        }
 
         // Button documents the native click listener alongside component events.
         const events = Object.keys(part.events ?? {}).filter(key => part.name !== 'Button' || key !== 'click')

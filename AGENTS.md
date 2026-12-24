@@ -41,6 +41,7 @@ bun run dev:components     # Generate local Panda code and Vue entries, then ser
 bun run dev:docs           # Start apps/docs after bun run build
 bun run typecheck:docs     # Check the docs app
 bun run generate:docs      # Generate the static docs
+bun run verify:docs        # Prepare the docs once, then typecheck and generate them
 bun run typecheck          # Check preset and components without building dist
 bun run typecheck:scripts  # Check scripts, root tests and preset tests
 bun run clean              # Remove root and workspace dist directories

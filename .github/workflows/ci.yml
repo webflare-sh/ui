@@ -40,11 +40,8 @@ jobs:
       - name: Color checks
         run: bun run check:colors
 
-      - name: Typecheck documentation
-        run: bun run typecheck:docs
-
-      - name: Generate static documentation
-        run: bun run generate:docs
+      - name: Prepare, typecheck and generate documentation
+        run: bun run verify:docs
 
       - name: Verify static documentation
         run: bun apps/docs/scripts/checkOutput.ts

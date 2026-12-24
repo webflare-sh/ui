@@ -32,12 +32,12 @@ export const shared = {
 } satisfies Record<keyof FieldSharedProps, Prop>
 
 const text: Prop = ['string | null', '—', 'Current value bound with v-model.']
-const toggle: Prop = ['boolean | null', '—', 'Checked state bound with v-model.']
+const toggle: Prop = ['boolean | null', 'false', 'Checked state bound with v-model.']
 const stringEvents = { 'update:modelValue': 'string | null | undefined · v-model' }
 const toggleEvents = { 'update:modelValue': 'boolean | null | undefined · v-model' }
 const feedback = {
   id: ['string', 'context', 'Override the contextual ID.'],
-  message: ['string | null', 'null', 'Trusted HTML. Falls back to the corresponding FieldBase text.'],
+  message: ['string | null', 'context', 'Trusted HTML. Falls back to the corresponding FieldBase text.'],
   class: classes,
   css: partCss,
 } satisfies Record<string, Prop>

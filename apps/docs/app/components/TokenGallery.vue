@@ -1,16 +1,12 @@
 <script setup lang="ts">
 import { css } from 'styled-system/css'
-import tokens from '../../.generated/tokens.json'
+import groups from '../../.generated/tokens.json'
 
-const props = defineProps<{ categories: string[], palette: boolean, query: string }>()
-const entries = Object.entries(tokens).map(([path, token]) => ({ path, category: path.split('.')[0]!, ...token }))
+const props = defineProps<{ categories: readonly (keyof typeof groups)[], query: string }>()
 const matches = computed(() => {
   const search = props.query.trim().toLowerCase()
-  return props.categories.flatMap(category => entries
-    .filter(item => item.category === category && item.path.toLowerCase().includes(search)
-      && (category !== 'colors' || props.palette === (item.kind === 'token')))
-    .sort((a, b) => Number.parseFloat(a.light) - Number.parseFloat(b.light)
-      || a.path.localeCompare(b.path, 'en', { numeric: true })))
+  return props.categories.flatMap(category => groups[category]
+    .filter(item => item.path.toLowerCase().includes(search)))
 })
 const specimens: Record<string, string> = {
   colors: css({ bg: 'var(--sample)', borderWidth: '1px', borderColor: 'border.card' }),
