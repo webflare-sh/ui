@@ -16,25 +16,27 @@ const props = withDefaults(defineProps<PricingCardBodyProps>(), {
 
 const data = inject(
   PricingCardDataKey,
-  computed<PricingCardData>(() => ({})),
+  () => computed<PricingCardData>(() => ({})),
+  true,
 )
 
-const features = computed(() => props.features ?? data.value.features ?? [])
+const featureCss = computed(() => ({
+  root: props.css?.feature,
+  marker: props.css?.featureIcon,
+}))
 
-const items = computed<ListItemProps[]>(() =>
-  features.value.map(feature => ({
-    content: feature,
-    css: {
-      root: props.css?.feature,
-      marker: props.css?.featureIcon,
-    },
-  })),
-)
+const items = computed<ListItemProps[]>(() => {
+  const features = props.features ?? data.value.features
+  const css = featureCss.value
+  return features?.map(content => ({ content, css })) ?? []
+})
 
-const rootCss = computed(() => pandaCss.raw(
-  { paddingBlock: 'lg', paddingInline: 'lg' },
-  props.css?.root,
-))
+const listCss = computed(() => ({
+  root: pandaCss.raw(
+    { paddingBlock: 'lg', paddingInline: 'lg' },
+    props.css?.root,
+  ),
+}))
 </script>
 
 <template>
@@ -44,7 +46,7 @@ const rootCss = computed(() => pandaCss.raw(
       :state="data.featuresState ?? 'success'"
       :size="data.featuresSize ?? 'md'"
       :items="items"
-      :css="{ root: rootCss }"
+      :css="listCss"
     />
   </slot>
 </template>

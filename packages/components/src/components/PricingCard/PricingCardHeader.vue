@@ -16,12 +16,14 @@ const props = defineProps<PricingCardHeaderProps>()
 
 const styles = inject(
   PricingCardStylesKey,
-  computed(() => pricingCardStyles.raw()),
+  () => computed(() => pricingCardStyles.raw()),
+  true,
 )
 
 const data = inject(
   PricingCardDataKey,
-  computed<PricingCardData>(() => ({})),
+  () => computed<PricingCardData>(() => ({})),
+  true,
 )
 
 const titleTag = computed(() => props.titleTag ?? data.value.titleTag ?? 'div')

@@ -2,7 +2,7 @@
 import { CarouselNext, CarouselPrevious, type CarouselController } from '@ui-sdk/vue/carousel'
 import { contentText } from '../../internal/content'
 import { withCss } from '../../internal/css'
-import { carouselStyles } from './styles'
+import { rawCarouselStyles as styles } from './styles'
 import type { CarouselNavigationCss } from './types'
 
 const props = withDefaults(defineProps<{
@@ -14,8 +14,6 @@ const props = withDefaults(defineProps<{
   prevLabel: 'Prev',
   nextLabel: 'Next',
 })
-
-const styles = carouselStyles.raw()
 </script>
 
 <template>

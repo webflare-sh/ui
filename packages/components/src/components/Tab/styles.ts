@@ -66,3 +66,5 @@ export const tabStyles = sva({
     },
   },
 })
+
+export const rawTabStyles = tabStyles.raw()

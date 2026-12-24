@@ -15,7 +15,7 @@
 import type { ChangeDetails } from '@ui-sdk/core'
 import { Popover, PopoverTrigger, type PopoverOpenChangeReason } from '@ui-sdk/vue/popover'
 import { provide, shallowRef, toRef } from 'vue'
-import { flyoutStyles } from './styles'
+import { rawFlyoutStyles as styles } from './styles'
 import { withCss } from '../../internal/css'
 import FlyoutDropdown from './FlyoutDropdown.vue'
 import { FlyoutContextKey, type FlyoutRootCss } from './types'
@@ -50,8 +50,6 @@ function onOpenChange(next: boolean, details: ChangeDetails<PopoverOpenChangeRea
     details.cancel()
   }
 }
-
-const styles = flyoutStyles.raw()
 </script>
 
 <template>

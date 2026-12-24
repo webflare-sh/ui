@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import Button from '../src/components/Button/Button.vue'
+import { rawCarouselStyles } from '../src/components/Carousel/styles'
 import { switchStyles } from '../src/internal/controls/switchStyles'
 import { withCss } from '../src/internal/css'
 
@@ -23,6 +24,14 @@ function darkClasses(classes: string[]): Record<string, string[]> {
   }
   return found
 }
+
+it('merges nested overrides without changing shared carousel styles or the override', () => {
+  const style = rawCarouselStyles.button
+  const override = { bg: 'primary', _hover: { bg: 'danger' } }
+  const before = structuredClone({ style, override })
+  expect(withCss(style, override)).toContain('hover:bg_danger')
+  expect({ style, override }).toEqual(before)
+})
 
 describe('css overrides in dark mode', () => {
   it.each([

@@ -47,7 +47,10 @@ describe('panda lib consumer fixture', () => {
     expect(output).not.toMatch(/design_system_manifest_not_exported/)
 
     const css = readFileSync(join(consumer, 'styles.css'), 'utf8')
-    expect(css.length).toBeGreaterThan(1000)
+    const bytes = Buffer.byteLength(css)
+    process.stdout.write(`Panda fixture CSS — ${bytes} B\n`)
+    expect(bytes).toBeGreaterThan(10_000)
+    expect(bytes).toBeLessThan(100_000)
     expect(css).toMatch(/d_inline[-_]flex/)
     expect(css).toMatch(/bg-c_primary/)
     // Every cva variant is extracted from the published JS, including ones

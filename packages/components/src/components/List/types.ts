@@ -1,4 +1,5 @@
 import type { ComputedRef } from 'vue'
+import type { listStyles } from './styles'
 import { createInjectionKey } from '../../composables/injection-key'
 import type { CssMap } from '../../internal/css'
 
@@ -9,6 +10,7 @@ export type ListState = 'default' | 'primary' | 'success' | 'danger' | 'info'
 export interface ListContext {
   size: ListSize
   state: ListState
+  styles: ReturnType<typeof listStyles.raw>
 }
 
 export const ListContextKey = createInjectionKey<ComputedRef<ListContext>>('ListContext')

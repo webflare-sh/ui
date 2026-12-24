@@ -12,7 +12,7 @@ export interface CardHeaderProps {
 
 const props = defineProps<CardHeaderProps>()
 
-const styles = inject(CardStylesKey, computed(() => cardStyles.raw()))
+const styles = inject(CardStylesKey, () => computed(() => cardStyles.raw()), true)
 </script>
 
 <template>

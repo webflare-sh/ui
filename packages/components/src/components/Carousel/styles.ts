@@ -71,3 +71,5 @@ export const carouselStyles = sva({
     },
   },
 })
+
+export const rawCarouselStyles = carouselStyles.raw()

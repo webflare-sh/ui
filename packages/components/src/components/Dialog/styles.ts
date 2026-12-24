@@ -80,3 +80,5 @@ export const dialogStyles = sva({
     },
   },
 })
+
+export const rawDialogStyles = dialogStyles.raw()

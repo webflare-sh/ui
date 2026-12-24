@@ -68,3 +68,5 @@ export const formPromptStyles = sva({
     },
   },
 })
+
+export const rawFormPromptStyles = formPromptStyles.raw()

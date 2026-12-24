@@ -6,7 +6,7 @@
  */
 import { computed, inject } from 'vue'
 import { PopoverContent } from '@ui-sdk/vue/popover'
-import { flyoutStyles } from './styles'
+import { rawFlyoutStyles as styles } from './styles'
 import { withCss } from '../../internal/css'
 import { FlyoutContextKey, type FlyoutDropdownCss } from './types'
 
@@ -19,8 +19,6 @@ const props = defineProps<{
 const flyout = inject(FlyoutContextKey, null)
 
 const align = computed(() => props.align ?? flyout?.align.value ?? 'start')
-
-const styles = flyoutStyles.raw()
 </script>
 
 <template>

@@ -32,6 +32,7 @@ test/                      # Repository contracts, checks and packed consumers
 bun run build              # Clean, link, build all three workspaces, assemble once, then run panda:lib
 bun run build:preset       # Typecheck and build only the preset
 bun run build:components   # Generate entries and Panda code, build Vue ESM and check declarations
+bun run build:icons        # Regenerate tracked icons.css after changing Phosphor inputs. Normal builds use the tracked file.
 bun run build:nuxt         # Prepare and build only the module (run link:package first for version lookup)
 bun run panda:lib          # Generate the Panda runtime and manifest in an assembled dist, sync exports
 bun run link:package       # Symlink the root package at node_modules/@webflare/ui

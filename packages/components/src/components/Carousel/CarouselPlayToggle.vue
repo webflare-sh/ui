@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { CarouselPlayToggle as SdkCarouselPlayToggle, type CarouselController } from '@ui-sdk/vue/carousel'
 import { withCss } from '../../internal/css'
-import { carouselStyles } from './styles'
+import { rawCarouselStyles as styles } from './styles'
 import type { CarouselPlayToggleCss } from './types'
 
 const props = defineProps<{
   controller?: CarouselController
   css?: CarouselPlayToggleCss
 }>()
-
-const styles = carouselStyles.raw()
 </script>
 
 <template>

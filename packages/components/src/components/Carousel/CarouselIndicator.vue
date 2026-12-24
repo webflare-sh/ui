@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { CarouselIndicator as SdkCarouselIndicator } from '@ui-sdk/vue/carousel'
 import { withCss } from '../../internal/css'
-import { carouselStyles } from './styles'
+import { rawCarouselStyles as styles } from './styles'
 import type { CarouselIndicatorCss } from './types'
 
 const props = defineProps<{
   page: number
   css?: CarouselIndicatorCss
 }>()
-
-const styles = carouselStyles.raw()
 </script>
 
 <template>

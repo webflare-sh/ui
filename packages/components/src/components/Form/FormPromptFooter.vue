@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formPromptStyles } from './styles'
+import { rawFormPromptStyles as styles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
 export type FormPromptFooterCss = CssMap<'root' | 'inputs' | 'action'>
@@ -7,8 +7,6 @@ export type FormPromptFooterCss = CssMap<'root' | 'inputs' | 'action'>
 const props = defineProps<{
   css?: FormPromptFooterCss
 }>()
-
-const styles = formPromptStyles.raw()
 </script>
 
 <template>

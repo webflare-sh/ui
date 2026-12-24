@@ -23,7 +23,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@ui-sdk/vue/dialog'
-import { dialogStyles } from './styles'
+import { rawDialogStyles as styles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
 export type DialogCss = CssMap<'overlay' | 'content' | 'header' | 'titleWrap' | 'title' | 'description' | 'close' | 'body'>
@@ -43,7 +43,6 @@ const props = withDefaults(defineProps<{
 
 // The SDK links a DialogTitle in either the built-in or a custom header.
 // Supplying a name suppresses its speculative title reference during SSR.
-const styles = dialogStyles.raw()
 </script>
 
 <template>
