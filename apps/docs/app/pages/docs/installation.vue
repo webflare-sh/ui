@@ -20,7 +20,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
 <template>
   <DocArticle :sections="sections">
     <template #nuxt>
-      <p>Start in an existing Nuxt app. Nuxt supplies Vue and Nuxt Kit. Install the package and its remaining peers, Reka UI and Panda CSS.</p>
+      <p>Nuxt supplies Vue and Nuxt Kit. Install Webflare UI and Panda CSS. During the migration to 0.3.0, Button requires both UI SDK packages at the exact versions below. Other controls still require Reka UI.</p>
       <DocCodeBlock :code="install" />
       <p>Enable the module for Wf auto-imports and icon CSS. The alias points to your local Panda helpers.</p>
       <DocCodeBlock
@@ -32,7 +32,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
         label="panda.config.ts"
         :code="panda"
       />
-      <p>Create the stylesheet with the layer order Panda expects.</p>
+      <p>Import the UI SDK foundation first so its styles are available before hydration. Declare the Panda layers after it.</p>
       <DocCodeBlock
         label="app/assets/css/global.css"
         :code="layers"
@@ -46,7 +46,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
       />
     </template>
     <template #vite>
-      <p>In a Vue 3 Vite project, install the package with all three required peers.</p>
+      <p>In a Vue 3 Vite project, install all required peers. Keep Reka UI alongside the two pinned UI SDK packages during the migration.</p>
       <DocCodeBlock :code="vueInstall" />
       <p>Point Panda at src and add its PostCSS plugin.</p>
       <DocCodeBlock
@@ -58,7 +58,7 @@ const sections = { nuxt: 'Nuxt 4', vite: 'Vue 3 with Vite', resolver: 'Optional 
         label="postcss.config.cjs"
         :code="postcss"
       />
-      <p>Create your global stylesheet.</p>
+      <p>Import the UI SDK foundation before the Panda layer order in your global stylesheet.</p>
       <DocCodeBlock
         label="src/assets/global.css"
         :code="layers"

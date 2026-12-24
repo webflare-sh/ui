@@ -29,6 +29,6 @@ export default defineConfig({
 })
 ```
 
-The module auto-imports Vue components. It does **not** generate Panda CSS. Keep `@layer reset, base, tokens, recipes, utilities` in your CSS. In `dev`, the module warns if `@webflare/ui/panda/lib.json` cannot be resolved or PostCSS is missing `@pandacss/dev/postcss`.
+The module auto-imports Vue components. It does **not** generate Panda CSS. In your global CSS, put `@import "@ui-sdk/core/layer.css";` before `@layer reset, base, tokens, recipes, utilities;`. In `dev`, the module warns if `@webflare/ui/panda/lib.json` cannot be resolved or PostCSS is missing `@pandacss/dev/postcss`.
 
 See the [root README](../../README.md) for the full consumer setup.

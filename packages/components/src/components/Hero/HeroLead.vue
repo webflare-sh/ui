@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Primitive } from 'reka-ui'
+import NativeTag from '../../internal/NativeTag'
 import { heroLeadStyles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
@@ -37,7 +37,7 @@ const styles = computed(() => heroLeadStyles.raw({
   <div :class="withCss(styles.root, props.css?.root)">
     <slot name="prepend" />
     <slot name="headline">
-      <Primitive
+      <NativeTag
         v-if="headline"
         :as="headlineTag"
         :class="withCss(styles.headline, props.css?.headline)"
@@ -45,7 +45,7 @@ const styles = computed(() => heroLeadStyles.raw({
         <span
           v-html="headline"
         />
-      </Primitive>
+      </NativeTag>
     </slot>
     <slot name="description">
       <div

@@ -9,7 +9,7 @@ Workspace packages (private, not published):
 
 Uses Bun as package manager and build tool, full TypeScript support.
 
-First-party agent skills live in `.agents/skills/<name>/SKILL.md`. A consumer app that is still on Panda CSS 1.x, still lists `panda.buildinfo.json` in `include`, or still adds the preset by hand instead of setting `designSystem: '@webflare/ui'` should follow [`.agents/skills/panda-v2-migration/SKILL.md`](.agents/skills/panda-v2-migration/SKILL.md). A Vue app that still calls `app.use(WfUI)` (removed: the library registers nothing globally) should follow [`.agents/skills/wfui-plugin-removal/SKILL.md`](.agents/skills/wfui-plugin-removal/SKILL.md). Every breaking change to the public API needs a matching section in a migration skill.
+First-party agent skills live in `.agents/skills/<name>/SKILL.md`. A consumer app that is still on Panda CSS 1.x, still lists `panda.buildinfo.json` in `include`, or still adds the preset by hand instead of setting `designSystem: '@webflare/ui'` should follow [`.agents/skills/panda-v2-migration/SKILL.md`](.agents/skills/panda-v2-migration/SKILL.md). A Vue app that still calls `app.use(WfUI)` (removed: the library registers nothing globally) should follow [`.agents/skills/wfui-plugin-removal/SKILL.md`](.agents/skills/wfui-plugin-removal/SKILL.md). For the transition to UI SDK in 0.3.0, follow [`.agents/skills/ui-sdk-migration/SKILL.md`](.agents/skills/ui-sdk-migration/SKILL.md). Every breaking change to the public API needs a matching section in a migration skill.
 
 ## Package Structure
 
@@ -118,7 +118,8 @@ bun run --filter='@webflare/ui-nuxt' test:types             # Type checking
 ### Vue Components
 
 - Use `<script setup lang="ts">`
-- Use Reka UI for primitives
+- Import UI SDK primitives directly from `@ui-sdk/vue` subpaths. Button uses `@ui-sdk/vue/button`. Keep Reka UI for components awaiting migration.
+- Use the private `NativeTag` helper for dynamic native elements. A string `<component :is>` can resolve an app's global components and recurse (#24).
 - Use Panda CSS for styling
 - Follow patterns in `packages/components/src/`
 
@@ -235,7 +236,7 @@ Optional hardening, at any time: require 2FA and a second owner for the npm orga
 
 | Category | Packages |
 |----------|----------|
-| Runtime | bun, vue ^3.5, nuxt ^4.3, @pandacss/dev, reka-ui ^2.6 |
+| Runtime | bun, vue ^3.5, nuxt ^4.3, @pandacss/dev, reka-ui ^2.11, @ui-sdk/vue and @ui-sdk/core 0.1.0-beta.26 |
 | Dev | vitest, @nuxt/test-utils, @nuxt/eslint-config, typescript ~6.0 (optional peer: ^5.9.3 \|\| ^6.0.0) |
 | Build | tsup, vite, vue-tsc, @nuxt/module-builder |
 
@@ -267,6 +268,6 @@ describe('ssr', async () => {
 1. Token changes: base tokens live in one file per kind under `packages/preset/src/tokens/` (`colors.ts`, `spacing.ts`, `radii.ts`, `typography.ts`, `sizes.ts`, `motion.ts`, `breakpoints.ts`); mode-dependent and alias tokens go in `semantic-tokens.ts`. Register a new category in `packages/preset/src/index.ts`
 2. New packages: register in root `package.json` under `workspaces`
 3. Build order: Nuxt module requires preset built first (automatic)
-4. Peer dependencies: `vue`, `reka-ui`, and `@pandacss/dev` are required. `@pandacss/preset-base` is a published `dependency` (the design-system preset inlines the module; apps on `designSystem` do not install it). `nuxt` and `@nuxt/kit` are optional (only `@webflare/ui/nuxt`). Do not put `@nuxt/kit` in published `dependencies`.
+4. Peer dependencies: `vue`, `reka-ui`, and `@pandacss/dev` are required throughout the migration. Pin both required peers `@ui-sdk/vue` and `@ui-sdk/core` to exactly `0.1.0-beta.26` and externalize all their subpaths. `@pandacss/preset-base` is a published `dependency` (the design-system preset inlines the module; apps on `designSystem` do not install it). `nuxt` and `@nuxt/kit` are optional (only `@webflare/ui/nuxt`). Do not put `@nuxt/kit` in published `dependencies`.
 5. No Prettier: ESLint used for formatting (stylistic rules)
-6. Do not ship compiled Panda CSS (`panda cssgen`, `styles.css`, `panda.css`). Publish only the root `@webflare/ui` package. Consuming apps must depend on `@pandacss/dev`, keep their own `panda.config.ts`, and set `designSystem: '@webflare/ui'` (no Webflare preset, no `include` into the package). The library build runs `panda lib --outdir dist --files './**/*.{js,mjs}' --panda '^2.4.0'` after assembling `dist/`. That command owns `./panda/*`, `./css`, `./tokens`, `./types`, and other generated subpaths — do not hand-edit them. Custom exports (`./design-preset`, `./preset`, `./nuxt`, `./resolver`, `./vue/*`, `./style.css`) stay in `package.json`. Do not add a global `app.use()` plugin: plain Vue apps import components or use `@webflare/ui/resolver` (unplugin-vue-components, `Wf` prefix), like `reka-ui/resolver`. Components that pick their tag at runtime render it with Reka's `Primitive`, never a string `<component :is>`, which resolves against the app's global components. `@webflare/ui/style.css` is Iconify icons only: do not add `<style>` blocks to components. The root `panda.config.ts` sets `forceImportExtension: true` so the published runtime loads in plain Node. Pack root `dist/` only (assembled from workspace build outputs, including `dist/panda/` and `dist/styled-system/`) — do not include nested `packages/*/dist`.
+6. Do not ship compiled Panda CSS (`panda cssgen`, `styles.css`, `panda.css`). Publish only the root `@webflare/ui` package. Consuming apps must depend on `@pandacss/dev`, keep their own `panda.config.ts`, and set `designSystem: '@webflare/ui'` (no Webflare preset, no `include` into the package). The library build runs `panda lib --outdir dist --files './**/*.{js,mjs}' --panda '^2.4.0'` after assembling `dist/`. That command owns `./panda/*`, `./css`, `./tokens`, `./types`, and other generated subpaths — do not hand-edit them. Custom exports (`./design-preset`, `./preset`, `./nuxt`, `./resolver`, `./vue/*`, `./style.css`) stay in `package.json`. Do not add a global `app.use()` plugin: plain Vue apps import components or use `@webflare/ui/resolver` (unplugin-vue-components, `Wf` prefix). Apps import `@ui-sdk/core/layer.css` before the Panda layer order in global CSS. Keep SDK styles out of the library stylesheet and use only `@webflare/ui/nuxt` for Nuxt integration. `@webflare/ui/style.css` is Iconify icons only: do not add `<style>` blocks to components. The root `panda.config.ts` sets `forceImportExtension: true` so the published runtime loads in plain Node. Pack root `dist/` only (assembled from workspace build outputs, including `dist/panda/` and `dist/styled-system/`) — do not include nested `packages/*/dist`.

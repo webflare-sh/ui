@@ -9,8 +9,8 @@ import PricingCardHeader from '../src/components/PricingCard/PricingCardHeader.v
 import PricingCardRoot from '../src/components/PricingCard/PricingCardRoot.vue'
 
 /**
- * Components that choose their tag at runtime render it through Reka's
- * `Primitive` (`h(tag)`). A string `<component :is="'button'">` would resolve
+ * SDK Button renders a native button or an explicit anchor in its render
+ * slot. Other dynamic tags use NativeTag (`h(tag)`). A string :is would resolve
  * against the app's global components first (`button` → `Button`), so an app's
  * own global `Button` would replace the native element, or recurse (#24).
  */
@@ -22,7 +22,7 @@ describe('native tags', () => {
         <div>
           <Button label="Save" />
           <Button label="Docs" to="/docs" />
-          <CardRoot as="li">Card</CardRoot>
+          <CardRoot as="li" class="custom" data-id="item">Card</CardRoot>
           <HeroLead headline="Hello" headline-tag="h2" />
           <PricingCardRoot title="Plan" price="10">
             <PricingCardHeader title="Plan" title-tag="h3" />
@@ -42,6 +42,7 @@ describe('native tags', () => {
     expect(html).toMatch(/<button[^>]*class="[^"]*\bbtn\b[^>]*>[\s\S]*?Save/)
     expect(html).toMatch(/<a[^>]*href="\/docs"/)
     expect(html).toMatch(/<li[^>]*>[\s\S]*?Card/)
+    expect(html).toMatch(/<li[^>]*class="[^"]+ custom"[^>]*data-id="item"/)
     expect(html).toMatch(/<h2[^>]*>[\s\S]*?Hello/)
     expect(html).toMatch(/<h3[^>]*>[\s\S]*?Plan/)
     expect(html).toMatch(/<label[^>]*>[\s\S]*?Alerts/)

@@ -4,7 +4,8 @@
  * @description Switch built on reka-ui Switch primitives.
  */
 import { computed } from 'vue'
-import { Primitive, SwitchRoot, SwitchThumb } from 'reka-ui'
+import { SwitchRoot, SwitchThumb } from 'reka-ui'
+import NativeTag from '../NativeTag'
 import { switchStyles } from './switchStyles'
 import { withCss } from '../css'
 import { useFieldControl } from './useFieldControl'
@@ -36,7 +37,7 @@ const handleUpdate = (value: boolean) => {
 </script>
 
 <template>
-  <Primitive
+  <NativeTag
     :as="label ? 'label' : 'div'"
     :class="[withCss(styles.root, props.css?.root), props.class]"
     :data-disabled="disabled ? '' : undefined"
@@ -59,5 +60,5 @@ const handleUpdate = (value: boolean) => {
       v-if="label"
       :class="withCss(styles.label, props.css?.label)"
     >{{ label }}</span>
-  </Primitive>
+  </NativeTag>
 </template>

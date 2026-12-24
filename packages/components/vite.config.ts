@@ -51,6 +51,7 @@ export default defineConfig(({ command }) => ({
         'vue',
         '@pandacss/dev',
         'reka-ui',
+        /^@ui-sdk\/(?:vue|core)(?:\/|$)/,
         styledSystem,
         /^@webflare\/ui\/(?:css|helpers|tokens|patterns|types)(?:\/|$)/,
       ],

@@ -1,7 +1,14 @@
 <template>
   <div>
     <div>basic</div>
-    <WfButton label="Publish" />
+    <WfCardRoot>
+      <WfButton label="Publish" />
+      <WfButton
+        label="Docs"
+        to="/docs"
+        disabled
+      />
+    </WfCardRoot>
   </div>
 </template>
 

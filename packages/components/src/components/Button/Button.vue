@@ -21,7 +21,7 @@
  * <Button color="primary" size="lg" label="Large Primary Button" />
  */
 import { computed } from 'vue'
-import { Primitive } from 'reka-ui'
+import { Button as SdkButton } from '@ui-sdk/vue/button'
 import { buttonStyles } from './styles'
 import { withCss, type CssMap } from '../../internal/css'
 
@@ -51,28 +51,19 @@ const props = withDefaults(defineProps<{
   order: 'regular',
 })
 
-const isLink = computed(() => Boolean(props.to))
-
 /** `title` is an attribute, so an HTML label is reduced to its text. */
 const title = computed(() => props.label ? props.label.replace(/<[^>]*>/g, '').trim() : undefined)
 
-const attrs = computed(() => {
-  if (!isLink.value) {
-    return {
-      type: props.type ?? 'button',
-      disabled: props.disabled || undefined,
-    }
-  }
+const linkAttrs = computed(() => {
+  // The SDK assumes a button until it binds to the element after SSR.
+  const attrs = { type: undefined, disabled: undefined }
   if (props.disabled) {
-    // A link cannot be disabled natively: drop `href` so it does not navigate
-    // or take focus, and expose the state to assistive tech.
-    return { 'role': 'link', 'aria-disabled': 'true' }
+    return { ...attrs, href: undefined, role: 'link' }
   }
-  return {
-    href: props.to,
-    target: props.external ? '_blank' : undefined,
-    rel: props.external ? 'noopener noreferrer' : undefined,
-  }
+  const href = props.to ?? undefined
+  return props.external
+    ? { ...attrs, href, target: '_blank', rel: 'noopener noreferrer' }
+    : { ...attrs, href }
 })
 
 const buttonClass = computed(() => withCss(
@@ -87,12 +78,21 @@ const buttonClass = computed(() => withCss(
 </script>
 
 <template>
-  <Primitive
-    :as="isLink ? 'a' : 'button'"
+  <SdkButton
+    :type="props.type ?? 'button'"
+    :disabled="props.disabled"
     :class="['btn', buttonClass]"
     :title="title"
-    v-bind="attrs"
   >
+    <template
+      v-if="props.to"
+      #render="{ props: link, children }"
+    >
+      <a v-bind="{ ...link, ...linkAttrs }">
+        <component :is="children" />
+      </a>
+    </template>
+
     <span
       v-if="props.icon"
       :class="[
@@ -108,5 +108,5 @@ const buttonClass = computed(() => withCss(
       class="btn-label"
       v-html="props.label"
     />
-  </Primitive>
+  </SdkButton>
 </template>
