@@ -3,13 +3,13 @@
  * @component FieldSelect
  * @description Select with label, helper text, and error.
  */
-import { useId } from 'vue'
+import { fieldBaseProps } from './fieldBaseProps'
 import FieldBase from './FieldBase.vue'
-import FieldLabel from './FieldLabel.vue'
-import FieldFooter from './FieldFooter.vue'
 import ControlSelect from '../../internal/controls/ControlSelect.vue'
 import type { FieldSharedProps } from './types'
 import type { FieldOption } from '../../internal/controls/types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<FieldSharedProps & {
   placeholder?: string | null
@@ -20,36 +20,21 @@ const props = withDefaults(defineProps<FieldSharedProps & {
 })
 
 const model = defineModel<string | null>()
-const labelId = useId()
 </script>
 
 <template>
-  <FieldBase
-    :id="id || undefined"
-    :error="error"
-    :message="message"
-  >
-    <FieldLabel
-      v-if="label"
-      :id="labelId"
-      :disabled="disabled"
-      :label="label"
-      :required="required"
-      size="sm"
-    />
-
+  <FieldBase v-bind="fieldBaseProps(props)">
     <ControlSelect
       v-model="model"
-      :labelled-by="label ? labelId : undefined"
+      v-bind="$attrs"
       :placeholder="placeholder"
       :options="options"
       :name="name"
       :disabled="disabled"
       :required="required"
       :size="size"
+      :css="props.css"
       :class="props.class"
     />
-
-    <FieldFooter />
   </FieldBase>
 </template>

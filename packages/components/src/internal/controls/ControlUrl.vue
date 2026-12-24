@@ -17,6 +17,8 @@ import {
   sanitizeHostPathInput,
 } from './urlUtils'
 
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<{
   id?: string
   name?: string
@@ -38,7 +40,7 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<string | null>()
 
-const { id, describedBy, valid, invalid } = useFieldControl(props)
+const { valid, controlAttrs } = useFieldControl(props)
 
 const protocol = ref<UrlProtocol>(props.defaultProtocol)
 const hostPath = ref('')
@@ -88,7 +90,7 @@ const handleInput = (value: string) => {
 </script>
 
 <template>
-  <div :class="[withCss(styles.root, props.css?.root), props.class]">
+  <div :class="withCss(styles.root, props.css?.root)">
     <input
       v-if="name"
       type="hidden"
@@ -113,17 +115,15 @@ const handleInput = (value: string) => {
     </Button>
 
     <Input
-      :id="id"
-      type="text"
       inputmode="url"
-      :class="withCss(styles.input, props.css?.input)"
+      v-bind="controlAttrs($attrs)"
+      type="text"
+      :class="[withCss(styles.input, props.css?.input), props.class]"
       :placeholder="placeholder || undefined"
       :value="hostPath"
       :disabled="disabled"
       :required="required"
       :autocomplete="autocomplete || undefined"
-      :aria-invalid="invalid"
-      :aria-describedby="describedBy"
       @update:value="handleInput"
     />
   </div>

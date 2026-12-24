@@ -37,7 +37,7 @@ const sections = {
     </template>
     <template #accessibility>
       <p>Focus moves into the dialog when it opens. Tab and Shift+Tab stay inside, and the page cannot scroll. The close button, Escape and a backdrop press dismiss the dialog and return focus to the previously focused element.</p>
-      <p>Use <code>#header</code> only to replace the entire header. Include <code>DialogTitle</code>, an optional <code>DialogDescription</code> and a visible <code>DialogClose</code> from <code>@ui-sdk/vue/dialog</code> to preserve the accessible name and close action.</p>
+      <p>Use <code>#header</code> only to replace the entire header. This removes the built-in title and close button. Provide <code>DialogTitle</code> from <code>@ui-sdk/vue/dialog</code> or set <code>aria-label</code> or <code>aria-labelledby</code> on DialogRoot. Include a visible <code>DialogClose</code> or a button that sets the open model to false.</p>
     </template>
   </DocArticle>
 </template>

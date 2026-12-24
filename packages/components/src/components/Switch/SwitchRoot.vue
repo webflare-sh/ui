@@ -4,19 +4,11 @@
  * @description Standalone switch for product UI. Inside forms prefer FieldSwitch.
  */
 import ControlSwitch from '../../internal/controls/ControlSwitch.vue'
-import type { ControlSize } from '../../internal/controls/types'
-import type { SwitchCss } from './types'
+import type { SwitchProps } from './types'
 
-const props = withDefaults(defineProps<{
-  id?: string
-  name?: string
-  label?: string | null
-  disabled?: boolean
-  required?: boolean
-  size?: ControlSize
-  css?: SwitchCss
-  class?: unknown
-}>(), {
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(defineProps<SwitchProps>(), {
   size: 'md',
 })
 
@@ -25,14 +17,7 @@ const model = defineModel<boolean | null>({ default: false })
 
 <template>
   <ControlSwitch
-    :id="props.id"
+    v-bind="{ ...props, ...$attrs }"
     v-model="model"
-    :name="props.name"
-    :label="props.label"
-    :disabled="props.disabled"
-    :required="props.required"
-    :size="props.size"
-    :css="props.css"
-    :class="props.class"
   />
 </template>

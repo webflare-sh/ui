@@ -8,18 +8,22 @@ import { fieldStyles } from './styles'
 import FieldMessage from './FieldMessage.vue'
 import FieldError from './FieldError.vue'
 import { fieldContextKey } from '../../internal/controls/context'
+import { withCss } from '../../internal/css'
+import type { FieldBaseCss } from './types'
+
+defineProps<{ css?: FieldBaseCss }>()
 
 const fieldContext = inject(fieldContextKey, null)
 
-const classes = fieldStyles()
+const styles = fieldStyles.raw()
 </script>
 
 <template>
   <div
     v-if="fieldContext?.message.value || fieldContext?.errorMessage.value"
-    :class="classes.footer"
+    :class="withCss(styles.footer, css?.footer)"
   >
-    <FieldMessage />
-    <FieldError />
+    <FieldMessage :css="{ root: css?.message }" />
+    <FieldError :css="{ root: css?.error }" />
   </div>
 </template>

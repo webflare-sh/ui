@@ -13,7 +13,7 @@
  * @slot title - Content inside the dialog title.
  * @slot description - Content inside the dialog description.
  * @slot close-icon - Override the close button icon.
- * @slot header - Override the entire header.
+ * @slot header - Supply a DialogTitle or an explicit accessible name and a visible DialogClose.
  */
 import {
   Dialog,
@@ -31,6 +31,8 @@ export type DialogCss = CssMap<'overlay' | 'content' | 'header' | 'titleWrap' | 
 const open = defineModel<boolean>('open', { default: false })
 
 const props = withDefaults(defineProps<{
+  ariaLabel?: string
+  ariaLabelledby?: string
   title?: string
   description?: string
   closeLabel?: string
@@ -39,6 +41,8 @@ const props = withDefaults(defineProps<{
   closeLabel: 'Close',
 })
 
+// The SDK links a DialogTitle in either the built-in or a custom header.
+// Supplying a name suppresses its speculative title reference during SSR.
 const styles = dialogStyles.raw()
 </script>
 
@@ -50,7 +54,11 @@ const styles = dialogStyles.raw()
     close-on-outside-press
   >
     <DialogBackdrop :class="withCss(styles.overlay, props.css?.overlay)" />
-    <DialogContent :class="withCss(styles.content, props.css?.content)">
+    <DialogContent
+      :aria-label="ariaLabel || (ariaLabelledby || title || $slots.title || $slots.header ? undefined : 'Dialog')"
+      :aria-labelledby="ariaLabelledby"
+      :class="withCss(styles.content, props.css?.content)"
+    >
       <slot name="header">
         <div :class="withCss(styles.header, props.css?.header)">
           <div :class="withCss(styles.titleWrap, props.css?.titleWrap)">

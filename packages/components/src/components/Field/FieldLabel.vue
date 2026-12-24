@@ -6,6 +6,8 @@
  */
 import { inject, computed } from 'vue'
 import { Label } from '@ui-sdk/vue/label'
+import { withCss } from '../../internal/css'
+import type { FieldPartCss } from './types'
 import { fieldStyles } from './styles'
 import FieldRequired from './FieldRequired.vue'
 import { fieldContextKey } from '../../internal/controls/context'
@@ -17,6 +19,7 @@ const props = withDefaults(defineProps<{
   required?: boolean
   disabled?: boolean
   class?: unknown
+  css?: FieldPartCss
 }>(), {
   size: 'md',
 })
@@ -25,13 +28,13 @@ const fieldContext = inject(fieldContextKey, null)
 
 const htmlFor = computed(() => props.for || fieldContext?.fieldId.value || undefined)
 
-const classes = computed(() => fieldStyles({ size: props.size }))
+const styles = computed(() => fieldStyles.raw({ size: props.size }))
 </script>
 
 <template>
   <Label
     :for="htmlFor"
-    :class="[classes.label, props.class]"
+    :class="[withCss(styles.label, props.css?.root), props.class]"
     :aria-disabled="props.disabled || undefined"
   >
     {{ props.label }}

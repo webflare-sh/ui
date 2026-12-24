@@ -1,4 +1,6 @@
-import type { ControlSize } from '../../internal/controls/types'
+import type { CssMap } from '../../internal/css'
+import type { SwitchCss } from '../Switch/types'
+import type { ControlSize, UrlCss } from '../../internal/controls/types'
 
 /** Props every composed field (`Field.Input`, `Field.Select`, …) accepts. */
 export interface FieldSharedProps {
@@ -15,4 +17,12 @@ export interface FieldSharedProps {
   error?: string | null
   /** Extra classes for the control element. */
   class?: unknown
+  css?: FieldCss
 }
+
+export type FieldPartCss = CssMap<'root'>
+export type FieldBaseCss = CssMap<'root' | 'label' | 'footer' | 'message' | 'error'>
+export type FieldCss = FieldBaseCss & CssMap<'control'>
+/** The legacy inner root inherits root unless group is provided. */
+export type FieldSwitchCss = FieldCss & SwitchCss & CssMap<'group'>
+export type FieldUrlCss = FieldCss & UrlCss & CssMap<'group'>

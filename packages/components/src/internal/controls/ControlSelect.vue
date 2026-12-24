@@ -10,13 +10,16 @@ import {
 } from '@ui-sdk/vue/select'
 import { controlStyles } from './controlStyles'
 import { selectStyles } from './selectStyles'
+import { withCss } from '../css'
+import type { FieldCss } from '../../components/Field/types'
 import { useFieldControl } from './useFieldControl'
 import type { ControlSize, ControlValid, FieldOption } from './types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   id?: string
   name?: string
-  labelledBy?: string
   options?: FieldOption[]
   placeholder?: string | null
   disabled?: boolean
@@ -24,6 +27,7 @@ const props = withDefaults(defineProps<{
   size?: ControlSize
   valid?: ControlValid
   class?: unknown
+  css?: FieldCss
 }>(), {
   options: () => [],
   size: 'md',
@@ -32,7 +36,20 @@ const props = withDefaults(defineProps<{
 
 const model = defineModel<string | null>()
 
-const { id, describedBy, valid, invalid } = useFieldControl(props)
+const { id, valid, controlAttrs } = useFieldControl(props, 'composite')
+
+function triggerAttrs(attrs: Record<string, unknown>) {
+  const bindings = controlAttrs(attrs)
+  const label = attrs['aria-label']
+  if (bindings['aria-labelledby'] || (typeof label === 'string' && label.trim())) return bindings
+
+  const text = model.value
+    ? props.options.find(option => option.value === model.value)?.label
+    : props.placeholder
+  return text?.trim()
+    ? { ...bindings, 'aria-labelledby': `${id.value}-value` }
+    : { ...bindings, 'aria-label': 'Select an option' }
+}
 
 const classes = selectStyles()
 </script>
@@ -48,13 +65,9 @@ const classes = selectStyles()
     modal
     @update:value="model = $event"
   >
-    <!-- Without a Field label, reference the value instead of a missing SDK SelectLabel during SSR. -->
     <SelectTrigger
-      :id="id"
-      :class="[controlStyles({ element: 'select', size, valid }), props.class]"
-      :aria-labelledby="labelledBy || `${id}-value`"
-      :aria-invalid="invalid"
-      :aria-describedby="describedBy"
+      v-bind="triggerAttrs($attrs)"
+      :class="[withCss(controlStyles.raw({ element: 'select', size, valid }), props.css?.control), props.class]"
     >
       <SelectValue
         :id="`${id}-value`"

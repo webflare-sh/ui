@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { field, shared } from '~/api/field'
+import { field, shared, composables } from '~/api/field'
 import FieldValidation from '~/examples/field/FieldValidation.vue'
 import { snippet as usageCode } from '~/examples/field/FieldValidation.vue?raw'
 import FieldInputs from '~/examples/field/FieldInputs.vue'
@@ -50,7 +50,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #composition>
-      <p>Import Field from @webflare/ui for Field.Input and Field.Base, or import FieldInput and FieldBase directly. Nuxt adds the Wf prefix. For a custom native control, match its ID to FieldBase and connect the message explicitly.</p>
+      <p>Import Field from @webflare/ui for Field.Input and Field.Base, or import FieldInput and FieldBase directly. Nuxt adds the Wf prefix. Use <code>useField()</code> in a child of FieldBase to connect a custom control to its label and feedback. Each composed field such as FieldInput already creates its own FieldBase.</p>
       <DocDemo :code="compositionCode">
         <FieldComposition />
       </DocDemo>
@@ -59,10 +59,11 @@ const sections = {
       <DocApiSection
         :parts="field"
         :shared="shared"
+        :composables="composables"
       />
     </template>
     <template #accessibility>
-      <p>Give controls a visible label and use a fieldset and legend to group choices. The composed fields link helper and error IDs with aria-describedby and mark errors with aria-invalid. FieldError announces errors as alerts. Keep IDs unique and sanitize untrusted messages and errors before rendering HTML.</p>
+      <p>Give controls a visible label and use a fieldset and legend to group choices. Native attributes and listeners reach the control. The composed fields merge your aria-describedby with helper and error IDs and mark errors with aria-invalid. Select and RadioGroup include the visible label in aria-labelledby. FieldError announces errors as alerts. Keep IDs unique and sanitize untrusted messages and errors before rendering HTML.</p>
     </template>
   </DocArticle>
 </template>

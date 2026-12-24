@@ -57,7 +57,7 @@ const sections = {
       />
     </template>
     <template #accessibility>
-      <p>Hover keeps focus in place. A click or keyboard press on a closed trigger moves focus inside. Escape returns focus to the trigger. Touch and pen users tap to open. Use a keyboard-operable trigger with a plain accessible name. Sanitize untrusted label HTML and set <code>aria-label</code> explicitly when the label contains markup. For a modal task use <NuxtLink to="/components/dialog">Dialog</NuxtLink>.</p>
+      <p>Hover keeps focus in place. A click or keyboard press on a closed trigger moves focus inside. Escape returns focus to the trigger. Touch and pen users tap to open. Use a keyboard-operable trigger with a plain accessible name. Sanitize untrusted label HTML and set <code>aria-label</code> for an icon-only trigger. For a modal task use <NuxtLink to="/components/dialog">Dialog</NuxtLink>.</p>
     </template>
   </DocArticle>
 </template>

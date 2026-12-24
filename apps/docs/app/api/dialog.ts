@@ -4,6 +4,8 @@ export const dialog = [{
   name: 'DialogRoot',
   description: 'Renders a modal in the browser’s top layer. Style the panel with content and the backdrop with overlay.',
   props: {
+    ariaLabel: ['string', '—', 'Accessible name for the dialog panel.'],
+    ariaLabelledby: ['string', '—', 'IDs of elements that name the dialog panel.'],
     open: ['boolean', 'false', 'Control visibility with v-model:open.'],
     title: ['string', '—', 'Accessible title rendered as text.'],
     description: ['string', '—', 'Text explaining the task.'],
@@ -13,7 +15,7 @@ export const dialog = [{
   events: { 'update:open': 'boolean · Emitted when visibility changes, including dismissal.' },
   slots: {
     'default': 'Body content and actions.',
-    'header': 'Replaces the entire header, including the close button.',
+    'header': 'Provide a DialogTitle or explicit accessible name and a visible close button.',
     'title': 'Content inside the built-in title element. Overrides the title prop.',
     'description': 'Content inside the built-in description element. Overrides the description prop.',
     'close-icon': 'Replaces the icon inside the close button.',

@@ -3,14 +3,15 @@
  * @component FieldSwitch
  * @description Switch with helper text and error. The label sits next to the switch.
  */
+import { fieldBaseProps } from './fieldBaseProps'
 import FieldBase from './FieldBase.vue'
-import FieldFooter from './FieldFooter.vue'
 import ControlSwitch from '../../internal/controls/ControlSwitch.vue'
-import type { FieldSharedProps } from './types'
-import type { SwitchCss } from '../Switch/types'
+import type { FieldSharedProps, FieldSwitchCss } from './types'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<FieldSharedProps & {
-  css?: SwitchCss
+  css?: FieldSwitchCss
 }>(), {
   size: 'md',
 })
@@ -19,22 +20,17 @@ const model = defineModel<boolean | null>()
 </script>
 
 <template>
-  <FieldBase
-    :id="id || undefined"
-    :error="error"
-    :message="message"
-  >
+  <FieldBase v-bind="fieldBaseProps(props, 'inline')">
     <ControlSwitch
       v-model="model"
+      v-bind="$attrs"
       :label="label"
-      :css="props.css"
       :name="name"
       :disabled="disabled"
       :required="required"
       :size="size"
+      :css="{ ...css, root: css?.group ?? css?.root, track: { ...css?.track, ...css?.control } }"
       :class="props.class"
     />
-
-    <FieldFooter />
   </FieldBase>
 </template>
