@@ -6,7 +6,7 @@ defineProps<{ code: Snippet }>()
 
 <template>
   <div :class="css({ borderWidth: '1px', borderColor: 'border.card', borderRadius: 'lg', bg: 'surface.raised' })">
-    <div :class="css({ 'display': 'flex', 'gap': 'md', 'justifyContent': 'center', 'alignItems': 'center', 'flexWrap': 'wrap', 'p': { base: 'md', md: '2xl' }, 'minH': '150px', '& > *': { maxWidth: '100%' } })">
+    <div :class="css({ 'display': 'flex', 'gap': 'md', 'justifyContent': 'center', 'alignItems': 'center', 'flexWrap': 'wrap', 'p': { base: 'md', md: '2xl' }, 'minH': '150px', '& > :not([popover])': { maxWidth: '100%' } })">
       <slot />
     </div>
     <DocCodeBlock

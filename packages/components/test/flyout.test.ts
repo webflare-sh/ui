@@ -1,98 +1,142 @@
 import { nextTick } from 'vue'
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import Button from '../src/components/Button/Button.vue'
 import FlyoutRoot from '../src/components/Flyout/FlyoutRoot.vue'
 
-let wrapper: VueWrapper | undefined
+enableAutoUnmount(afterEach)
 
-function mountFlyout(props: Record<string, unknown> = {}) {
-  wrapper = mount(FlyoutRoot, {
+function mountFlyout(props: Record<string, unknown> = {}, trigger?: string) {
+  return mount(FlyoutRoot, {
     props: { label: 'Menu', ...props },
-    slots: { default: '<a href="#one" class="panel-link">One</a>' },
+    slots: {
+      default: '<a href="#one">One</a>',
+      ...(trigger && { trigger: `<template #trigger="{ open, triggerProps }">${trigger}</template>` }),
+    },
+    global: { components: { WfButton: Button } },
     attachTo: document.body,
   })
-  return wrapper
 }
 
-const panel = () => document.querySelector('.panel-link')
-const pointer = (type: string, pointerType = 'mouse') => new PointerEvent(type, { pointerType, bubbles: false })
+const panel = () => document.querySelector<HTMLElement>('[data-slot="popover-content"]')
+// Leave the SDK hover bridge around the trigger and content.
+const pointer = (type: string, pointerType = 'mouse') => new PointerEvent(type, { pointerType, clientX: 100 })
 
 afterEach(() => {
-  wrapper?.unmount()
-  wrapper = undefined
   vi.useRealTimers()
 })
 
 describe('Flyout', () => {
-  it('toggles on click and exposes the state on the trigger', async () => {
-    const flyout = mountFlyout()
-    const trigger = flyout.get('button')
-
+  it('toggles on click and links the trigger to the panel', async () => {
+    const trigger = mountFlyout().get('button')
+    expect(trigger.attributes('aria-haspopup')).toBe('dialog')
     expect(trigger.attributes('aria-expanded')).toBe('false')
     expect(panel()).toBeNull()
 
     await trigger.trigger('click')
     expect(trigger.attributes('aria-expanded')).toBe('true')
-    expect(panel()).not.toBeNull()
+    expect(trigger.classes()).toContain('active')
+    expect(trigger.attributes('aria-controls')).toBe(panel()!.id)
+    expect(panel()!.getAttribute('aria-labelledby')).toBe(trigger.element.id)
+    expect(panel()!.getAttribute('role')).toBe('dialog')
+    expect(panel()!.hasAttribute('aria-modal')).toBe(false)
 
     await trigger.trigger('click')
     expect(trigger.attributes('aria-expanded')).toBe('false')
   })
 
-  it('opens on mouse hover and closes after the pointer leaves', async () => {
+  it('opens on mouse hover without moving focus and closes 150ms after leaving', async () => {
     vi.useFakeTimers()
-    const flyout = mountFlyout()
-    const root = flyout.get('div').element
-
-    root.dispatchEvent(pointer('pointerenter'))
+    const trigger = mountFlyout().get('button')
+    trigger.element.focus()
+    trigger.element.dispatchEvent(pointer('pointerenter'))
     await nextTick()
-    expect(flyout.get('button').attributes('aria-expanded')).toBe('true')
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(trigger.element)
 
-    root.dispatchEvent(pointer('pointerleave'))
-    vi.advanceTimersByTime(200)
-    await nextTick()
-    expect(flyout.get('button').attributes('aria-expanded')).toBe('false')
+    trigger.element.dispatchEvent(pointer('pointerleave'))
+    await vi.advanceTimersByTimeAsync(149)
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(trigger.attributes('aria-expanded')).toBe('false')
   })
 
-  it('pins a hover-opened flyout on click instead of closing it', async () => {
+  it('pins a hover-opened flyout on click until the next press', async () => {
     vi.useFakeTimers()
-    const flyout = mountFlyout()
-    const root = flyout.get('div').element
-
-    root.dispatchEvent(pointer('pointerenter'))
+    const trigger = mountFlyout().get('button')
+    trigger.element.dispatchEvent(pointer('pointerenter'))
     await nextTick()
-    await flyout.get('button').trigger('click')
-    root.dispatchEvent(pointer('pointerleave'))
-    vi.advanceTimersByTime(500)
-    await nextTick()
-
-    expect(flyout.get('button').attributes('aria-expanded')).toBe('true')
+    await trigger.trigger('click')
+    trigger.element.dispatchEvent(pointer('pointerleave'))
+    await vi.advanceTimersByTimeAsync(500)
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    await trigger.trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
   })
 
-  it('ignores touch hover and respects openOnHover=false', async () => {
-    const flyout = mountFlyout({ openOnHover: false })
-    const root = flyout.get('div').element
-
-    root.dispatchEvent(pointer('pointerenter'))
+  it.each(['touch', 'pen'])('ignores %s hover but still allows a press', async (pointerType) => {
+    const trigger = mountFlyout().get('button')
+    trigger.element.dispatchEvent(pointer('pointerenter', pointerType))
     await nextTick()
-    expect(flyout.get('button').attributes('aria-expanded')).toBe('false')
-
-    const touch = mountFlyout()
-    touch.get('div').element.dispatchEvent(pointer('pointerenter', 'touch'))
-    await nextTick()
-    expect(touch.get('button').attributes('aria-expanded')).toBe('false')
-    flyout.unmount()
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    await trigger.trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('true')
   })
 
-  it('closes on Escape', async () => {
-    const flyout = mountFlyout()
-    await flyout.get('button').trigger('click')
-    expect(panel()).not.toBeNull()
+  it('dismisses a hover preview on Escape', async () => {
+    const trigger = mountFlyout().get('button')
+    trigger.element.dispatchEvent(pointer('pointerenter'))
+    await flushPromises()
+    expect(panel()).toBeTruthy()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+  })
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  it('respects openOnHover=false', async () => {
+    const trigger = mountFlyout({ openOnHover: false }).get('button')
+    trigger.element.dispatchEvent(pointer('pointerenter'))
     await nextTick()
-    await nextTick()
-    expect(flyout.get('button').attributes('aria-expanded')).toBe('false')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+  })
+
+  it.each([
+    ['button', '<button v-bind="triggerProps" class="custom">{{ open ? "Close" : "Show" }}</button>'],
+    ['WfButton', '<WfButton v-bind="triggerProps" class="custom" :label="open ? \'Close\' : \'Show\'" />'],
+  ])('binds a single custom %s and restores focus on Escape', async (component, template) => {
+    const wrapper = mountFlyout({}, template)
+    const trigger = wrapper.get('button')
+    expect(wrapper.findAll('button')).toHaveLength(1)
+    expect(trigger.classes()).toContain('custom')
+    expect(trigger.attributes('data-slot')).toBe(component === 'WfButton' ? 'button' : 'popover-trigger')
+    expect(trigger.text()).toBe('Show')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(trigger.attributes('aria-haspopup')).toBe('dialog')
+
+    await trigger.trigger('click')
+    expect(trigger.text()).toBe('Close')
+    expect(trigger.attributes('aria-expanded')).toBe('true')
+    expect(trigger.attributes('aria-controls')).toBe(panel()!.id)
+    expect(panel()!.getAttribute('aria-labelledby')).toBe(trigger.element.id)
+    await trigger.trigger('click')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+
+    await trigger.trigger('click')
+    await flushPromises()
+    const link = panel()!.querySelector('a')!
+    expect(document.activeElement).toBe(link)
+    link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    await flushPromises()
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(trigger.element)
+  })
+
+  it.each([['left', 'start'], ['right', 'end']])('aligns %s to %s', async (direction, align) => {
+    const trigger = mountFlyout({ direction }).get('button')
+    await trigger.trigger('click')
+    await flushPromises()
+    expect(panel()!.getAttribute('data-side')).toBe('bottom')
+    expect(panel()!.getAttribute('data-align')).toBe(align)
   })
 
   it('renders the label as HTML', () => {

@@ -13,15 +13,18 @@ export const flyoutStyles = sva({
     },
     content: {
       'zIndex': 50,
-      // Transparent gap between trigger and panel: the pointer stays inside the
-      // flyout while it moves down, so hover does not close it.
+      // Keep the gap on the trigger side, including when the panel flips above it.
       'paddingTop': 'sm',
+      '&[data-side="top"]': {
+        paddingTop: '0',
+        paddingBottom: 'sm',
+      },
       'outline': 'none',
-      '&[data-state="open"]': {
+      '&[data-open]': {
         animationName: 'flyoutIn',
         animationDuration: '200ms',
       },
-      '&[data-state="closed"]': {
+      '&[data-ending-style]': {
         animationName: 'flyoutOut',
         animationDuration: '200ms',
       },

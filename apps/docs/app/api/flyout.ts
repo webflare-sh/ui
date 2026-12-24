@@ -13,7 +13,7 @@ export const flyout: Reference = [
       css: ['FlyoutRootCss', '—', 'Override individual parts.'],
     },
     slots: {
-      'trigger': '{ open, toggle } · One element that receives the trigger behavior.',
+      'trigger': '{ open, toggle, triggerProps } · Bind triggerProps to a single button. It already handles activation.',
       'trigger-label': 'Replaces the built-in label.',
       'trigger-icon': '{ open } · Trailing icon inside the button.',
       'dropdown': '{ open } · Replaces the default dropdown. Include FlyoutDropdown.',
@@ -23,7 +23,7 @@ export const flyout: Reference = [
   },
   {
     name: 'FlyoutDropdown',
-    description: 'Positions the panel below the trigger without collision avoidance.',
+    description: 'Prefers the bottom edge of the trigger. The panel can flip or shift to stay in view.',
     props: {
       direction: ['\'left\' | \'right\'', 'context', 'Override the root alignment. Falls back to left.'],
       css: ['FlyoutDropdownCss', '—', 'Override the root styles.'],

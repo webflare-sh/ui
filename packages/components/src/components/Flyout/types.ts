@@ -1,10 +1,8 @@
-import type { DeepReadonly, Ref } from 'vue'
+import type { Ref } from 'vue'
 import { createInjectionKey } from '../../composables/injection-key'
-import type { FlyoutOpenReason } from '../../composables/flyout'
 import type { CssMap } from '../../internal/css'
 
 export interface FlyoutContext {
-  openedBy: DeepReadonly<Ref<FlyoutOpenReason | null>>
   direction: Ref<'left' | 'right'>
 }
 

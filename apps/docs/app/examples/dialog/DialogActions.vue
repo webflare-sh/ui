@@ -13,10 +13,14 @@ const archived = shallowRef(false)
   />
   <WfDialogRoot
     v-model:open="open"
-    title="Archive draft?"
-    description="You can restore this draft later."
     :css="{ content: css.raw({ maxWidth: '420px' }), body: css.raw({ display: 'flex', justifyContent: 'end', gap: 'sm' }) }"
   >
+    <template #title>
+      Archive draft?
+    </template>
+    <template #description>
+      You can <strong>restore</strong> this draft later.
+    </template>
     <template #close-icon>
       <span
         class="icon icon-x"

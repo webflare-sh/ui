@@ -1,7 +1,10 @@
 <template>
   <WfFlyoutRoot :open-on-hover="false">
-    <template #trigger="{ open }">
-      <WfButton :label="open ? 'Close details' : 'View details'" />
+    <template #trigger="{ open, triggerProps }">
+      <WfButton
+        v-bind="triggerProps"
+        :label="open ? 'Close details' : 'View details'"
+      />
     </template>
     <template #dropdown>
       <WfFlyoutDropdown aria-label="Review details">

@@ -106,6 +106,11 @@ describe('panda lib consumer fixture', () => {
     expect(css).toMatch(/\[data-open\][^{}]*\{\s*animation-name: slideDown;/)
     expect(css).toMatch(/\[data-closed\][^{}]*\{\s*animation-name: slideUp;/)
     expect(css).toMatch(/\[aria-selected=true\], \[data-selected\][^{}]*\{\s*anchor-name: --active-tab;/)
+    expect(css).toMatch(/\[data-open\]\s*\{\s*animation-name: flyoutIn;/)
+    expect(css).toMatch(/\[data-ending-style\]\s*\{\s*animation-name: flyoutOut;/)
+    expect(css).toContain('backdrop-filter: blur(20px)')
+    expect(css).toContain('transform: translate(-50%, -50%)')
+    expect(css).toContain('max-height: min(90vh, 900px)')
     // Checkbox and radio share the checked border. Switch repeats its track color in dark mode.
     expect(css).toMatch(/\[data-checked\]\s*\{\s*border-color: var\(--colors-primary\);/)
     expect(css).toMatch(/\[data-checked\]\s*\{\s*color: var\(--colors-grey-800\);/)

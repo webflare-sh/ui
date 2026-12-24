@@ -3,15 +3,10 @@ import { css } from 'styled-system/css'
 import { repository } from '~/navigation'
 
 const open = shallowRef(false)
-const trigger = useTemplateRef('trigger')
-watch(open, (value) => {
-  if (!value) nextTick(() => trigger.value?.focus())
-})
 </script>
 
 <template>
   <button
-    ref="trigger"
     type="button"
     aria-label="Menu"
     aria-haspopup="dialog"
