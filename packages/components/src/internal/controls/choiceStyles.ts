@@ -135,13 +135,13 @@ export const radioGroupStyles = sva({
       '&[data-checked]': {
         borderColor: 'primary',
       },
-      'borderRadius': 'full',
+      'borderRadius': '50%',
     },
     indicator: {
       display: 'block',
       width: '55%',
       height: '55%',
-      borderRadius: 'full',
+      borderRadius: '50%',
       backgroundColor: 'primary',
     },
     label: {

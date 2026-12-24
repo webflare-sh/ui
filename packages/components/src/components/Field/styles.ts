@@ -51,7 +51,7 @@ export const fieldStyles = sva({
       paddingX: 'xs',
       fontSize: 'sm',
       fontWeight: '500',
-      color: 'danger.subtle',
+      color: 'danger',
       wordBreak: 'break-word',
     },
   },

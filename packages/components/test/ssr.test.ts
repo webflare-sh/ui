@@ -223,6 +223,33 @@ describe('SSR', () => {
     expect(html).not.toContain('--card-border-size')
   })
 
+  it('resets inherited card variables on nested cards and honors root overrides', async () => {
+    const html = await renderToString(h(CardRoot, {
+      css: { root: { '--card-shadow': 'var(--custom-shadow)' } },
+    }, {
+      default: () => [
+        h(CardRoot, { color: 'primary', colorStrategy: 'image' }),
+        h(CardRoot, { color: 'none', colorStrategy: 'image' }),
+      ],
+    }))
+    const container = document.createElement('div')
+    container.innerHTML = html
+    const outer = container.firstElementChild!
+    expect(outer.classList.contains('--card-shadow_var(--custom-shadow)')).toBe(true)
+    expect(outer.classList.contains('--card-shadow_none')).toBe(false)
+    expect(outer.classList.contains('--card-border-color_token(colors.border.card)')).toBe(true)
+    expect(outer.children).toHaveLength(2)
+    for (const card of outer.children) {
+      expect([...card.classList]).toEqual(expect.arrayContaining([
+        '--card-shadow_none',
+        '--card-border-color_transparent',
+        '--card-bg-overlay_linear-gradient(transparent)',
+      ]))
+    }
+    expect(outer.children[0]!.classList.contains('--card-bg_linear-gradient(token(colors.primary/10))')).toBe(true)
+    expect(outer.children[1]!.classList.contains('--card-bg_none')).toBe(true)
+  })
+
   it('renders Loader, FormPrompt, and FieldInput without style attributes', async () => {
     const html = await renderToString(createSSRApp({
       components: { Loader, FormPrompt, FieldInput },
@@ -234,6 +261,7 @@ describe('SSR', () => {
     }))
 
     expect(html).toContain('type="password"')
+    expect(html).toContain('anim-n_wfSpin')
     expect(html).toContain('autocomplete="current-password"')
     expect(styleAttributeValues(html)).toEqual([])
   })

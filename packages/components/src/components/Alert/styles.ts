@@ -34,8 +34,8 @@ export const alertStyles = sva({
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
-      width: 'lg',
-      height: 'lg',
+      width: '1.5rem',
+      height: '1.5rem',
       padding: 0,
       border: 'none',
       background: 'transparent',
@@ -68,13 +68,13 @@ export const alertStyles = sva({
           borderColor: 'danger.subtle/20',
         },
         icon: {
-          color: 'danger.subtle',
+          color: 'danger',
         },
         title: {
-          color: 'danger.subtle',
+          color: 'danger',
         },
         description: {
-          color: 'danger.subtle',
+          color: 'danger',
         },
       },
       success: {
@@ -83,13 +83,13 @@ export const alertStyles = sva({
           borderColor: 'success.subtle/20',
         },
         icon: {
-          color: 'success.subtle',
+          color: { base: 'success.text', _dark: 'success', _osDark: 'success' },
         },
         title: {
-          color: 'success.subtle',
+          color: { base: 'success.text', _dark: 'success', _osDark: 'success' },
         },
         description: {
-          color: 'success.subtle',
+          color: { base: 'success.text', _dark: 'success', _osDark: 'success' },
         },
       },
       info: {
@@ -98,13 +98,13 @@ export const alertStyles = sva({
           borderColor: 'info.subtle/20',
         },
         icon: {
-          color: 'info.subtle',
+          color: 'info',
         },
         title: {
-          color: 'info.subtle',
+          color: 'info',
         },
         description: {
-          color: 'info.subtle',
+          color: 'info',
         },
       },
       warning: {
@@ -113,13 +113,13 @@ export const alertStyles = sva({
           borderColor: 'warning.subtle/20',
         },
         icon: {
-          color: 'warning.subtle',
+          color: { base: 'warning.text', _dark: 'warning', _osDark: 'warning' },
         },
         title: {
-          color: 'warning.subtle',
+          color: { base: 'warning.text', _dark: 'warning', _osDark: 'warning' },
         },
         description: {
-          color: 'warning.subtle',
+          color: { base: 'warning.text', _dark: 'warning', _osDark: 'warning' },
         },
       },
     },

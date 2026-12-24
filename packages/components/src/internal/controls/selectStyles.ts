@@ -12,7 +12,7 @@ export const selectStyles = sva({
       borderStyle: 'solid',
       borderColor: 'border',
       borderRadius: 'lg',
-      boxShadow: 'lg',
+      boxShadow: 'float',
       minWidth: 'var(--anchor-width)',
       maxHeight: 'min(18rem, var(--available-height))',
       p: 'xs',

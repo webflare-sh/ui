@@ -2,8 +2,9 @@
  * Color checks. Run with `bun run check:colors`.
  *
  * 1. CSS check (blocking): generate the CSS from the components, docs and
- *    playground, then every `var(--colors-*)` must be declared and no color
- *    property may contain a raw token name.
+ *    playground. Require declared `var(--colors-*)`, reject raw tokens in
+ *    colors, dimensions, radii and box shadows, and check static animation
+ *    names against the generated keyframes.
  * 2. strictTokens (blocking for color properties): findings on other
  *    properties are listed, not fixed.
  * 3. Contrast (warning only, never fails): text 4.5:1, borders and focus 3:1,
@@ -24,7 +25,7 @@ const cssIssues = checkCss(generateCss())
 for (const issue of cssIssues) {
   console.log(github ? `::error::${issue.detail}` : `  ✗ ${issue.detail}`)
 }
-console.log(cssIssues.length === 0 ? '  ✓ every var(--colors-*) is defined; no raw token names' : `  ${cssIssues.length} issue(s)`)
+console.log(cssIssues.length === 0 ? '  ✓ color variables defined, no raw tokens in checked properties, all static animations have keyframes' : `  ${cssIssues.length} issue(s)`)
 failed ||= cssIssues.length > 0
 
 console.log('\nstrictTokens')

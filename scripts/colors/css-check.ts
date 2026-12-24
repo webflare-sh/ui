@@ -1,23 +1,28 @@
 /**
- * Color check on the generated Panda CSS.
+ * Declaration and keyframe checks on the generated Panda CSS.
  *
  * The package ships no compiled CSS, so the CSS is generated first with
  * `panda cssgen` from a throwaway config that loads the preset, the
  * component sources, docs and playground pages. Then:
  *
  * - every `var(--colors-*)` must be declared somewhere in that CSS;
- * - a color property must not contain a raw token name such as `brand.pale`
- *   (Panda writes an unknown token as plain text).
+ * - colors, dimensions, radii and shadows must not contain raw token names;
+ * - static animation names must have matching keyframes.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { radii } from '../../packages/preset/src/tokens/radii'
+import { shadows } from '../../packages/preset/src/tokens/semantic-tokens'
+import { sizes } from '../../packages/preset/src/tokens/sizes'
+import { spacing } from '../../packages/preset/src/tokens/spacing'
+import { fontSizes } from '../../packages/preset/src/tokens/typography'
 
 export const rootDir = fileURLToPath(new URL('../..', import.meta.url))
 
 export interface CssIssue {
-  kind: 'undefined-var' | 'raw-token-name'
+  kind: 'undefined-var' | 'raw-token-name' | 'missing-keyframes'
   detail: string
 }
 
@@ -97,14 +102,60 @@ const RAW_TOKEN = /(?<![\w.#-])[a-z][\w-]*\.[\w.-]*[a-z\d](?![\w(])/i
 /** Every `property: value` declaration in the CSS. */
 function declarations(css: string): { property: string, value: string }[] {
   const out: { property: string, value: string }[] = []
-  for (const match of css.matchAll(/([-\w]+)\s*:([^;{}]+);/g)) {
-    out.push({ property: match[1]!.trim(), value: match[2]!.trim() })
+  for (const match of css.matchAll(/([-\w]+)\s*:([^;{}]+)(?=;|\})/g)) {
+    out.push({ property: match[1]!, value: match[2]!.replace(/!\s*important\s*$/i, '').trim() })
   }
   return out
 }
 
+const CSS_WIDE = /^(?:inherit|initial|unset|revert|revert-layer)$/i
+const LAYOUT_TOKENS = new Set(['full', ...[radii, shadows, sizes, spacing, fontSizes].flatMap(scale => Object.keys(scale))])
+const DIMENSION = /^(?:(?:min|max)-)?(?:width|height)$/
+const SIZE_KEYWORD = /^(?:auto|none|min-content|max-content|fit-content|stretch|contain|available|-webkit-fill-available|-moz-(?:available|fit-content|min-content|max-content))$/i
+const RADIUS = /^border(?:-(?:(?:top|bottom)-(?:left|right)|(?:start|end)-(?:start|end)))?-radius$/
+const ANIMATION_KEYWORD = /^(?:linear|ease|ease-in|ease-out|ease-in-out|step-start|step-end|infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused|auto)$/i
+
+/** Keep commas and keywords inside nested functions out of the top-level value list. */
+function topLevelValue(value: string): string {
+  while (/\([^()]*\)/.test(value)) value = value.replace(/[\w-]*\([^()]*\)/g, '#')
+  return value
+}
+
+function rawLayoutToken(property: string, value: string): string | undefined {
+  const dimension = DIMENSION.test(property)
+  const shadow = property === 'box-shadow'
+  if (!dimension && !shadow && !RADIUS.test(property)) return
+
+  for (const layer of topLevelValue(value).split(',')) {
+    const words = layer.trim().split(/[\s/]+/)
+    for (const word of words) {
+      if (LAYOUT_TOKENS.has(word)) return word
+      if (CSS_WIDE.test(word) || !/^[a-z_][\w-]*$/i.test(word)) continue
+      if (dimension && SIZE_KEYWORD.test(word)) continue
+      // Allow named colors alongside shadow offsets.
+      if (shadow && (words.length > 1 || /^(?:none|inset)$/i.test(word))) continue
+      return word
+    }
+  }
+}
+
+function animationNames(property: string, value: string): string[] {
+  const names: string[] = []
+  for (const [word] of topLevelValue(value).matchAll(/"[^"]*"|'[^']*'|[^\s,]+/g)) {
+    if (word.startsWith('"') || word.startsWith('\'')) {
+      names.push(word.slice(1, -1))
+      continue
+    }
+    if (!/^(?:-?[a-z_]|--)[\w-]*$/i.test(word) || CSS_WIDE.test(word) || /^none$/i.test(word)) continue
+    if (property === 'animation' && ANIMATION_KEYWORD.test(word)) continue
+    names.push(word)
+  }
+  return names
+}
+
 export function checkCss(css: string): CssIssue[] {
   const issues: CssIssue[] = []
+  css = css.replace(/\/\*[\s\S]*?\*\//g, ' ')
 
   const declared = new Set([...css.matchAll(/(--colors-[\w-]+)\s*:/g)].map(match => match[1]!))
   const used = new Set([...css.matchAll(/var\((--colors-[\w-]+)/g)].map(match => match[1]!))
@@ -114,15 +165,25 @@ export function checkCss(css: string): CssIssue[] {
     }
   }
 
+  const keyframes = new Set([...css.matchAll(/@keyframes\s+(?:"([^"]+)"|'([^']+)'|([\w-]+))\s*\{/gi)]
+    .map(match => match[1] ?? match[2] ?? match[3]!))
   const seen = new Set<string>()
   for (const { property, value } of declarations(css)) {
-    if (!COLOR_PROPERTY.test(property)) continue
-    // Strip urls, strings, and var() names before looking for dotted names.
-    // Panda escapes the dot of an unknown token name (`border\.subtle`).
-    const bare = value.replace(/\\/g, '').replace(/url\([^)]*\)|"[^"]*"|'[^']*'|var\(--[\w-]+/g, '')
-    const raw = RAW_TOKEN.exec(bare)
+    if (property === 'animation-name' || property === 'animation') {
+      for (const name of animationNames(property, value)) {
+        if (!keyframes.has(name)) {
+          issues.push({ kind: 'missing-keyframes', detail: `${property}: ${value} (missing @keyframes ${name})` })
+        }
+      }
+    }
+    let raw = rawLayoutToken(property, value)
+    if (!raw && COLOR_PROPERTY.test(property)) {
+      // Panda escapes dotted names. Ignore urls, strings and var() names.
+      const bare = value.replace(/\\/g, '').replace(/url\([^)]*\)|"[^"]*"|'[^']*'|var\(--[\w-]+/g, '')
+      raw = RAW_TOKEN.exec(bare)?.[0]
+    }
     if (raw) {
-      const detail = `${property}: ${value} (raw token name "${raw[0]}")`
+      const detail = `${property}: ${value} (raw token name "${raw}")`
       if (!seen.has(detail)) {
         seen.add(detail)
         issues.push({ kind: 'raw-token-name', detail })

@@ -19,7 +19,7 @@ export interface ContrastPair {
   label: string
   /** Token path or color expression of the foreground, or one per mode. */
   fg: string | Record<ColorMode, string>
-  /** Token path of the background. */
+  /** Token path or color expression of the background. */
   bg: string
   /** Optional token path under `bg` when the background itself is translucent. */
   under?: string
@@ -137,15 +137,21 @@ export const contrastPairs: ContrastPair[] = [
   { label: 'secondary copy', fg: 'colors.text.muted', bg: 'colors.surface', min: 4.5 },
   { label: 'secondary copy on a muted section', fg: 'colors.text.muted', bg: 'colors.surface-muted', min: 4.5 },
   { label: 'quiet text', fg: 'colors.neutral.light', bg: 'colors.surface', min: 4.5 },
-  { label: 'placeholder', fg: 'colors.input-color', bg: 'colors.input-bg', min: 4.5 },
+  { label: 'placeholder', fg: 'colors.text.placeholder', bg: 'colors.surface', min: 4.5 },
+  { label: 'field error text', fg: 'colors.danger', bg: 'colors.surface', min: 4.5 },
   { label: 'primary as text', fg: 'colors.primary', bg: 'colors.surface', min: 4.5 },
   { label: 'label on a primary button', fg: 'colors.grey.800', bg: 'colors.primary', min: 4.5 },
-  { label: 'active tab label', fg: 'colors.neutral.inverse', bg: 'colors.primary', min: 4.5 },
+  { label: 'active tab label', fg: 'colors.grey.800', bg: 'colors.primary', min: 4.5 },
+  { label: 'pricing badge label', fg: 'colors.grey.800', bg: 'colors.primary', min: 4.5 },
   { label: 'accent text', fg: 'colors.accent-text', bg: 'colors.accent-subtle', under: 'colors.surface', min: 4.5 },
   { label: 'danger text', fg: 'colors.danger', bg: 'colors.surface', min: 4.5 },
   { label: 'success text', fg: 'colors.success', bg: 'colors.surface', min: 4.5 },
   { label: 'warning text', fg: 'colors.warning', bg: 'colors.surface', min: 4.5 },
   { label: 'info text', fg: 'colors.info', bg: 'colors.surface', min: 4.5 },
+  { label: 'danger alert', fg: 'colors.danger', bg: 'color-mix(in oklab, {colors.danger.subtle} 15%, transparent)', under: 'colors.surface', min: 4.5 },
+  { label: 'success alert', fg: { light: 'colors.success.text', dark: 'colors.success' }, bg: 'color-mix(in oklab, {colors.success.subtle} 15%, transparent)', under: 'colors.surface', min: 4.5 },
+  { label: 'warning alert', fg: { light: 'colors.warning.text', dark: 'colors.warning' }, bg: 'color-mix(in oklab, {colors.warning.subtle} 15%, transparent)', under: 'colors.surface', min: 4.5 },
+  { label: 'info alert', fg: 'colors.info', bg: 'color-mix(in oklab, {colors.info.subtle} 15%, transparent)', under: 'colors.surface', min: 4.5 },
   { label: 'danger badge', fg: { light: 'colors.danger.text', dark: 'colors.white' }, bg: 'colors.danger.subtle', under: 'colors.surface', min: 4.5 },
   { label: 'success badge', fg: { light: 'colors.success.text', dark: 'colors.white' }, bg: 'colors.success.subtle', under: 'colors.surface', min: 4.5 },
   { label: 'warning badge', fg: { light: 'colors.warning.text', dark: 'colors.white' }, bg: 'colors.warning.subtle', under: 'colors.surface', min: 4.5 },
