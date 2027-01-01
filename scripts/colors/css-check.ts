@@ -125,7 +125,7 @@ function rawLayoutToken(property: string, value: string): string | undefined {
   for (const layer of topLevelValue(value).split(',')) {
     const words = layer.trim().split(/[\s/]+/)
     for (const word of words) {
-      if (LAYOUT_TOKENS.has(word)) return word
+      if (LAYOUT_TOKENS.has(word) || RAW_TOKEN.test(word)) return word
       if (CSS_WIDE.test(word) || !/^[a-z_][\w-]*$/i.test(word)) continue
       if (dimension && SIZE_KEYWORD.test(word)) continue
       // Allow named colors alongside shadow offsets.

@@ -1,9 +1,20 @@
 import { afterEach, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { token } from 'styled-system/tokens'
 import { ListRoot } from '../src/components/List'
+import { listStyles } from '../src/components/List/styles'
 import PricingCardBody from '../src/components/PricingCard/PricingCardBody.vue'
 
 enableAutoUnmount(afterEach)
+
+it('uses a 14px icon inside the default medium marker', () => {
+  expect(listStyles.raw().marker).toMatchObject({
+    'width': 'icon.md',
+    'height': 'icon.md',
+    '& .icon': { fontSize: 'sm' },
+  })
+  expect(token('fontSizes.sm')).toBe('14px')
+})
 
 it('shows a caret for the default state unless the item disables its icon', async () => {
   const list = mount(ListRoot, {

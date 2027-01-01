@@ -30,8 +30,8 @@ export const listStyles = sva({
           fontSize: 'sm',
         },
         marker: {
-          'width': '20px',
-          'height': '20px',
+          'width': 'icon.sm',
+          'height': 'icon.sm',
           '& .icon': {
             fontSize: 'xs',
           },
@@ -42,10 +42,10 @@ export const listStyles = sva({
           fontSize: 'md',
         },
         marker: {
-          'width': '24px',
-          'height': '24px',
+          'width': 'icon.md',
+          'height': 'icon.md',
           '& .icon': {
-            fontSize: 'sm',
+            fontSize: 'xs',
           },
         },
       },
@@ -54,8 +54,8 @@ export const listStyles = sva({
           fontSize: 'lg',
         },
         marker: {
-          'width': '28px',
-          'height': '28px',
+          'width': 'icon.lg',
+          'height': 'icon.lg',
           '& .icon': {
             fontSize: 'md',
           },
@@ -96,7 +96,7 @@ export const listStyles = sva({
     },
   },
   defaultVariants: {
-    size: 'sm',
+    size: 'md',
     state: 'default',
   },
 })
