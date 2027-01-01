@@ -5,7 +5,8 @@
       { content: 'Project setup', size: 'lg' },
       { content: 'Files copied', state: 'success' },
       { content: 'Access denied', state: 'danger' },
-      { content: 'Try again later', state: 'default', size: 'sm', icon: false },
+      { content: 'Sync in progress', state: 'info' },
+      { content: 'Try again later', state: 'default', size: 'sm' },
     ]"
   />
 </template>

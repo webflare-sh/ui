@@ -7,72 +7,57 @@ export const listStyles = sva({
       display: 'flex',
       flexDirection: 'column',
       flexWrap: 'wrap',
+      gap: 'xs',
     },
     item: {
       display: 'inline-flex',
+      gap: 'sm',
     },
     marker: {
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: '5xl',
-      flexBasis: 'auto',
-      flexGrow: '0',
+      flexShrink: 0,
     },
   },
   variants: {
     size: {
       sm: {
-        list: {
-          gap: 'xs',
-        },
         item: {
           fontSize: 'sm',
-          gap: 'sm',
         },
         marker: {
-          'width': '16px',
-          'height': '16px',
-          'minWidth': '16px',
-          'marginTop': '2px',
+          'width': '20px',
+          'height': '20px',
+          'marginTop': '1px',
           '& .icon': {
-            fontSize: '10px',
+            fontSize: 'xs',
           },
         },
       },
       md: {
-        list: {
-          gap: 'xs',
-        },
         item: {
           fontSize: 'md',
-          gap: 'sm',
         },
         marker: {
-          'width': '20px',
-          'height': '20px',
-          'minWidth': '20px',
-          'marginTop': '2px',
+          'width': '24px',
+          'height': '24px',
           '& .icon': {
-            fontSize: '12px',
+            fontSize: 'sm',
           },
         },
       },
       lg: {
-        list: {
-          gap: 'xs',
-        },
         item: {
           fontSize: 'lg',
-          gap: 'sm',
         },
         marker: {
-          'width': '20px',
-          'height': '20px',
-          'minWidth': '20px',
-          'marginTop': '6px',
+          'width': '28px',
+          'height': '28px',
+          'marginTop': '1px',
           '& .icon': {
-            fontSize: '12px',
+            fontSize: 'md',
           },
         },
       },
@@ -80,32 +65,32 @@ export const listStyles = sva({
     state: {
       default: {
         marker: {
-          color: 'text.muted',
-          backgroundColor: 'neutral.subtle',
+          color: 'neutral',
+          backgroundColor: 'neutral/15',
         },
       },
       primary: {
         marker: {
-          color: 'primary',
-          backgroundColor: 'primary/10',
+          color: { base: 'brand.900', _dark: 'brand.300', _osDark: 'brand.300' },
+          backgroundColor: 'accent-border',
         },
       },
       success: {
         marker: {
-          color: 'success.subtle',
-          backgroundColor: 'success.subtle/10',
+          color: { base: 'success.text', _dark: 'green.300', _osDark: 'green.300' },
+          backgroundColor: 'success.subtle',
         },
       },
       danger: {
         marker: {
-          color: 'danger.subtle',
-          backgroundColor: 'danger.subtle/10',
+          color: { base: 'danger.text', _dark: 'red.300', _osDark: 'red.300' },
+          backgroundColor: 'danger.subtle',
         },
       },
       info: {
         marker: {
-          color: 'info.subtle',
-          backgroundColor: 'info.subtle/10',
+          color: { base: 'info.text', _dark: 'blue.300', _osDark: 'blue.300' },
+          backgroundColor: 'info.subtle',
         },
       },
     },

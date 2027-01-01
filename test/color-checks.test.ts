@@ -175,7 +175,10 @@ describe('contrast check', () => {
     ])
   })
 
-  it.each(['field error text', 'active tab label', 'pricing badge label'])('keeps %s readable in both modes', (label) => {
+  it.each([
+    'field error text', 'active tab label', 'pricing badge label',
+    'default list marker', 'primary list marker', 'success list marker', 'danger list marker', 'info list marker',
+  ])('keeps %s readable in both modes', (label) => {
     expect(ratio('light', label)).toBeGreaterThanOrEqual(4.5)
     expect(ratio('dark', label)).toBeGreaterThanOrEqual(4.5)
   })

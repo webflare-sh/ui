@@ -25,7 +25,7 @@ const sections = {
       </DocDemo>
     </template>
     <template #states>
-      <p>Each row can override the default marker and text size. Set icon to false to leave the marker empty.</p>
+      <p>Each row can override the list’s state and size. The <code>default</code> state shows a neutral caret.</p>
       <DocDemo :code="statesCode">
         <ListStates />
       </DocDemo>

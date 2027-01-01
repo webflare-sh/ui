@@ -5,6 +5,25 @@ import PricingCardBody from '../src/components/PricingCard/PricingCardBody.vue'
 
 enableAutoUnmount(afterEach)
 
+it('shows a caret for the default state unless the item disables its icon', async () => {
+  const list = mount(ListRoot, {
+    props: {
+      items: [
+        { content: 'Inherited' },
+        { content: 'Default', state: 'default' },
+        { content: 'Hidden', icon: false },
+      ],
+    },
+  })
+  expect(list.findAll('.icon-caret-right-bold')).toHaveLength(2)
+  expect(list.find('li:last-child .icon').exists()).toBe(false)
+
+  await list.setProps({ state: 'success' })
+  expect(list.get('li:first-child .icon').classes()).toContain('icon-check-bold')
+  expect(list.get('li:nth-child(2) .icon').classes()).toContain('icon-caret-right-bold')
+  expect(list.find('li:last-child .icon').exists()).toBe(false)
+})
+
 it('keeps item overrides independent when inherited List variants change', async () => {
   const list = mount(ListRoot, {
     props: {
