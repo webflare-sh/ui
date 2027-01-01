@@ -15,6 +15,8 @@ export const listStyles = sva({
     },
     marker: {
       display: 'inline-flex',
+      alignSelf: 'flex-start',
+      translate: '0 calc(0.5lh - 50%)',
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: '5xl',
@@ -30,7 +32,6 @@ export const listStyles = sva({
         marker: {
           'width': '20px',
           'height': '20px',
-          'marginTop': '1px',
           '& .icon': {
             fontSize: 'xs',
           },
@@ -55,7 +56,6 @@ export const listStyles = sva({
         marker: {
           'width': '28px',
           'height': '28px',
-          'marginTop': '1px',
           '& .icon': {
             fontSize: 'md',
           },
