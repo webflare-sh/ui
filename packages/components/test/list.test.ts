@@ -1,9 +1,39 @@
 import { afterEach, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { token } from 'styled-system/tokens'
 import { ListRoot } from '../src/components/List'
+import { listStyles } from '../src/components/List/styles'
 import PricingCardBody from '../src/components/PricingCard/PricingCardBody.vue'
 
 enableAutoUnmount(afterEach)
+
+it('uses a 12px icon inside the default medium marker', () => {
+  expect(listStyles.raw().marker).toMatchObject({
+    'width': 'icon.md',
+    'height': 'icon.md',
+    '& .icon': { fontSize: 'xs' },
+  })
+  expect(token('fontSizes.xs')).toBe('12px')
+})
+
+it('shows a caret for the default state unless the item disables its icon', async () => {
+  const list = mount(ListRoot, {
+    props: {
+      items: [
+        { content: 'Inherited' },
+        { content: 'Default', state: 'default' },
+        { content: 'Hidden', icon: false },
+      ],
+    },
+  })
+  expect(list.findAll('.icon-caret-right-bold')).toHaveLength(2)
+  expect(list.find('li:last-child .icon').exists()).toBe(false)
+
+  await list.setProps({ state: 'success' })
+  expect(list.get('li:first-child .icon').classes()).toContain('icon-check-bold')
+  expect(list.get('li:nth-child(2) .icon').classes()).toContain('icon-caret-right-bold')
+  expect(list.find('li:last-child .icon').exists()).toBe(false)
+})
 
 it('keeps item overrides independent when inherited List variants change', async () => {
   const list = mount(ListRoot, {

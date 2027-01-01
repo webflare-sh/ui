@@ -40,20 +40,31 @@ describe('imported token snapshot', () => {
   })
 })
 
-describe('non-color tokens added from the design inventory', () => {
+describe('non-color tokens added since the imported snapshot', () => {
   const inventory = (JSON.parse(readFileSync(new URL('./fixtures/tokens/micropage-inventory.json', import.meta.url), 'utf8')) as {
     tokens: { path: string, action: string, resolved: { light: string, dark: string } }[]
   }).tokens
   const additions = new Map(inventory.filter(token => token.action === 'add' && !token.path.startsWith('colors.')).map(token => [token.path, token]))
+  const librarySizes = {
+    'fontSizes.2xs': '10px',
+    'sizes.icon.xs': '12px',
+    'sizes.icon.sm': '16px',
+    'sizes.icon.md': '20px',
+    'sizes.icon.lg': '24px',
+    'sizes.icon.xl': '32px',
+  }
 
-  it('adds only the tokens the inventory marks as additions, with their values', () => {
+  it('adds only the design inventory additions and the library font and icon sizes', () => {
     const added = Object.keys(current).filter(path => !path.startsWith('colors.') && !snapshot.tokens[path])
-    expect(added.sort()).toEqual([...additions.keys()].sort())
-    for (const path of added) {
-      const token = additions.get(path)!
+    expect(added.sort()).toEqual([...additions.keys(), ...Object.keys(librarySizes)].sort())
+    for (const [path, token] of additions) {
       expect(normalizeValue(current[path]!.light), `${path} (light)`).toBe(normalizeValue(token.resolved.light))
       expect(normalizeValue(current[path]!.dark), `${path} (dark)`).toBe(normalizeValue(token.resolved.dark))
     }
+  })
+
+  it.each(Object.entries(librarySizes))('exposes %s in both modes', (path, value) => {
+    expect(current[path]).toEqual({ kind: 'token', light: value, dark: value })
   })
 
   it('writes the mode-dependent shadows for .dark and OS dark', () => {

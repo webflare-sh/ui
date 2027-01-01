@@ -23,6 +23,7 @@ export const fonts = defineTokens.fonts({
 })
 
 export const fontSizes = defineTokens.fontSizes({
+  '2xs': { value: '10px' },
   'xs': { value: '12px' },
   'sm': { value: '14px' },
   'md': { value: '16px' },

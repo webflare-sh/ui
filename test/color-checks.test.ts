@@ -12,6 +12,10 @@ describe('generated CSS check', () => {
   it('passes on the generated CSS', () => {
     const css = generateCss()
     expect(css).toContain('--colors-primary:')
+    for (const size of ['sm', 'md', 'lg']) {
+      expect(css).toContain(`width: var(--sizes-icon-${size});`)
+      expect(css).toContain(`height: var(--sizes-icon-${size});`)
+    }
     expect(css).toMatch(/\.anim-n_wfSpin\s*\{\s*animation-name: wfSpin;/)
     expect(css).toMatch(/@keyframes wfSpin\s*\{\s*0% \{\s*transform: rotate\(0deg\);\s*\}\s*100% \{\s*transform: rotate\(360deg\);/)
     // Only the docs carousel uses black/17.5 at rest, so
@@ -28,6 +32,7 @@ describe('generated CSS check', () => {
     ['box-shadow', 'inset 0 0 md currentColor'],
     ['box-shadow', '0 1px 2px black, card'],
     ['width', 'lg'],
+    ['width', 'icon.sm'],
     ['height', 'lg'],
     ['min-width', 'md'],
     ['min-height', 'sm'],
@@ -175,7 +180,10 @@ describe('contrast check', () => {
     ])
   })
 
-  it.each(['field error text', 'active tab label', 'pricing badge label'])('keeps %s readable in both modes', (label) => {
+  it.each([
+    'field error text', 'active tab label', 'pricing badge label',
+    'default list marker', 'primary list marker', 'success list marker', 'danger list marker', 'info list marker',
+  ])('keeps %s readable in both modes', (label) => {
     expect(ratio('light', label)).toBeGreaterThanOrEqual(4.5)
     expect(ratio('dark', label)).toBeGreaterThanOrEqual(4.5)
   })

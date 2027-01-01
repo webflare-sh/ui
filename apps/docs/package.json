@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "setup": "nuxt prepare && panda codegen --clean && bun scripts/generateTokens.ts",
-    "dev": "bun run setup && nuxt dev",
+    "dev": "export WF_UI_DOCS_DEV=1 && nuxt prepare && panda codegen --config panda.dev.config.ts --clean && bun scripts/generateTokens.ts && nuxt dev",
     "generate": "bun run setup && nuxt generate",
     "verify": "bun run setup && nuxt typecheck && nuxt generate",
     "preview": "bun scripts/preview.ts",

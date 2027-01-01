@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { readFileSync, readdirSync } from 'node:fs'
+import { globSync, readFileSync, readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -8,6 +8,8 @@ import { carousel } from '@ui-sdk/core/carousel'
 import * as library from '@webflare/ui'
 import type { ApiPart, ComposableReference, Props } from '../apps/docs/app/api/types'
 import { families, pages } from '../apps/docs/app/navigation'
+import devConfig from '../apps/docs/panda.dev.config'
+import { preset } from '../packages/preset/src'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const app = join(root, 'apps/docs/app')
@@ -67,6 +69,17 @@ function propDefault(component: string, key: string, prop: RuntimeProp) {
   if (value === undefined) return '—'
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
+
+describe('docs development', () => {
+  it('scans docs and component sources with the workspace preset', () => {
+    expect(devConfig).not.toHaveProperty('designSystem')
+    expect(devConfig.presets).toContain(preset)
+    const files = globSync(devConfig.include, { cwd: join(root, 'apps/docs'), exclude: devConfig.exclude })
+    expect(files).toContain('app/pages/components/list.vue')
+    expect(files).toContain('../../packages/components/src/components/List/ListItem.vue')
+    expect(files).toContain('../../packages/components/src/components/List/styles.ts')
+  })
+})
 
 describe('documentation inventory', () => {
   it('maps every page and API file to exactly one navigation entry', () => {

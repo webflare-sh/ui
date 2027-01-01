@@ -265,7 +265,8 @@ bun run test
 
 - `build:preset`, `build:components` and `build:nuxt` update only their workspace outputs. Run `bun run link:package` before a standalone Nuxt build so it can read the package version.
 - `bun run watch:preset` and `bun run dev:components` work after install. The latter serves library modules with Vite.
-- Use `apps/docs` for visual development. Run `bun run build` and then `bun run dev:docs`. Rebuild after workspace changes to refresh the package used by docs.
+- Run `bun run dev:docs` after install for visual development. The docs load workspace sources directly, so edits to Vue components, Panda styles and token values update the open page without a package build. Restart the dev server to refresh the token gallery's generated values.
+- Run `bun run build` before `bun run verify:docs` or `bun run generate:docs`. Both use the assembled package.
 - `bun run test` runs the component, preset, repository and Nuxt suites. Run `bun run test:repo` for the repository checks and packed consumers alone.
 
 See `AGENTS.md` for lint, test, and package scripts.

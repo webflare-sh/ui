@@ -92,7 +92,7 @@ export const colors = defineSemanticTokens.colors({
     light: { value: '{colors.grey.400}' },
     subtle: {
       value: mode('{colors.grey.100}', '{colors.grey.800}'),
-      description: 'Quiet neutral fill: default badge, list marker, highlighted option, open accordion item',
+      description: 'Quiet neutral fill for the default badge, highlighted options and open accordion items',
     },
   },
   'surface': {
