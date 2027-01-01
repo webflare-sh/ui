@@ -38,7 +38,7 @@ bun run panda:lib          # Generate the Panda runtime and manifest in an assem
 bun run link:package       # Symlink the root package at node_modules/@webflare/ui
 bun run watch:preset       # Watch and rebuild the workspace preset
 bun run dev:components     # Generate local Panda code and Vue entries, then serve the library with Vite
-bun run dev:docs           # Start apps/docs after bun run build
+bun run dev:docs           # Start apps/docs from workspace sources after install
 bun run typecheck:docs     # Check the docs app
 bun run generate:docs      # Generate the static docs
 bun run verify:docs        # Prepare the docs once, then typecheck and generate them
@@ -50,7 +50,7 @@ bun run changelog          # Add the CHANGELOG entry for the package.json versio
 
 Only `bun run build` assembles root `dist/`. Repeat it after workspace-only builds to refresh package consumers. Nuxt module preparation loads the module before assembly, so warnings about missing icons, entries and the Panda manifest are expected during prepack.
 
-`bash .cursor/install.sh` runs the frozen install and root build. For visual development, start `apps/docs` with `bun run dev:docs` after the build.
+`bash .cursor/install.sh` runs the frozen install and root build. For visual development, `bun run dev:docs` hot reloads component and preset styles directly from source. Docs typechecking, verification and static generation still require a root build.
 
 ## Lint Commands
 
