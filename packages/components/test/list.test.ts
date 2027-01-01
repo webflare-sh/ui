@@ -7,13 +7,13 @@ import PricingCardBody from '../src/components/PricingCard/PricingCardBody.vue'
 
 enableAutoUnmount(afterEach)
 
-it('uses a 14px icon inside the default medium marker', () => {
+it('uses a 12px icon inside the default medium marker', () => {
   expect(listStyles.raw().marker).toMatchObject({
     'width': 'icon.md',
     'height': 'icon.md',
-    '& .icon': { fontSize: 'sm' },
+    '& .icon': { fontSize: 'xs' },
   })
-  expect(token('fontSizes.sm')).toBe('14px')
+  expect(token('fontSizes.xs')).toBe('12px')
 })
 
 it('shows a caret for the default state unless the item disables its icon', async () => {
