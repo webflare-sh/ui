@@ -45,7 +45,8 @@ describe('non-color tokens added since the imported snapshot', () => {
     tokens: { path: string, action: string, resolved: { light: string, dark: string } }[]
   }).tokens
   const additions = new Map(inventory.filter(token => token.action === 'add' && !token.path.startsWith('colors.')).map(token => [token.path, token]))
-  const iconSizes = {
+  const librarySizes = {
+    'fontSizes.2xs': '10px',
     'sizes.icon.xs': '12px',
     'sizes.icon.sm': '16px',
     'sizes.icon.md': '20px',
@@ -53,16 +54,16 @@ describe('non-color tokens added since the imported snapshot', () => {
     'sizes.icon.xl': '32px',
   }
 
-  it('adds only the design inventory additions and the library icon sizes', () => {
+  it('adds only the design inventory additions and the library font and icon sizes', () => {
     const added = Object.keys(current).filter(path => !path.startsWith('colors.') && !snapshot.tokens[path])
-    expect(added.sort()).toEqual([...additions.keys(), ...Object.keys(iconSizes)].sort())
+    expect(added.sort()).toEqual([...additions.keys(), ...Object.keys(librarySizes)].sort())
     for (const [path, token] of additions) {
       expect(normalizeValue(current[path]!.light), `${path} (light)`).toBe(normalizeValue(token.resolved.light))
       expect(normalizeValue(current[path]!.dark), `${path} (dark)`).toBe(normalizeValue(token.resolved.dark))
     }
   })
 
-  it.each(Object.entries(iconSizes))('exposes %s in both modes', (path, value) => {
+  it.each(Object.entries(librarySizes))('exposes %s in both modes', (path, value) => {
     expect(current[path]).toEqual({ kind: 'token', light: value, dark: value })
   })
 

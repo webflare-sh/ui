@@ -33,7 +33,7 @@ export const listStyles = sva({
           'width': 'icon.sm',
           'height': 'icon.sm',
           '& .icon': {
-            fontSize: 'xs',
+            fontSize: '2xs',
           },
         },
       },
