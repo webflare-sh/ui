@@ -13,7 +13,7 @@ export const pricingCardStyles = sva({
       borderWidth: '1px',
       borderStyle: 'solid',
       borderColor: 'border.card',
-      borderRadius: 'md',
+      borderRadius: 'xl',
       position: 'relative',
       outlineWidth: '2px',
       outlineStyle: 'solid',
