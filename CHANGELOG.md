@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.2
+
+[compare changes](https://github.com/webflare-sh/ui/compare/1.0.1...1.0.2)
+
+### Fixes
+
+- List markers have stronger contrast in light and dark modes and stay centered on the first line when text wraps. Large markers now use a 24px circle with a 16px icon ([#56](https://github.com/webflare-sh/ui/pull/56)).
+- PricingCard now uses the `xl` corner radius (16px) by default, up from `md` (6px) ([#58](https://github.com/webflare-sh/ui/pull/58)).
+
+### Improvements
+
+- Added `sizes.icon` tokens from `xs` through `xl` (12px, 16px, 20px, 24px and 32px) and the `fontSizes.2xs` token (10px) ([#56](https://github.com/webflare-sh/ui/pull/56)).
+- Contributors can run `bun run dev:docs` after installation. The docs now hot reload Vue components, Panda styles and token values directly from workspace sources ([#56](https://github.com/webflare-sh/ui/pull/56)).
+
 ## 1.0.1
 
 [compare changes](https://github.com/webflare-sh/ui/compare/1.0.0...1.0.1)
