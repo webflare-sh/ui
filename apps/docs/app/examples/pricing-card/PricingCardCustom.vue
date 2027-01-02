@@ -3,7 +3,7 @@ import { css } from 'styled-system/css'
 import type { PricingCardBodyCss, PricingCardRootCss } from '@webflare/ui'
 
 const rootCss: PricingCardRootCss = {
-  root: css.raw({ maxWidth: '360px', borderRadius: 'xl', boxShadow: 'card' }),
+  root: css.raw({ maxWidth: '360px', boxShadow: 'card' }),
 }
 const bodyCss: PricingCardBodyCss = {
   feature: css.raw({ fontWeight: 'medium' }),
